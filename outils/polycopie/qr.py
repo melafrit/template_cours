@@ -14,11 +14,19 @@ destination.json tient hors ligne (« exclure ») est signalée, sans bloquer : 
 Une adresse hors du site doit répondre 200 en ligne ; un site qui refuse les robots (403…) est ouvert par Chrome sans
 interface, comme un étudiant l'ouvrirait.
 
+UNE LECTURE À LA MAIN (fiche du livret, « verifiees_a_la_main ») : certains sites refusent les robots et servent à
+Chrome sans interface une page de contrôle (Légifrance, derrière Cloudflare). Une telle adresse se lit dans un
+navigateur, à la main, puis s'inscrit dans la fiche avec la date de cette lecture et le titre de la page lue. Le
+contrôle l'accepte alors, en le signalant, tant que la lecture a au plus VALIDITE_A_LA_MAIN jours ; sans lecture,
+ou passé ce délai, le livret est refusé. Une lecture ne sauve jamais une adresse qui répond 404 : seul un refus des
+robots s'y prête.
+
 Taille : environ 2,2 cm dans la marge ; le PNG compte environ 600 points par pouce à cette taille, un module entier de
 pixels par module du code (aucun flou à l'impression). Couleur : la plus foncée de la charte (gabarit.PRIMAIRE_FONCE)
 sur blanc (contraste > 15).
 """
 import concurrent.futures
+import datetime
 import hashlib
 import os
 import re
@@ -34,6 +42,8 @@ from .sources import CACHE, SITE, exclu, publie
 REFUS_ROBOTS = (401, 403, 406, 429, 503)
 PAGE_ERREUR = re.compile(r"access denied|forbidden|not found|page introuvable|erreur|error|attention required|"
                          r"just a moment|un instant|captcha|\b40\d\b|\b50\d\b", re.I)
+# Une lecture à la main (fiche du livret, « verifiees_a_la_main ») vaut ce nombre de jours, puis se refait.
+VALIDITE_A_LA_MAIN = 90
 # Ce qu'une adresse du site ne vise jamais : la correction protégée, les dossiers de travail (jamais en ligne).
 JAMAIS = ("correction/", "QCM/correction/", "en/correction/", "en/QCM/correction/", "docs/", "outils/",
           "Polycopie/", "deploiement/")
@@ -55,6 +65,8 @@ class Registre:
         self.statuts = {}
         self.avertissements = []   # ce qui se signale sans bloquer (une page tenue hors ligne, un site sans robots)
         self.a_venir = set()       # adresses des capsules sans piste, prévues (rendu.capsule_prevue)
+        # Les adresses lues à la main (fiche du livret), sans leur ancre : {adresse : (date AAAA-MM-JJ, titre lu)}.
+        self.a_la_main = {u.split("#", 1)[0]: v for u, v in (langue.L.get("verifiees_a_la_main") or {}).items()}
 
     def fabriquer(self, url, taille_cm=2.2, bordure=0):
         """Le PNG du QR code d'une adresse (gardé en cache) ; rend son chemin."""
@@ -75,6 +87,19 @@ class Registre:
         return png
 
     # ── la vérification ────────────────────────────────────────────────────
+    def lecture_a_la_main(self, url):
+        """(date, titre lu, âge en jours) de la lecture à la main d'une adresse (fiche du livret,
+        « verifiees_a_la_main ») ; l'âge vaut None si la date est illisible. None sans lecture."""
+        entree = self.a_la_main.get(url.split("#", 1)[0])
+        if not entree:
+            return None
+        date, titre = (tuple(entree) + ("", ""))[:2]
+        try:
+            age = (datetime.date.today() - datetime.date.fromisoformat(str(date))).days
+        except ValueError:
+            age = None
+        return str(date), str(titre), age
+
     def verifier(self, en_ligne=True, protege=False):
         """Vérifie chaque adresse posée : la réponse du serveur (200) et l'ancre ; sur un site protégé, les adresses
         du site dans le dépôt (voir l'en-tête du module). Rend la liste des erreurs ; les signalements, qui ne
@@ -123,12 +148,33 @@ class Registre:
             from . import navigateur
             for url, statut in refus:
                 titre = navigateur.titre(url)
+                lecture = self.lecture_a_la_main(url)
                 if titre and not PAGE_ERREUR.search(titre):
                     self.statuts[url] = f"{statut} aux robots ; ouverte par Chrome sans interface : « {titre} »"
                     self.avertissements.append(f"{url} : {self.statuts[url]}")
+                    if lecture:
+                        self.avertissements.append(f"{url} : Chrome sans interface l'ouvre, sa lecture à la main "
+                                                   "(outils/livret.py, « verifiees_a_la_main ») peut s'effacer")
+                    continue
+                vu = "Chrome sans interface " + (f"ouvre « {titre} »" if titre else "n'ouvre rien")
+                # La chaîne ne peut pas lire la page : une lecture à la main récente en tient lieu, jamais une
+                # ancienne ni une absente.
+                if not lecture:
+                    erreurs.append(f"{url} : réponse {statut}, et {vu} ; lue à la main dans un navigateur, elle "
+                                   "s'inscrit, datée, dans outils/livret.py (« verifiees_a_la_main »)")
+                    continue
+                date, titre_lu, age = lecture
+                if age is None or age < 0:
+                    erreurs.append(f"{url} : lecture à la main datée « {date} », illisible ou à venir "
+                                   "(format AAAA-MM-JJ)")
+                elif age > VALIDITE_A_LA_MAIN:
+                    erreurs.append(f"{url} : réponse {statut}, et {vu} ; sa lecture à la main date du {date}, il "
+                                   f"y a {age} jours, à refaire (elle vaut {VALIDITE_A_LA_MAIN} jours)")
                 else:
-                    erreurs.append(f"{url} : réponse {statut}, et Chrome sans interface "
-                                   + (f"ouvre « {titre} »" if titre else "n'ouvre rien"))
+                    quand = "aujourd'hui" if age == 0 else f"il y a {age} jour" + ("s" if age > 1 else "")
+                    self.statuts[url] = (f"{statut} aux robots, et {vu} ; lue à la main le {date} ({quand}), "
+                                         f"titre « {titre_lu} »")
+                    self.avertissements.append(f"{url} : {self.statuts[url]}")
         for url in urls:
             probleme = ancre_absente(url, self.langue)
             if probleme:

@@ -392,7 +392,9 @@ polycopié (bloc `livret`), ses contrôles passent à chaque livret :
 `generer_polycopie.py` vérifie les adresses et les ancres de ses QR codes, les règles du
 livret (aucune réponse ni adresse imprimée) et le PDF (champs, QR codes relus et
 cliquables) ; `publier_polycopie.py --essai` dit si le livret publié est celui de
-`Polycopie/`.
+`Polycopie/`. Une adresse que la chaîne ne peut pas lire (Légifrance refuse les robots) se lit
+à la main dans un navigateur et s'inscrit, datée, dans `outils/livret.py`
+(« verifiees_a_la_main ») ; la lecture vaut 90 jours.
 
 `demarrer.py` sert `site/` et envoie `Cache-Control: no-store`. C'est
 volontaire : avec un serveur ordinaire, le navigateur ressert l'ancien

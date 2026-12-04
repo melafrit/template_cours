@@ -26,6 +26,12 @@ chapitres aussi. Le reste se décide avec l'auteur, une question à la fois (pro
                    dépôt (la chaîne ne s'authentifie jamais), et les mentions disent où trouver ses identifiants
   acces            où l'étudiant trouve ses identifiants (« repris dans le cahier de texte »), dans les deux
                    langues, jamais les identifiants eux-mêmes ; à défaut, la phrase des libellés
+  verifiees_a_la_main
+                   {adresse : (date de la lecture AAAA-MM-JJ, titre de la page lue)} : les adresses hors du site que
+                   la chaîne ne peut pas lire (refusées aux robots, et à Chrome sans interface), lues à la main dans
+                   un navigateur ; le contrôle des QR codes les accepte 90 jours (polycopie/qr.py,
+                   VALIDITE_A_LA_MAIN), puis refuse le livret jusqu'à une nouvelle lecture, qui met à jour la date
+                   et le titre
 
 La démonstration : la présentation de l'auteur dit ce qu'elle doit devenir ; nouveau_cours.py la vide pour un cours
 créé, que l'auteur remplit avant le premier livret.

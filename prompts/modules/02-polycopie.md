@@ -233,6 +233,12 @@ commit séparé.
 - **Une image pas encore produite** (une adresse vide, comme dans un squelette de chapitre)
   ne s'imprime pas : la génération la signale (« schéma absent du site », « image absente
   du site »). Un livret à publier n'en signale aucune.
+- **Un site qui refuse les robots, et Chrome sans interface** (Légifrance, derrière
+  Cloudflare) : l'adresse se lit à la main dans un navigateur, puis s'inscrit dans la
+  fiche (`outils/livret.py`, « verifiees_a_la_main ») avec la date de la lecture et le
+  titre de la page lue. Le contrôle l'accepte 90 jours, en le signalant, puis refuse le
+  livret jusqu'à une nouvelle lecture. Passer par `--hors-ligne` tairait la vérification
+  de toutes les adresses, pas seulement de celle-là.
 
 ---
 

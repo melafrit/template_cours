@@ -298,4 +298,7 @@ def L(langue, cours=None, livret=None):
     out["produits"] = tuple(livret.get("produits") or ())
     out["minuscules"] = tuple(livret.get("minuscules") or ())
     out["site_protege"] = bool(livret.get("site_protege"))
+    # Les adresses hors du site lues à la main, datées (« verifiees_a_la_main ») : polycopie/qr.py les accepte tant
+    # que la lecture est récente.
+    out["verifiees_a_la_main"] = dict(livret.get("verifiees_a_la_main") or {})
     return out
