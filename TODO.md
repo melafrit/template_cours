@@ -1,7 +1,7 @@
 # Registre des travaux — template_cours
 
 > Fichier de suivi du gabarit. **À lire en premier** à la reprise du travail ; « ce qui reste à faire » se répond à
-> partir de lui. Dernière mise à jour : **2026-11-23**
+> partir de lui. Dernière mise à jour : **2026-12-04**
 >
 > Ce qui a été fait, session par session et avec ses commits : [`JOURNAL.md`](JOURNAL.md). Ni ce registre ni le
 > journal ne partent dans un cours créé (`nouveau_cours.py` ne recopie de la racine que ce que liste `COPIER`) ; un
@@ -108,7 +108,8 @@ Les lots, dans l'ordre validé :
   et aux modules actifs par leur chemin, avec le bloc de paramètres rempli ; un dossier déjà préparé garde ses
   documents en place, exclus de Git et des recherches ; le contrôle `node generateur/essai_generateur.js`. Premier
   usage, le cours MOE (22 novembre 2026) : cinq défauts corrigés (`bba8c23`), dont les consignes en prose, les
-  chemins relatifs au dossier du cours et l'encadré « À vérifier ».
+  chemins relatifs au dossier du cours et l'encadré « À vérifier ». Refait le 4 décembre 2026 (`81746ae`) avec la
+  pédagogie et la façon de travailler de l'auteur, les déductions, les sujets d'épreuve et le cours préparé.
 - [ ] **9. Enregistrement audio** : `verifier_elevenlabs.py` d'abord, témoins, séries, quota suivi au registre ;
   la capsule arabe du chapitre 1 (`chapitre-1-capsule-ar.mp3`, nom déjà appelé par la page), qui attend son
   script, puis sa voix (`voix_id_ar`, la voix et l'accent de l'arabe étant à décider avec l'auteur, module 01,
@@ -146,6 +147,12 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 4 décembre · le générateur de prompt refait
+> La pédagogie et la façon de travailler de l'auteur passent en prose dans le prompt. La page déduit le titre, le
+> module, le bloc et le RNCP de la fiche module, le répertoire distant de l'adresse et le dépôt de son adresse
+> GitHub ; le fil rouge se lit en détail, les sujets d'épreuve pour leurs attentes seulement. « Enregistrer » joint
+> le cours préparé (`cours_prepare`), que la page rouvre sur un autre poste (`81746ae`). La rubrique en ligne
+> attend sa mise en ligne.
 > ### 🆕 4 décembre · la lecture à la main du contrôle des QR codes
 > Repris d'un cours : une adresse que la chaîne ne peut pas lire (un site qui refuse les robots, et Chrome sans
 > interface) s'inscrit, datée, dans la fiche du livret (`outils/livret.py`, « verifiees_a_la_main ») ; le contrôle

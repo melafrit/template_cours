@@ -9,6 +9,55 @@
 
 ---
 
+## 4 décembre 2026 · le générateur de prompt refait d'après les cours précédents (`81746ae`)
+
+Demande de l'auteur : mettre à jour le générateur avec les améliorations demandées pendant la création des cours et
+ce qui est connu de ses besoins, avec des valeurs par défaut qu'il ajustera, puis le pousser pour s'en servir sur un
+autre poste. Le premier usage, un cours d'ERIS, est préparé dans les valeurs locales, hors de Git.
+
+### Le travail (`81746ae`)
+
+- Deux sections de cases, cochées d'après les habitudes, passent en prose dans le prompt. **La pédagogie** reprend
+  l'orientation pratique (théorie brève, exemple, mini-exercice corrigé, application au fil rouge), la page du fil
+  rouge sans l'énoncé de l'épreuve, les modèles avec leurs guides pas à pas et leurs outils (Excel, Word), les
+  schémas des processus appliqués au fil rouge, le labo, les corrections à deux niveaux et la relecture adverse.
+  **La façon de travailler** reprend la série menée au bout après son témoin, la question de fin d'étape écrite
+  aussi en clair, aucun mot coupé, le débit des capsules et le crédit ElevenLabs mesuré avant une série. Deux cases
+  valent accord durable (commit et push après chaque production, mise en ligne après chaque étape publiable) ; les
+  valeurs neutres les laissent décochées.
+- Un champ vide reçoit en indication grisée ce que la page déduit : le titre, le module, le bloc et le RNCP, du nom
+  de la fiche module (« RNCP12345BC02FM03 - Titre du module.docx ») ; le répertoire distant, de l'adresse publique
+  quand elle part de l'adresse de base ; le dépôt, de son adresse GitHub collée telle quelle.
+- Le fil rouge se fait lire en détail, tous ses fichiers et sous-dossiers, avec la partie à privilégier. Les sujets
+  d'épreuve rangés parmi les documents se nomment à part. Le prompt les fait lire pour leurs attentes, jamais pour
+  leur contenu, met leurs mots propres dans `outils/interdits.py` et fait trancher la frontière entre le fil rouge
+  et l'épreuve.
+- Les cours de référence portent leur apport, une phrase par cours, et le YAML ne garde que leur chemin. Le site
+  protégé par le serveur (module 08) a sa case ; les fichiers de verrou d'Office (`~$…`) sont à ignorer.
+- Quatre points à vérifier de plus : une fiche dont le nom contredit le RNCP, le bloc ou le module saisis, des sujets
+  d'épreuve parmi les documents, une adresse hors de l'adresse de base, un dépôt sans compte.
+- **Le cours préparé.** « Enregistrer mes valeurs habituelles » joint au fichier le cours en cours de saisie
+  (`cours_prepare`). Sans brouillon, la page s'ouvre sur lui ; avec le brouillon d'un autre cours, un encadré
+  propose de le charger. Un brouillon garde ses valeurs tant que `valeurs.local.js` n'a pas changé.
+- Les boutons passent au-dessus du prompt, car le panneau collant les sortait de l'écran d'une fenêtre basse.
+- `generateur/LISEZMOI.md` décrit tout cela, avec la reprise sur un autre poste, et `CLAUDE.md` nomme le cours
+  préparé. La copie publiée (`site/generateur/`) est réécrite par `outils/publier_generateur.py`.
+
+### Vérifié
+
+- `node generateur/essai_generateur.js` : huit cas, aucun écart. Les nouvelles assertions échouent quand on casse ce
+  qu'elles gardent, et chaque ligne de prose du prompt tient en 104 caractères.
+- Au navigateur, la page servie en local s'ouvre sans brouillon sur le cours préparé. « Recommencer » repart des
+  habitudes et montre l'encadré, « Charger le cours préparé » le rend, un rechargement garde le brouillon, un Jour 1
+  proche ajoute son point et sa ligne. Thèmes clair et sombre, 1280 et 375 px, sans débordement, console vide. La
+  copie publiée part des valeurs neutres et n'affiche pas l'encadré.
+- `publier_generateur.py --essai` dit la copie à jour ; `verifier_tirets.py` ne compte aucun tiret et
+  `verifier_liens.py` aucun lien mort. Aucune valeur du cours préparé n'entre dans les fichiers versionnés.
+- Non fait : la rubrique en ligne du site de démonstration garde l'ancienne copie tant que l'auteur n'a pas
+  demandé sa mise en ligne.
+
+---
+
 ## 4 décembre 2026 · la lecture à la main du contrôle des QR codes (`cd9234d`)
 
 Relevé dans un cours : Légifrance refuse les robots (403) et sert à Chrome sans interface une page de contrôle
