@@ -14,6 +14,16 @@
    jamais dans les valeurs du YAML, où Claude les aurait prises pour des données. Les secrets connus se nomment. Les
    incohérences (promotion, bloc, module) et un Jour 1 proche s'annoncent dans la page et dans le prompt.
 
+   La refonte du 4 décembre 2026 reprend ce que ce cours a appris ensuite. La pédagogie que l'auteur veut
+   (orientation pratique, page du fil rouge, modèles et guides pas à pas, schémas des processus, labo, corrections
+   à deux niveaux, relecture adverse) et sa façon de travailler (séries enchaînées après le témoin, synchronisation
+   pour son autre poste, aucun mot coupé, débit naturel des capsules) passent en prose dans le prompt, cochées
+   d'après ses habitudes : un nouveau projet Claude Code ne connaît pas encore ses préférences. Le prompt déduit ce
+   qui peut l'être (le répertoire distant d'après l'adresse publique, le dépôt d'après une adresse GitHub, le RNCP,
+   le bloc, le module et le titre d'après le nom de la fiche module), fait lire en détail le dossier du fil rouge,
+   et traite les sujets d'épreuve comme une source d'attentes, jamais de contenu. Un cours préparé (cours_prepare,
+   dans valeurs.local.js) ouvre la page déjà remplie, sur ce poste comme sur un autre.
+
    construirePrompt() et verifications() sont des fonctions pures : node peut les tester sans navigateur.
    ================================================================= */
 (function (racine) {
@@ -35,6 +45,58 @@
     { cle: 'codex', fichier: '10-codex.md' }
   ];
 
+  // La pédagogie que l'auteur demande d'un cours à l'autre (cours de gestion de projet, novembre et décembre 2026 :
+  // étude de cas, modèles pas à pas, labo, correction des QCM à deux niveaux, relecture adverse). Chaque case cochée
+  // devient une consigne en prose ; aucune ne contient de chemin, ce qui permet de la plier à la largeur du prompt.
+  var PEDAGOGIE = [
+    { cle: 'pratique', texte: 'L\'orientation pratique. Chaque partie suit le même pas : l\'essentiel de la ' +
+      'théorie, en bref ; un exemple commenté ; un mini-exercice corrigé en détail, sur un cas voisin ; puis ' +
+      'l\'application au fil rouge, avec un modèle, un outil ou une méthode de professionnel, dont la correction ne ' +
+      'vit que dans la zone protégée. La rédaction reste humaine et progressive. Chaque notion part de ce que ' +
+      'l\'étudiant sait déjà, et un débutant suit sans décrocher.' },
+    { cle: 'page_fil_rouge', texte: 'La page du fil rouge. Elle décrit le cas en détail, son contexte et ce qui est ' +
+      'demandé à l\'étudiant, puis ce que l\'épreuve certifiante évaluera (compétences, livrables, critères, format), ' +
+      'sans jamais en donner l\'énoncé ni les données.' },
+    { cle: 'modeles', texte: 'Les modèles et les outils. Chaque livrable a son modèle professionnel et son guide pas ' +
+      'à pas (captures repérées, capsule) ; quand il se calcule, un outil téléchargeable l\'accompagne (classeur ' +
+      'Excel, fiche Word), relu comme une page du cours.' },
+    { cle: 'schemas', texte: 'Les schémas des processus. Les processus du domaine et leurs bonnes pratiques se ' +
+      'dessinent appliqués au fil rouge, et chacun s\'explique élément par élément pour un débutant.' },
+    { cle: 'labo', texte: 'Le labo. Là où une notion se calcule ou se manipule, un simulateur ou un labo interactif ' +
+      'la fait pratiquer, avec ses scénarios et ses capsules ; ses chiffres viennent du référentiel.' },
+    { cle: 'explications', texte: 'Les corrections expliquées. Chaque question à choix a deux niveaux ' +
+      'd\'explication, rapide puis détaillée pour un débutant, et chaque mini-exercice a sa correction pas à pas.' },
+    { cle: 'relecture', texte: 'La relecture adverse. Avant la livraison, des relecteurs indépendants, en lecture ' +
+      'seule, cherchent les règles qui se contredisent d\'un support à l\'autre (chapitre, fiche, modèle, TP) ; ' +
+      'chaque constat se corrige ou se tranche avec l\'auteur.' }
+  ];
+
+  // Sa façon de travailler, que les mémoires d'un projet gardaient et qu'un nouveau projet ignore. Une préférence
+  // liée à un module ne vaut que s'il est actif.
+  var PREFERENCES = [
+    { cle: 'enchainer', texte: 'Une série (chapitres, capsules, pages, traductions) commence par un témoin validé, ' +
+      'puis va jusqu\'au bout sans question entre ses éléments, avec un seul compte rendu et une seule question à ' +
+      'la fin. Une question ne se pose que pour une décision qui ne se déduit ni des documents ni des décisions ' +
+      'déjà prises.' },
+    { cle: 'synchroniser', texte: 'L\'auteur travaille sur deux postes. Après chaque production (page, outil, ' +
+      'livret, audio, registre), commite à son seul nom et pousse sur le dépôt privé, sans attendre la fin de la ' +
+      'série, et dis que c\'est poussé. C\'est un accord durable de l\'auteur, qui remplace pour ce dépôt privé la ' +
+      'question avant chaque commit et chaque push. Ce que Git exclut exprès (cahiers de texte avec identifiants, ' +
+      'imports Livrables, témoins audio) n\'y va jamais : envoie-le à l\'auteur à chaque régénération.' },
+    { cle: 'mise_en_ligne', module: 'deploiement', texte: 'Après chaque étape publiable, mets en ligne sans ' +
+      'redemander. C\'est un accord durable de l\'auteur, qui remplace la question avant chaque mise en ligne ; ' +
+      'l\'essai à blanc, sa comparaison avec git, le nouvel essai à zéro et le contrôle en ligne restent ' +
+      'obligatoires. Aucune suppression en ligne ni --purge sans son accord explicite.' },
+    { cle: 'question_repetee', texte: 'L\'auteur suit parfois le travail depuis un autre appareil, où les boutons ' +
+      'ne s\'affichent pas toujours. La question de fin d\'étape s\'écrit donc aussi en clair dans le message.' },
+    { cle: 'mot_coupe', texte: 'Aucun mot coupé en fin de ligne, dans le livret comme dans les documents. Ni ' +
+      'césure (Word, CSS) ni mot composé coupé (trait d\'union insécable U+2011 dans le livret), et chaque PDF se ' +
+      'contrôle.' },
+    { cle: 'debit_audio', module: 'audio', texte: 'Les capsules gardent le débit naturel d\'Eleven v4, sans ' +
+      'ralentissement après coup (choix de l\'auteur, après l\'écoute d\'un témoin en trois versions). Avant une ' +
+      'série, mesure le crédit ElevenLabs restant sans rien afficher de la configuration.' }
+  ];
+
   var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre',
               'novembre', 'décembre'];
@@ -42,7 +104,9 @@
   // Un Jour 1 à moins de deux semaines : le prompt fait d'abord demander ce qui doit être prêt.
   var JOURS_AVANT_URGENCE = 14;
 
-  // Sans valeurs.local.js : des valeurs neutres, pour que la page s'ouvre quand même.
+  // Sans valeurs.local.js : des valeurs neutres, pour que la page s'ouvre quand même. La pédagogie et les
+  // préférences qui ne touchent qu'à la qualité sont cochées ; celles qui valent accord (pousser, mettre en ligne
+  // sans redemander) attendent les habitudes de l'auteur.
   var DEFAUTS = {
     auteur: 'Prénom NOM',
     email: 'prenom.nom@exemple.fr',
@@ -56,7 +120,11 @@
     habitudes: {
       palette: 'marine', langues: ['fr'], horaires: { matin: '09:00-12:30', apres_midi: '13:30-17:00' },
       ton: "vouvoiement chaleureux, registre d'un collègue expérimenté ; peu d'écrit, beaucoup de pratique",
-      modules: {}
+      modules: {},
+      pedagogie: { pratique: true, page_fil_rouge: true, modeles: true, schemas: true, labo: true,
+                   explications: true, relecture: true },
+      preferences: { enchainer: true, synchroniser: false, mise_en_ligne: false, question_repetee: true,
+                     mot_coupe: true, debit_audio: true }
     }
   };
 
@@ -132,6 +200,55 @@
     return JOURS[d.getDay()] + ' ' + Number(m[3]) + ' ' + MOIS[d.getMonth()] + ' ' + m[1];
   }
 
+  // ---------------------------------------------------------------- ce qui se déduit
+  // L'adresse d'un dépôt (https://github.com/compte/nom, avec ou sans .git, ou git@github.com:compte/nom.git)
+  // devient « compte/nom », la forme du YAML.
+  function normaliserDepot(s) {
+    var t = String(s || '').trim().replace(/\/+$/, '').replace(/\.git$/i, '');
+    var m = t.match(/github\.com[:\/]+([^\/\s]+)\/([^\/\s?#]+)/i);
+    return m ? m[1] + '/' + m[2] : t;
+  }
+
+  // Une adresse de site finit par une barre oblique, sauf quand elle désigne un fichier.
+  function adresseDeSite(s) {
+    var t = String(s || '').trim();
+    return t && !/\/$/.test(t) && !/\.[a-z0-9]{2,5}$/i.test(t) ? t + '/' : t;
+  }
+
+  // Une adresse publique prise sous l'adresse de base des cours garde son chemin sous le répertoire de base :
+  // https://…/teaching/ecole/cours/ donne <répertoire de base>/ecole/cours. Hors de la base, rien ne se déduit.
+  function repertoireDeLAdresse(url, V) {
+    var base = adresseDeSite(V.hebergement.url_base), u = adresseDeSite(url);
+    if (!u || !base || u.toLowerCase().indexOf(base.toLowerCase()) !== 0) return '';
+    var suite = u.slice(base.length).replace(/\/+$/, '');
+    return suite && V.hebergement.repertoire_base ? joindre(V.hebergement.repertoire_base, suite).replace(/\/+$/, '') : '';
+  }
+
+  // Le nom d'une fiche module dit son RNCP, son bloc, son module et son titre :
+  // « RNCP12345BC02FM03 - Titre du module.docx » donne 12345, Bloc 2, FM03 et « Titre du module ».
+  function deduireFiche(s) {
+    var nom = chemin(s).split(/\s*;\s*/)[0].split('/').pop().replace(/\.[a-z0-9]{2,5}$/i, '');
+    var m = nom.match(/RNCP\s*(\d{4,6})\s*[-_ ]?\s*BC\s*(\d+)\s*[-_ ]?\s*FM\s*(\d+)/i);
+    if (!m) return {};
+    var titre = nom.slice(m.index + m[0].length).replace(/^[\s\-_:\u00b7]+/, '').trim();
+    return { rncp: m[1], bloc: 'Bloc ' + Number(m[2]), module: 'FM' + m[3], titre: titre };
+  }
+
+  // Une source de fil rouge qui ressemble à un chemin (courte, avec une barre oblique, ou d'un seul mot) se fait
+  // lire en détail ; une phrase reste une consigne, que la page signale.
+  function estChemin(s) {
+    s = String(s || '').trim();
+    return !!s && s.length <= 100 && (/\//.test(s) || !/\s/.test(s));
+  }
+  function estFichier(s) { return /\.[a-z0-9]{2,5}$/i.test(String(s || '').trim()); }
+
+  // « chemin : ce qu'il apporte ». Le deux-points d'un lecteur Windows (C:/) n'a pas d'espace devant lui.
+  function separerApport(ligne) {
+    var t = String(ligne || '');
+    var m = t.match(/^(.*?)[\s\u00a0\u202f]+:[\s\u00a0\u202f]+(.+)$/);
+    return m ? { chemin: chemin(m[1]), apport: m[2].trim() } : { chemin: chemin(t), apport: '' };
+  }
+
   // ---------------------------------------------------------------- les valeurs et l'état
   function valeurs(v) {
     var V = copie(DEFAUTS);
@@ -143,7 +260,10 @@
         V[k] = copie(v[k]);
       }
     });
-    V.habitudes = Object.assign({}, DEFAUTS.habitudes, copie((v || {}).habitudes || {}));
+    var h = copie(v.habitudes || {});
+    V.habitudes = Object.assign(copie(DEFAUTS.habitudes), h);
+    V.habitudes.pedagogie = Object.assign(copie(DEFAUTS.habitudes.pedagogie), h.pedagogie || {});
+    V.habitudes.preferences = Object.assign(copie(DEFAUTS.habitudes.preferences), h.preferences || {});
     return V;
   }
 
@@ -157,7 +277,7 @@
                      points_de_controle: true },
       tp: { actif: false, sujet: '' },
       ecole: { ypareo: true, livrables_app: true, bouton_qcm: true },
-      deploiement: { actif: true, url: '', repertoire_distant: '', zones_protegees: '' },
+      deploiement: { actif: true, url: '', repertoire_distant: '', zones_protegees: '', site_protege: false },
       complements: { schemas: true, illustrations: false, simulateurs: '', glossaire: true, boite_a_outils: false,
                      fiches_memo: false }
     };
@@ -182,10 +302,12 @@
                  secrets: '' },
       paire: '',
       filieres: [],
-      fil_rouge: { nom: '', source: '' },
+      fil_rouge: { nom: '', source: '', partie: '', epreuves: '' },
       consignes: { fil_rouge: '', tp: '', autres: '' },
       interdits: '',
       livrables: '',
+      pedagogie: copie(h.pedagogie),
+      preferences: copie(h.preferences),
       modules: modulesParDefaut(h),
       ecosysteme: copie(V.ecosysteme),
       git: { depot: '' }
@@ -194,6 +316,12 @@
 
   // Un brouillon d'une version plus ancienne de la page reçoit les champs qui lui manquent.
   function completer(etat, v, maintenant) { return fusion(etatInitial(v, maintenant), etat || {}); }
+
+  // Le cours préparé de valeurs.local.js (« cours_prepare »), complété comme un brouillon ; null sans lui.
+  function coursPrepare(v, maintenant) {
+    var V = valeurs(v);
+    return V.cours_prepare && typeof V.cours_prepare === 'object' ? completer(V.cours_prepare, v, maintenant) : null;
+  }
 
   // Une paire habituelle (« CDWFS et ASRC ») devient des filières à compléter pour ce cours.
   function filieresDeLaPaire(v, paire, langue) {
@@ -214,9 +342,10 @@
   // Chacun a son texte pour la page (court) et, quand Claude doit agir, sa consigne pour le prompt.
   function verifications(etat, v, maintenant) {
     etat = completer(etat, v, maintenant);
+    var V = valeurs(v);
     var r = [];
     var c = etat.cours, fs = etat.filieres || [];
-    var dossier = dossierDuCours(etat, valeurs(v));
+    var dossier = dossierDuCours(etat, V);
     var nom = function (f) { return f.code || f.id; };
 
     var dates = liste(c.dates);
@@ -247,6 +376,14 @@
                prompt: 'Un point à trancher au cadrage. Le TP s\'applique au fil rouge du cours, alors que, selon ' +
                        'CLAUDE.md, rien ne souffle une réponse. Propose à l\'auteur comment le cours montre la méthode ' +
                        'sans donner les réponses du TP.' });
+    }
+
+    // Des sujets d'épreuve parmi les documents : lus pour leurs attentes, ils posent la frontière avec le fil rouge.
+    if (lignes(etat.fil_rouge.epreuves).length) {
+      r.push({ page: 'Des sujets d\'épreuve sont parmi les documents : le prompt les fait lire pour leurs attentes seulement, et fait trancher la frontière entre le fil rouge et l\'épreuve.',
+               prompt: 'Un point à trancher au cadrage. Propose à l\'auteur la frontière entre ce que le cours fait ' +
+                       'faire sur le fil rouge et ce que l\'épreuve demandera, pour qu\'aucun exercice ne la résolve ' +
+                       'd\'avance.' });
     }
 
     var mauvaises = fs.filter(function (f) { return f.promotion_app && !promotionValide(f.promotion_app); });
@@ -280,9 +417,25 @@
       r.push({ page: '« Bloc 0N » s\'écrit « Bloc N » dans le prompt, comme sur la pastille de l\'accueil.' });
     }
 
+    // Le nom de la fiche module contre les champs saisis : l'un des deux se trompe.
+    fs.forEach(function (f) {
+      var lu = deduireFiche(f.fiche_module);
+      [['RNCP', 'rncp', function (a, b) { return a === String(b).replace(/\D/g, ''); }],
+       ['Bloc', 'bloc', function (a, b) { return numero(a) === numero(b); }],
+       ['Module', 'module', function (a, b) { return a.toUpperCase() === String(b).replace(/\s+/g, '').toUpperCase(); }]]
+        .forEach(function (x) {
+          var saisi = String(f[x[1]] || '').trim();
+          if (lu[x[1]] && saisi && !x[2](lu[x[1]], saisi)) {
+            r.push({ page: 'La fiche module de ' + nom(f) + ' indique « ' + lu[x[1]] + ' », le champ ' + x[0] + ' dit « ' + saisi + ' ».',
+                     prompt: 'Le nom de la fiche module de la filière ' + nom(f) + ' indique « ' + lu[x[1]] + ' », et le ' +
+                             'champ ' + x[0] + ' dit « ' + saisi + ' » : demande à l\'auteur lequel est juste.' });
+          }
+        });
+    });
+
     // Une phrase dans un champ court finirait dans le YAML, où Claude la prendrait pour une donnée.
     var longs = [['Fil rouge', etat.fil_rouge.nom], ['Sa source', etat.fil_rouge.source],
-                 ['Sujet du TP', tp.actif ? tp.sujet : '']]
+                 ['Partie du fil rouge', etat.fil_rouge.partie], ['Sujet du TP', tp.actif ? tp.sujet : '']]
       .concat(fs.map(function (f) { return ['Projet fil rouge de ' + nom(f), f.fil_rouge]; }))
       .filter(function (x) { return relatif(x[1], dossier).length > 100; })
       .map(function (x) { return '« ' + x[0] + ' »'; });
@@ -290,6 +443,20 @@
       r.push({ page: (longs.length > 1 ? 'Les champs ' + enumerer(longs) + ' ressemblent à des consignes : écrivez-les'
                                        : 'Le champ ' + longs[0] + ' ressemble à une consigne : écrivez-la') +
                      ' plutôt dans les consignes, en prose ; le YAML ne garde que des valeurs.' });
+    }
+
+    // Une adresse publique hors de l'adresse de base : le répertoire distant ne s'en déduit pas.
+    var dep = etat.modules.deploiement || {};
+    if (dep.actif && String(dep.url || '').trim() && !String(dep.repertoire_distant || '').trim() &&
+        !repertoireDeLAdresse(dep.url, V)) {
+      r.push({ page: 'L\'adresse publique ne part pas de l\'adresse de base des cours : saisissez le répertoire distant, ou Claude le demandera.',
+               prompt: 'Le répertoire distant ne se déduit pas de l\'adresse publique : demande-le à l\'auteur avant ' +
+                       'd\'écrire deploiement/destination.json.' });
+    }
+
+    var depot = normaliserDepot(etat.git.depot);
+    if (depot && !/^[^\/\s]+\/[^\/\s]+$/.test(depot)) {
+      r.push({ page: 'Le dépôt GitHub s\'écrit « compte/nom », ou se colle avec son adresse.' });
     }
 
     if (fs.some(function (f) { return f.page_epreuves; })) {
@@ -343,25 +510,40 @@
 
   function parametres(etat, v) {
     var V = valeurs(v);
-    var c = etat.cours, m = etat.modules, slug = c.slug || fabriquerSlug(c.titre);
+    var c = etat.cours, m = etat.modules;
     var dossier = dossierDuCours(etat, V);
     var r = function (s) { return relatif(s, dossier); };
     var rc = function (s) { return relatif(chemin(s), dossier); };
+    // Ce que disent les noms des fiches modules remplit les champs restés vides : ceux de chaque filière, et ceux du
+    // cours quand toutes ses filières s'accordent.
+    var lus = etat.filieres.map(function (f) { return deduireFiche(f.fiche_module); });
+    var commun = function (cle) {
+      var vals = etat.filieres.map(function (f, i) {
+        return normaliserBloc(String((cle !== 'titre' && f[cle]) || lus[i][cle] || '').trim());
+      }).filter(Boolean);
+      var memes = vals.every(function (x) { return x.toUpperCase() === vals[0].toUpperCase(); });
+      return vals.length && memes ? vals[0] : '';
+    };
+    var titre = c.titre || commun('titre');
+    var slug = c.slug || fabriquerSlug(titre);
     var calendrier = {};
     liste(c.dates).forEach(function (d, i) { calendrier['jour_' + (i + 1)] = d; });
     var dep = m.deploiement || {};
+    var adresse = adresseDeSite(dep.url);
     var projets = {};
     etat.filieres.forEach(function (f) { if (f.fil_rouge) projets[f.id] = r(f.fil_rouge); });
     return {
       cours: {
-        titre: c.titre, slug: slug, auteur: V.auteur, code_module: c.code_module, bloc: normaliserBloc(c.bloc),
-        annee: c.annee, palette: c.palette, langues: langues(c), public: c.public, formats: liste(c.formats),
-        format_impose: c.format_impose, calendrier: calendrier, horaires: c.horaires, ton: c.ton
+        titre: titre, slug: slug, auteur: V.auteur, code_module: c.code_module || commun('module'),
+        bloc: normaliserBloc(c.bloc || commun('bloc')), annee: c.annee, palette: c.palette, langues: langues(c),
+        public: c.public, formats: liste(c.formats), format_impose: c.format_impose, calendrier: calendrier,
+        horaires: c.horaires, ton: c.ton
       },
-      filieres: etat.filieres.map(function (f) {
-        return { id: f.id, code: f.code, nom: f.nom, court: f.court, rncp: f.rncp, palette: f.palette, competences: [],
-                 epreuve: f.epreuve, bloc: normaliserBloc(f.bloc), module: f.module, page_epreuves: f.page_epreuves,
-                 fiche_module: rc(f.fiche_module), grille: rc(f.grille),
+      filieres: etat.filieres.map(function (f, i) {
+        return { id: f.id, code: f.code, nom: f.nom, court: f.court, rncp: f.rncp || lus[i].rncp || '',
+                 palette: f.palette, competences: [], epreuve: f.epreuve,
+                 bloc: normaliserBloc(f.bloc || lus[i].bloc || ''), module: f.module || lus[i].module || '',
+                 page_epreuves: f.page_epreuves, fiche_module: rc(f.fiche_module), grille: rc(f.grille),
                  promotion_app: promotionValide(f.promotion_app) ? f.promotion_app : '',
                  matiere_app: f.matiere_app };
       }),
@@ -388,9 +570,11 @@
         ecole: { ypareo: !!m.ecole.ypareo, livrables_app: !!m.ecole.livrables_app, bouton_qcm: !!m.ecole.bouton_qcm },
         deploiement: {
           actif: !!dep.actif,
-          url: dep.url || (slug ? joindre(V.hebergement.url_base, slug + '/') : ''),
-          repertoire_distant: dep.repertoire_distant || (slug ? joindre(V.hebergement.repertoire_base, slug) : ''),
-          zones_protegees: liste(dep.zones_protegees), site_protege: false
+          url: adresse || (slug ? joindre(V.hebergement.url_base, slug + '/') : ''),
+          // Une adresse saisie donne son répertoire ; sans adresse, les deux suivent l'identifiant du cours.
+          repertoire_distant: String(dep.repertoire_distant || '').trim() ||
+            (adresse ? repertoireDeLAdresse(adresse, V) : (slug ? joindre(V.hebergement.repertoire_base, slug) : '')),
+          zones_protegees: liste(dep.zones_protegees), site_protege: !!dep.site_protege
         },
         complements: {
           schemas: { actif: !!m.complements.schemas, capsule_par_schema: false },
@@ -402,13 +586,14 @@
       },
       ecosysteme: {
         gabarit_technique: chemin(etat.ecosysteme.gabarit_technique),
-        cours_de_reference: (etat.ecosysteme.cours_de_reference || []).map(chemin),
+        cours_de_reference: (etat.ecosysteme.cours_de_reference || []).map(function (x) { return separerApport(x).chemin; })
+          .filter(Boolean),
         app_livrables: etat.ecosysteme.app_livrables || '',
         doc_import_app: chemin(etat.ecosysteme.doc_import_app),
         epreuves_reelles: chemin(etat.ecosysteme.epreuves_reelles)
       },
       git: {
-        depot: etat.git.depot || (V.github && dossier ? V.github + '/' + nomDuDossier(dossier) : ''),
+        depot: normaliserDepot(etat.git.depot) || (V.github && dossier ? V.github + '/' + nomDuDossier(dossier) : ''),
         prive: true,
         auteur: V.auteur + ' <' + V.email + '>',
         co_auteur: false
@@ -442,6 +627,17 @@
     if (!ls.length) return;
     L.push('   - ' + ls[0]);
     ls.slice(1).forEach(function (l) { L.push('     ' + l); });
+  }
+
+  // Une consigne fixe (pédagogie, façon de travailler) se plie à la largeur des lignes fixes du prompt ; elle ne
+  // contient aucun chemin, qu'un pli couperait.
+  function puce(L, texte) {
+    var ligne = '   -';
+    String(texte).split(' ').forEach(function (mot) {
+      if ((ligne + ' ' + mot).length > 104 && ligne !== '   -') { L.push(ligne); ligne = '    '; }
+      ligne += ' ' + mot;
+    });
+    L.push(ligne);
   }
 
   function construirePrompt(etat, v, maintenant) {
@@ -482,7 +678,8 @@
       L.push('   - Ne lance aucune recherche dans ce dossier tant que son .rgignore n\'exclut pas ' + docs + '/ :');
       L.push('     ouvre les documents un par un, par leur chemin.');
       regleSecrets('les documents');
-      L.push('   - Ne déplace, ne renomme et ne modifie aucun document.');
+      L.push('   - Ne déplace, ne renomme et ne modifie aucun document. Les fichiers de verrou d\'Office (~$…) ne');
+      L.push('     sont pas des documents : ignore-les.');
       L.push('   - Lis tous les documents, en profondeur, avant la moindre question de cadrage. Les ouvrages se');
       L.push('     reformulent et se citent, sans jamais en reproduire le texte ni les figures.');
       L.push('   - À l\'étape zéro, écris cours.json dans le gabarit, avec « sortie » sur ce dossier, puis lance à la');
@@ -494,6 +691,7 @@
       L.push('   Il n\'existe pas encore : nouveau_cours.py le crée. L\'auteur dépose ensuite les documents dans');
       L.push('   sources/, que Git ignore ; lis-les tous, en profondeur, avant la moindre question de cadrage.');
       regleSecrets('sources/');
+      L.push('   - Les fichiers de verrou d\'Office (~$…) ne sont pas des documents : ignore-les.');
     }
     L.push('   - Une fois le cours créé, garde ce prompt dans docs/prompts/00-Prompt-de-lancement.md.');
     if (p.modules.complements.illustrations.actif) {
@@ -502,18 +700,70 @@
       L.push('   donne la procédure du module 10 et arrête-toi avant les illustrations.');
     }
 
-    // Le calendrier d'abord, puis les consignes de l'auteur, enfin les points que la page a relevés.
+    // Le calendrier d'abord, puis le fil rouge et les épreuves, les consignes de l'auteur, enfin les points relevés.
     var verif = verifications(etat, v, maintenant).filter(function (x) { return x.prompt; });
-    var cons = etat.consignes;
+    var cons = etat.consignes, fr = etat.fil_rouge;
     var precisions = verif.filter(function (x) { return x.calendrier; }).map(function (x) { return x.prompt; });
-    [['Le fil rouge. ', cons.fil_rouge], ['Le TP. ', cons.tp],
-     ['Les livrables déjà connus, à structurer au cadrage. ', etat.livrables], ['Autres consignes. ', cons.autres]]
+
+    // Le dossier du fil rouge se lit en entier, la partie choisie d'abord ; les consignes de l'auteur suivent.
+    var source = rc(fr.source), partie = r(String(fr.partie || '').trim()), morceaux = [];
+    if (source && estChemin(source)) {
+      morceaux.push((estFichier(source) ? 'Lis en détail ' + source
+                                        : 'Analyse en détail tous les fichiers et sous-dossiers de ' + source) +
+                    (partie ? ', en te concentrant sur ' + partie : '') + '.');
+    } else if (partie) {
+      morceaux.push('Concentre-toi sur ' + partie + '.');
+    }
+    if (String(cons.fil_rouge || '').trim()) morceaux.push(r(cons.fil_rouge).trim());
+    if (morceaux.length) precisions.push('Le fil rouge. ' + morceaux.join(' '));
+
+    var epreuves = lignes(fr.epreuves).map(rc);
+    if (epreuves.length) {
+      precisions.push('Les sujets d\'épreuve. Les documents de l\'épreuve (sujets, annexes, corrigés) sont dans ' +
+        enumerer(epreuves) + '. Lis-les pour savoir ce que ' +
+        'l\'épreuve attend (compétences, livrables, critères, format), jamais pour en reprendre le contenu : aucun ' +
+        'énoncé, aucune donnée, aucun chiffre ni aucune figure n\'en passe dans le cours. Leurs mots propres (noms ' +
+        'du cas, des entreprises, des personnes) vont dans outils/interdits.py dès le cadrage. La règle de CLAUDE.md ' +
+        'sur les banques d\'épreuve vise celles que le cours produit ; ces sujets-ci, l\'auteur te demande de les ' +
+        'lire pour leurs attentes.');
+    }
+
+    [['Le TP. ', cons.tp], ['Les livrables déjà connus, à structurer au cadrage. ', etat.livrables]]
       .forEach(function (x) { if (String(x[1] || '').trim()) precisions.push(x[0] + r(x[1]).trim()); });
+
+    var references = (etat.ecosysteme.cours_de_reference || []).map(separerApport)
+      .filter(function (x) { return x.chemin && x.apport; });
+    // Une phrase par cours : un apport peut porter ses propres parenthèses et son propre deux-points.
+    if (references.length) {
+      precisions.push('Les cours de référence, à lire sans jamais les modifier, et ce que chacun apporte. ' +
+        references.map(function (x) {
+          return nomDuDossier(x.chemin) + ' : ' + x.apport.replace(/[\s.]+$/, '') + '.';
+        }).join(' '));
+    }
+
+    if (String(cons.autres || '').trim()) precisions.push('Autres consignes. ' + r(cons.autres).trim());
     verif.filter(function (x) { return !x.calendrier; }).forEach(function (x) { precisions.push(x.prompt); });
     if (precisions.length) {
       L.push('');
       L.push(etape() + 'Ce que l\'auteur a précisé, à appliquer au cadrage :');
       precisions.forEach(function (x) { element(L, x); });
+    }
+
+    var pedagogie = PEDAGOGIE.filter(function (x) { return (etat.pedagogie || {})[x.cle]; });
+    if (pedagogie.length) {
+      L.push('');
+      L.push(etape() + 'La pédagogie que veut l\'auteur, pour chaque chapitre. Elle entre dans la note de conception');
+      L.push('   (phase 1), chaque choix en décision Dnn :');
+      pedagogie.forEach(function (x) { puce(L, x.texte); });
+    }
+
+    var preferences = PREFERENCES.filter(function (x) {
+      return (etat.preferences || {})[x.cle] && (!x.module || (p.modules[x.module] || {}).actif);
+    });
+    if (preferences.length) {
+      L.push('');
+      L.push(etape() + 'La façon de travailler de l\'auteur, qui complète CLAUDE.md :');
+      preferences.forEach(function (x) { puce(L, x.texte); });
     }
 
     L.push('');
@@ -532,16 +782,20 @@
   // Le fichier valeurs.local.js, d'après les valeurs actuelles : la page ne peut pas l'écrire elle-même.
   function fichierValeurs(v) {
     var V = valeurs(v);
-    return '/* valeurs.local.js : les valeurs habituelles du générateur. Fichier local, ignoré par Git,\n' +
-           '   jamais publié ; aucun secret, aucun mot de passe. Écrit par la page du générateur. */\n' +
+    return '/* valeurs.local.js : les valeurs habituelles du générateur, et le cours préparé s\'il y en a un\n' +
+           '   (« cours_prepare »). Fichier local, ignoré par Git, jamais publié ; aucun secret, aucun mot de passe.\n' +
+           '   Écrit par la page du générateur. */\n' +
            'window.VALEURS_HABITUELLES = ' + JSON.stringify(V, null, 2) + ';\n';
   }
 
   var API = {
-    PALETTES: PALETTES, MODULES: MODULES, DEFAUTS: DEFAUTS, valeurs: valeurs, etatInitial: etatInitial,
-    completer: completer, filieresDeLaPaire: filieresDeLaPaire, parametres: parametres, modulesActifs: modulesActifs,
+    PALETTES: PALETTES, MODULES: MODULES, PEDAGOGIE: PEDAGOGIE, PREFERENCES: PREFERENCES, DEFAUTS: DEFAUTS,
+    valeurs: valeurs, etatInitial: etatInitial, completer: completer, coursPrepare: coursPrepare,
+    filieresDeLaPaire: filieresDeLaPaire, parametres: parametres, modulesActifs: modulesActifs,
     verifications: verifications, construirePrompt: construirePrompt, fichierValeurs: fichierValeurs,
-    fabriquerSlug: fabriquerSlug, nomDuDossier: nomDuDossier, relatif: relatif, promotionValide: promotionValide
+    fabriquerSlug: fabriquerSlug, nomDuDossier: nomDuDossier, relatif: relatif, promotionValide: promotionValide,
+    deduireFiche: deduireFiche, normaliserDepot: normaliserDepot, repertoireDeLAdresse: repertoireDeLAdresse,
+    separerApport: separerApport
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else racine.GENERATEUR = API;

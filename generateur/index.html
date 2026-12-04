@@ -56,6 +56,8 @@
             padding: 12px 16px; }
   @media (max-width: 900px) { .sortie { position: static; } }
   #prompt { min-height: 60vh; font: 0.85rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+  .sortie #message { margin: 0 0 6px; }
+  #prepare button { margin-left: 6px; }
   .boutons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
   button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent); cursor: pointer;
            background: var(--carte); color: var(--texte); }
@@ -77,12 +79,17 @@
      <code>valeurs.local.js</code> reste sur votre poste et ne se publie jamais. Remplissez « Vos valeurs
      habituelles », puis « Enregistrer mes valeurs habituelles » : elles se gardent dans ce navigateur, jamais sur le
      serveur.</p>
+  <p class="alerte" id="prepare" hidden>Un cours préparé vous attend dans vos valeurs : <strong id="prepare-titre"></strong>.
+     Le charger remplace le brouillon affiché.
+     <button type="button" id="charger-prepare">Charger le cours préparé</button></p>
 </header>
 <main>
   <form autocomplete="off" onsubmit="return false">
     <details open>
       <summary>Le cours</summary>
       <label>Titre du cours<input type="text" data-champ="cours.titre"></label>
+      <p class="note">Laissés vides, le titre, le module et le bloc se déduisent du nom de la fiche module d'une
+         filière (« RNCP12345BC02FM03 - Titre du module.docx »), et l'indication grisée dit ce qui sera pris.</p>
       <div class="deux">
         <label>Identifiant (slug)<input type="text" data-champ="cours.slug"></label>
         <label>Année<input type="text" data-champ="cours.annee"></label>
@@ -133,11 +140,38 @@
       <p class="note">Un champ court garde une valeur (un nom, un chemin) : il va dans le bloc de paramètres. Une
          phrase va dans une consigne : le prompt la reprend telle quelle, retours à la ligne compris.</p>
       <label>Fil rouge (le nom du cas qui traverse le cours)<input type="text" data-champ="fil_rouge.nom"></label>
-      <label>Sa source, dans les documents (un chemin)<input type="text" data-champ="fil_rouge.source"></label>
+      <label>Sa source, dans les documents (un chemin ; un dossier se lit en entier, sous-dossiers compris)<input type="text" data-champ="fil_rouge.source"></label>
+      <label>Partie à privilégier (facultatif, ex. le bloc 2 et son dossier)<input type="text" data-champ="fil_rouge.partie"></label>
+      <label>Sujets d'épreuve parmi les documents, un chemin par ligne (lus pour leurs attentes, jamais repris)<textarea data-champ="fil_rouge.epreuves"></textarea></label>
       <label>Consignes sur le fil rouge : ce qu'il faut lire, ce qu'il faut adapter, filière par filière<textarea data-champ="consignes.fil_rouge"></textarea></label>
       <label>Interdits (sujet du TP, épreuve…), séparés par des virgules<input type="text" data-champ="interdits"></label>
       <label>Livrables déjà connus (facultatif)<textarea data-champ="livrables"></textarea></label>
       <label>Autres consignes pour Claude<textarea data-champ="consignes.autres"></textarea></label>
+    </details>
+
+    <details open>
+      <summary>La pédagogie du cours</summary>
+      <p class="note">Cochées d'après vos habitudes. Chaque case cochée devient une consigne en prose du prompt, que
+         Claude reprend dans la note de conception.</p>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.pratique"> Orientation pratique : théorie brève, exemple, mini-exercice corrigé, puis application au fil rouge</label>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.page_fil_rouge"> Une page qui décrit le fil rouge et ce que l'épreuve évaluera, sans son énoncé</label>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.modeles"> Modèles professionnels, guides pas à pas et outils téléchargeables (Excel, Word)</label>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.schemas"> Schémas des processus du domaine, appliqués au fil rouge</label>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.labo"> Simulateurs ou labo interactif, là où une notion se calcule</label>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.explications"> Corrections à deux niveaux : rapide, puis détaillée pour un débutant</label>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.relecture"> Relecture adverse avant la livraison</label>
+    </details>
+
+    <details>
+      <summary>Votre façon de travailler</summary>
+      <p class="note">Ce qu'un nouveau projet Claude Code ne sait pas encore de vous. Les deux accords (pousser après
+         chaque production, mettre en ligne sans redemander) remplacent la question que CLAUDE.md fait poser.</p>
+      <label class="case"><input type="checkbox" data-champ="preferences.enchainer"> Une série va jusqu'au bout après son témoin, sans question entre ses éléments</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.synchroniser"> Commit et push après chaque production, pour l'autre poste (accord durable)</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.mise_en_ligne"> Mise en ligne après chaque étape publiable, sans redemander (accord durable)</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.question_repetee"> La question de fin d'étape aussi écrite en clair dans le message</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.mot_coupe"> Aucun mot coupé en fin de ligne, dans le livret et les documents</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.debit_audio"> Capsules au débit naturel, crédit ElevenLabs mesuré avant chaque série</label>
     </details>
 
     <details>
@@ -172,26 +206,28 @@
       </fieldset>
       <fieldset><legend>Déploiement (module 08)</legend>
         <label class="case"><input type="checkbox" data-champ="modules.deploiement.actif"> Mise en ligne</label>
-        <label>Adresse publique<input type="text" data-champ="modules.deploiement.url"></label>
+        <label>Adresse publique (sous l'adresse de base, le répertoire distant s'en déduit)<input type="text" data-champ="modules.deploiement.url"></label>
         <label>Répertoire distant, propre à ce cours<input type="text" data-champ="modules.deploiement.repertoire_distant"></label>
         <label>Zones protégées, séparées par des virgules<input type="text" data-champ="modules.deploiement.zones_protegees"></label>
+        <label class="case"><input type="checkbox" data-champ="modules.deploiement.site_protege"> Tout le site derrière un mot de passe, posé côté serveur</label>
       </fieldset>
     </details>
 
     <details>
       <summary>L'écosystème et Git</summary>
       <label>Gabarit technique<input type="text" data-champ="ecosysteme.gabarit_technique"></label>
-      <label>Cours de référence, un par ligne<textarea data-champ="ecosysteme.cours_de_reference" data-liste="lignes"></textarea></label>
+      <label>Cours de référence, un par ligne : le chemin, puis « : » et ce qu'il apporte<textarea data-champ="ecosysteme.cours_de_reference" data-liste="lignes"></textarea></label>
       <label>Application Livrables<input type="text" data-champ="ecosysteme.app_livrables"></label>
       <label>Format d'import de Livrables<input type="text" data-champ="ecosysteme.doc_import_app"></label>
       <label>Épreuves réelles et cadrage des QCM<input type="text" data-champ="ecosysteme.epreuves_reelles"></label>
-      <label>Dépôt GitHub (compte/nom, privé)<input type="text" data-champ="git.depot"></label>
+      <label>Dépôt GitHub (compte/nom ou son adresse, privé)<input type="text" data-champ="git.depot"></label>
     </details>
 
     <details>
       <summary>Vos valeurs habituelles</summary>
-      <p class="note mode-local">Gardées dans <code>valeurs.local.js</code>, ignoré par Git. Aucun secret ni mot de
-         passe ici : les accès restent dans les fichiers que les scripts lisent seuls.</p>
+      <p class="note mode-local">Gardées dans <code>valeurs.local.js</code>, ignoré par Git, avec le cours en cours
+         de saisie : copié dans <code>generateur/</code> d'un autre poste, le fichier y rouvre ce cours. Aucun secret
+         ni mot de passe ici : les accès restent dans les fichiers que les scripts lisent seuls.</p>
       <p class="note mode-publiee" hidden>Gardées dans ce navigateur, jamais sur le serveur. Aucun secret ni mot de
          passe ici : les accès restent dans les fichiers que les scripts lisent seuls.</p>
       <div class="deux">
@@ -208,8 +244,7 @@
   <section class="sortie" aria-labelledby="titre-sortie">
     <h2 id="titre-sortie" style="margin:4px 0 8px;font-size:1.15rem">Le prompt de lancement</h2>
     <div class="alerte" id="points" hidden><strong>À vérifier</strong><ul></ul></div>
-    <label for="prompt" class="note">À coller dans Claude Code, ouvert à la racine du gabarit ou du dossier du cours.</label>
-    <textarea id="prompt" readonly spellcheck="false"></textarea>
+    <!-- Les boutons avant le prompt : sous lui, le panneau collant les sortait de l'écran d'une fenêtre basse. -->
     <div class="boutons">
       <button type="button" class="principal" id="copier">Copier le prompt</button>
       <button type="button" id="telecharger">Télécharger (.md)</button>
@@ -217,6 +252,8 @@
       <button type="button" id="recommencer">Recommencer</button>
     </div>
     <p id="message" role="status" aria-live="polite"></p>
+    <label for="prompt" class="note">À coller dans Claude Code, ouvert à la racine du gabarit ou du dossier du cours.</label>
+    <textarea id="prompt" readonly spellcheck="false"></textarea>
   </section>
 </main>
 <script src="generateur.js"></script>

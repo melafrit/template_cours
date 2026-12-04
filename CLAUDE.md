@@ -260,8 +260,9 @@ python3 nouveau_cours.py             # crée le cours dans le dossier « sortie 
 Le plus simple est la page **`generateur/index.html`**, ouverte d'un double clic : elle fabrique le prompt de
 lancement à coller dans Claude Code, qui renvoie au tronc et aux modules par leur chemin, avec le bloc de
 paramètres rempli de vos valeurs habituelles (`generateur/valeurs.local.js`, ignoré par Git, sans aucun secret).
-Elle sait lancer un cours dans un dossier déjà préparé, documents en place. Mode d'emploi :
-`generateur/LISEZMOI.md`. Sa copie publiée, `site/generateur/`, sert la rubrique « Générateur de prompt » du site de
+Elle sait lancer un cours dans un dossier déjà préparé, documents en place. Elle s'ouvre sur le cours préparé que
+porte ce fichier (« cours_prepare »), s'il y en a un, ce qui permet de remplir un cours sur un poste et de le lancer
+sur un autre. Mode d'emploi : `generateur/LISEZMOI.md`. Sa copie publiée, `site/generateur/`, sert la rubrique « Générateur de prompt » du site de
 démonstration, derrière un mot de passe : `outils/publier_generateur.py` l'écrit après toute retouche de la page, et
 elle ne se modifie jamais à la main.
 

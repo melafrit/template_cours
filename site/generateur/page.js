@@ -4,9 +4,15 @@
    Chaque champ du formulaire porte data-champ (un chemin dans l'état du cours, « cours.titre ») ou data-valeur (un
    chemin dans les valeurs habituelles, « hebergement.url_base »). À chaque saisie, le prompt se refait, et le
    brouillon se garde dans ce navigateur (localStorage, une commodité : la page marche sans). Les valeurs habituelles,
-   elles, vivent dans valeurs.local.js, que la page ne peut pas écrire : « Enregistrer » le télécharge. Les points à
-   vérifier (promotion, bloc, module, Jour 1 proche, consigne glissée dans un champ court) s'affichent au-dessus du
-   prompt, refaits eux aussi à chaque saisie.
+   elles, vivent dans valeurs.local.js, que la page ne peut pas écrire : « Enregistrer » le télécharge, avec le cours
+   en cours de saisie (« cours_prepare »), que l'on reprend ainsi sur un autre poste. Les points à vérifier
+   (promotion, bloc, module, fiche module, Jour 1 proche, consigne glissée dans un champ court) s'affichent au-dessus
+   du prompt, refaits eux aussi à chaque saisie.
+
+   Sans brouillon, la page s'ouvre sur le cours préparé de valeurs.local.js, s'il y en a un ; avec un brouillon d'un
+   autre cours, un encadré propose de le charger. Un brouillon garde les valeurs retouchées dans la page tant que le
+   fichier dont il est parti n'a pas changé : un valeurs.local.js remplacé (corrigé, ou venu de l'autre poste)
+   reprend la main, sans quoi l'ancien brouillon masquerait la nouvelle version.
 
    La copie publiée (site/generateur/, écrite par outils/publier_generateur.py) porte data-publiee sur <html>.
    valeurs.local.js, qui garde l'adresse de l'auteur et ses chemins, ne se publie jamais : elle part du modèle
@@ -23,20 +29,28 @@
     if (!PUBLIEE) return null;
     try { return JSON.parse(window.localStorage.getItem(CLE_VALEURS) || 'null'); } catch (e) { return null; }
   }
-  function valeursDeDepart() { return G.valeurs(valeursGardees() || window.VALEURS_HABITUELLES); }
+  function valeursDuFichier() { return valeursGardees() || window.VALEURS_HABITUELLES || null; }
+  function valeursDeDepart() { return G.valeurs(valeursDuFichier()); }
+  // L'empreinte des valeurs dont la page est partie, gardée avec le brouillon.
+  var SOURCE = JSON.stringify(valeursDuFichier());
   var V = valeursDeDepart();
-  // Un brouillon d'une version plus ancienne de la page n'a pas tous les champs : completer() les ajoute.
-  var etat = G.completer(lireBrouillon() || G.etatInitial(V, new Date()), V, new Date());
+  var brouillon = lireBrouillon();
+  var etat = G.completer(brouillon || G.coursPrepare(V, new Date()) || G.etatInitial(V, new Date()), V, new Date());
 
   function lireBrouillon() {
     try {
       var b = JSON.parse(window.localStorage.getItem(CLE) || 'null');
-      return b && b.etat ? (b.valeurs && (V = G.valeurs(b.valeurs)), b.etat) : null;
+      if (!b || !b.etat) return null;
+      if (b.valeurs && b.source === SOURCE) V = G.valeurs(b.valeurs);
+      return b.etat;
     } catch (e) { return null; }
   }
   function garderBrouillon() {
-    try { window.localStorage.setItem(CLE, JSON.stringify({ etat: etat, valeurs: V })); } catch (e) { /* sans stockage */ }
+    try {
+      window.localStorage.setItem(CLE, JSON.stringify({ etat: etat, valeurs: V, source: SOURCE }));
+    } catch (e) { /* sans stockage */ }
   }
+  function copie(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
 
   function lire(o, chemin) {
     return chemin.split('.').reduce(function (x, k) { return x == null ? undefined : x[k]; }, o);
@@ -70,7 +84,8 @@
   var CHAMPS_FILIERE = [
     ['code', 'Sigle'], ['nom', 'Titre RNCP'], ['court', 'Nom court'], ['rncp', 'RNCP'], ['palette', 'Palette'],
     ['epreuve', 'Épreuve (EC…)'], ['bloc', 'Bloc'], ['module', 'Module (FM…)'],
-    ['page_epreuves', 'Page des épreuves (https://…)'], ['fiche_module', 'Fiche module (chemin)'],
+    ['page_epreuves', 'Page des épreuves (https://…)'],
+    ['fiche_module', 'Fiche module (chemin ; son nom donne le RNCP, le bloc et le module)'],
     ['grille', "Grille d'évaluation (chemin)"], ['promotion_app', 'Promotion exacte (Année › Promotion)'],
     ['matiere_app', 'Matière exacte dans Livrables'], ['fil_rouge', 'Projet fil rouge de la filière (en quelques mots)']
   ];
@@ -89,7 +104,7 @@
         var champ;
         if (c[0] === 'palette') {
           champ = document.createElement('select');
-          ['', 'marine', 'emeraude', 'prune', 'ardoise', 'bordeaux'].forEach(function (p) {
+          [''].concat(G.PALETTES).forEach(function (p) {
             var o = document.createElement('option');
             o.value = p;
             o.textContent = p || 'à choisir';
@@ -137,14 +152,19 @@
     });
   }
 
-  // Les valeurs déduites (slug, dépôt, adresse, répertoire) s'affichent en indication tant que le champ est vide.
+  // Les valeurs déduites (titre, module et bloc d'après la fiche module, slug, dépôt, adresse, répertoire)
+  // s'affichent en indication tant que le champ est vide.
   function indications() {
     var p = G.parametres(etat, V);
     var ind = {
-      'cours.slug': p.cours.slug, 'git.depot': p.git.depot,
+      'cours.titre': p.cours.titre, 'cours.slug': p.cours.slug, 'cours.code_module': p.cours.code_module,
+      'cours.bloc': p.cours.bloc, 'git.depot': p.git.depot,
       'modules.deploiement.url': p.modules.deploiement.url,
       'modules.deploiement.repertoire_distant': p.modules.deploiement.repertoire_distant
     };
+    p.filieres.forEach(function (f, i) {
+      ['rncp', 'bloc', 'module'].forEach(function (k) { ind['filieres.' + i + '.' + k] = f[k]; });
+    });
     Object.keys(ind).forEach(function (k) {
       var el = document.querySelector('[data-champ="' + k + '"]');
       if (el) el.placeholder = ind[k] ? 'déduit : ' + ind[k] : '';
@@ -167,10 +187,21 @@
     garderBrouillon();
   }
 
+  // L'encadré du cours préparé : visible quand un autre cours occupe la page (un brouillon, ou « Recommencer »).
+  function montrerPrepare(visible) {
+    var prep = G.coursPrepare(V, new Date());
+    var boite = document.getElementById('prepare');
+    boite.hidden = !(visible && prep);
+    if (prep) document.getElementById('prepare-titre').textContent = prep.cours.titre || G.nomDuDossier(prep.dossier.chemin);
+  }
+  function memeCours(a, b) {
+    return !!a && !!b && a.cours.titre === b.cours.titre && String(a.dossier.chemin) === String(b.dossier.chemin);
+  }
+
   function annoncer(t) {
     var m = document.getElementById('message');
     m.textContent = t;
-    window.setTimeout(function () { if (m.textContent === t) m.textContent = ''; }, 4000);
+    window.setTimeout(function () { if (m.textContent === t) m.textContent = ''; }, 5000);
   }
 
   function telecharger(nom, texte, type) {
@@ -197,15 +228,22 @@
     }
   }
 
-  // Les habitudes que l'on garde d'un cours à l'autre, prises dans le formulaire.
+  // Les habitudes que l'on garde d'un cours à l'autre, prises dans le formulaire, et le cours en cours de saisie.
   function valeursAEnregistrer() {
     var h = Object.assign({}, V.habitudes, {
       palette: etat.cours.palette, horaires: etat.cours.horaires, ton: etat.cours.ton,
-      langues: G.parametres(etat, V).cours.langues, modules: etat.modules
+      langues: G.parametres(etat, V).cours.langues, modules: copie(etat.modules),
+      pedagogie: copie(etat.pedagogie), preferences: copie(etat.preferences)
     });
-    var dep = Object.assign({}, h.modules.deploiement, { url: '', repertoire_distant: '', zones_protegees: '' });
-    h.modules = Object.assign({}, h.modules, { deploiement: dep, tp: Object.assign({}, h.modules.tp, { sujet: '' }) });
-    return Object.assign({}, V, { habitudes: h, ecosysteme: etat.ecosysteme, dossier_documents: etat.dossier.documents });
+    // Ce qui n'appartient qu'à ce cours ne devient pas une habitude.
+    var m = h.modules;
+    m.deploiement = Object.assign({}, m.deploiement, { url: '', repertoire_distant: '', zones_protegees: '' });
+    m.tp = Object.assign({}, m.tp, { sujet: '' });
+    m.audio = Object.assign({}, m.audio, { capsules: '' });
+    m.complements = Object.assign({}, m.complements, { simulateurs: '' });
+    var r = Object.assign({}, V, { habitudes: h, ecosysteme: etat.ecosysteme, dossier_documents: etat.dossier.documents });
+    if (etat.cours.titre) r.cours_prepare = copie(etat);
+    return r;
   }
 
   function demarrer() {
@@ -225,6 +263,18 @@
     relier();
     remplir();
     dessinerFilieres();
+    montrerPrepare(!!brouillon && !memeCours(etat, G.coursPrepare(V, new Date())));
+    document.getElementById('charger-prepare').addEventListener('click', function () {
+      var prep = G.coursPrepare(V, new Date());
+      if (!prep) return;
+      etat = prep;
+      sel.value = etat.paire || '';
+      remplir();
+      dessinerFilieres();
+      rafraichir();
+      montrerPrepare(false);
+      annoncer('Cours préparé chargé : ' + (etat.cours.titre || 'sans titre') + '.');
+    });
     document.getElementById('copier').addEventListener('click', copier);
     document.getElementById('telecharger').addEventListener('click', function () {
       var nom = 'prompt-lancement-' + (G.parametres(etat, V).cours.slug || 'cours') + '.md';
@@ -243,7 +293,7 @@
         return;
       }
       telecharger('valeurs.local.js', G.fichierValeurs(valeursAEnregistrer()), 'text/javascript');
-      annoncer('valeurs.local.js téléchargé : placez-le dans le dossier generateur/, à la place de l\'ancien.');
+      annoncer('valeurs.local.js téléchargé, avec ce cours : placez-le dans le dossier generateur/, à la place de l\'ancien, sur chaque poste.');
     });
     document.getElementById('recommencer').addEventListener('click', function () {
       try { window.localStorage.removeItem(CLE); } catch (e) { /* sans stockage */ }
@@ -253,6 +303,7 @@
       remplir();
       dessinerFilieres();
       rafraichir();
+      montrerPrepare(true);
       annoncer('Brouillon vidé : la page repart de vos valeurs habituelles.');
     });
     rafraichir();
