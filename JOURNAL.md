@@ -46,7 +46,8 @@ autre poste. Le premier usage, un cours d'ERIS, est préparé dans les valeurs l
 ### Vérifié
 
 - `node generateur/essai_generateur.js` : huit cas, aucun écart. Les nouvelles assertions échouent quand on casse ce
-  qu'elles gardent, et chaque ligne de prose du prompt tient en 104 caractères.
+  qu'elles gardent, et chaque ligne de la pédagogie et de la façon de travailler tient en 104 caractères (les
+  consignes saisies restent sur une ligne chacune, comme avant).
 - Au navigateur, la page servie en local s'ouvre sans brouillon sur le cours préparé. « Recommencer » repart des
   habitudes et montre l'encadré, « Charger le cours préparé » le rend, un rechargement garde le brouillon, un Jour 1
   proche ajoute son point et sa ligne. Thèmes clair et sombre, 1280 et 375 px, sans débordement, console vide. La
