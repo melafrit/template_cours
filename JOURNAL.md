@@ -9,6 +9,35 @@
 
 ---
 
+## 4 décembre 2026 · la lecture à la main du contrôle des QR codes (`cd9234d`)
+
+Relevé dans un cours : Légifrance refuse les robots (403) et sert à Chrome sans interface une page de contrôle
+(« Just a moment... », Cloudflare). Le contrôle des QR codes refusait donc le livret, qui ne sortait plus qu'avec
+`--hors-ligne`, au prix de toutes les autres vérifications en ligne. La correction, faite dans le cours, est reportée
+ici à la demande de l'auteur, et poussée.
+
+### Le travail (`cd9234d`)
+
+- La fiche du livret (`outils/livret.py`) documente une clé de plus, `verifiees_a_la_main`, qui associe à chaque
+  adresse lue à la main dans un navigateur la date de la lecture (AAAA-MM-JJ) et le titre de la page lue. La démo
+  n'en a aucune ; `polycopie/libelles.py` la transmet au contrôle.
+- `polycopie/qr.py` accepte une telle adresse, en le signalant, quand le site refuse les robots et que Chrome sans
+  interface ne lit pas la page, tant que la lecture a au plus 90 jours (`VALIDITE_A_LA_MAIN`). Sans lecture, au-delà
+  de ce délai ou avec une date illisible ou à venir, le livret est refusé, et le message dit où inscrire la lecture.
+  Une lecture ne sauve jamais une adresse morte (404). Si Chrome sans interface lit de nouveau la page, le contrôle
+  signale que la lecture peut s'effacer.
+- La règle entre dans `CLAUDE.md` (§ 5) et dans les pièges du module 02.
+
+### Vérifié
+
+- Un test hors ligne de 14 cas, où les réponses des sites et de Chrome sont simulées, passe en entier ; sur l'ancien
+  contrôle, 11 cas échouent. Le même test passe dans le cours.
+- L'essai du livret de démonstration (`generer_polycopie.py --essai`) : 30 adresses en français, 28 en anglais,
+  vérifiées en ligne, 0 erreur. La démo n'ayant aucun site qui refuse les robots, le nouveau chemin n'y est pas
+  parcouru : le test hors ligne le couvre.
+
+---
+
 ## 23 novembre 2026 · les compteurs du déployeur s'accordent au nombre (`f0bd661`)
 
 Relevé dans un cours, en préparant la purge d'un seul fichier : le déployeur demandait « Supprimer ces 1 fichiers en

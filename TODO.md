@@ -146,6 +146,10 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 4 décembre · la lecture à la main du contrôle des QR codes
+> Repris d'un cours : une adresse que la chaîne ne peut pas lire (un site qui refuse les robots, et Chrome sans
+> interface) s'inscrit, datée, dans la fiche du livret (`outils/livret.py`, « verifiees_a_la_main ») ; le contrôle
+> des QR codes l'accepte 90 jours, en le signalant (`cd9234d`).
 > ### 🆕 23 novembre · aucun fichier Word en ligne
 > Décision de l'auteur : un `.docx` reste sur le poste, et aucune page ne le propose. Les six fiches Word de la démo
 > sont retirées du serveur ; le déployeur n'envoie plus aucun `.docx`, et la purge a son essai à blanc (`133336d`).
