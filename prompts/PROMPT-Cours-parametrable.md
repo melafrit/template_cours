@@ -571,7 +571,7 @@ suivant en profite.
 | Un secret affiché dans la sortie d'un outil | Un masquage qui ne connaissait que les guillemets droits | Vérifier un secret sans l'afficher du tout, par sa longueur ou par le commit qui l'a introduit |
 | Un secret trouvé par une recherche | Un filtre de fichiers explicite (`*.json`) passe outre le `.rgignore` | Exclure les secrets nommément, ou ne pas chercher |
 | Erreur 401 d'ElevenLabs | Une clé révoquée ou mal copiée | Une nouvelle clé, déposée dans `outils/elevenlabs.json`, jamais dans la conversation |
-| Le `deploiement/config.json` que l'auteur avait déposé dans le dossier du cours, remplacé par celui du gabarit (décembre 2026) | `nouveau_cours.py --ecraser` recopiait les secrets communs sans regarder si le cours avait déjà les siens | Le script garde désormais tout secret déjà présent, même avec `--ecraser`, et le dit (« déjà dans le cours : gardé tel quel ») ; lire cette ligne dans la sortie de l'essai, avant `--ecraser` |
+| L'essai de `nouveau_cours.py --ecraser` qui annonce le remplacement du `deploiement/config.json` que l'auteur avait déposé dans le dossier du cours (décembre 2026) | `nouveau_cours.py --ecraser` recopiait les secrets communs sans regarder si le cours avait déjà les siens | Le script garde désormais tout secret déjà présent, même avec `--ecraser`, et le dit (« déjà dans le cours : gardé tel quel ») ; lire cette ligne dans la sortie de l'essai, avant `--ecraser` |
 
 **L'audio**
 

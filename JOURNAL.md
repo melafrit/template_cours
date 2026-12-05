@@ -9,6 +9,67 @@
 
 ---
 
+## 5 décembre 2026 · ce que l'auteur tranche d'avance, d'après le registre d'un cours (`9ef9946`)
+
+Demande de l'auteur : noter chaque question posée pendant la création d'un cours, avec sa réponse, et l'intégrer au
+générateur de prompt, au tronc et aux modules, pour que le prochain prompt de lancement ne la fasse plus poser. La
+règle vaut désormais pour tout cours : chaque question, chaque point resté imprécis et chaque changement demandé se
+notent le jour même dans le registre pour le gabarit du cours, puis passent dans le gabarit avec l'accord de
+l'auteur. Le premier report vient du registre d'un cours : dix-huit questions, six demandes et neuf points
+relevés en chemin.
+
+### Le travail (`9ef9946`)
+
+- **Ce que l'auteur tranche d'avance.** Une rubrique du générateur fait trancher avant le lancement ce que le prompt
+  faisait demander au cadrage : ce qui doit être prêt pour le Jour 1, le travail demandé avant, le cas des exemples
+  et des mini-exercices, la frontière avec l'épreuve, le mode de travail, la notation, les sources quand aucun
+  ouvrage n'est fourni, les informations d'école données plus tard. Un choix rempli devient une consigne sous « Ce
+  que l'auteur a déjà tranché » et retire la question qu'il règle ; vide, la question reste, comme avant.
+- **Le QCM papier et l'entraînement.** Le format du QCM papier (questions, propositions, réponse unique, durée,
+  moment, barème de certitude, note sur 20, répartition entre les chapitres) et le moteur de l'entraînement ; le
+  YAML porte le nombre de questions et le barème.
+- **Le TP.** Son outil, et son installation par chaque étudiant sur son propre poste.
+- **La pédagogie et la façon de travailler.** Deux cases de pédagogie (un cours général, la rubrique « Modèles de
+  document ») et cinq de la façon de travailler : l'enchaînement des phases, le compte rendu situé dans les phases,
+  toute question par l'outil, la documentation de reprise dès la phase 2, le registre pour le gabarit.
+  L'enchaînement des phases est un accord durable, comme le push et la mise en ligne : il remplace la question de
+  fin d'étape, et les valeurs neutres le laissent décoché.
+- **Le tronc, les modules 05 et 06 et `CLAUDE.md`.** Toute question passe par l'outil de question, validations de
+  phase comprises ; ce que le prompt de lancement a tranché ne se redemande pas et devient une décision ; la
+  modalité de l'épreuve et l'outil du TP se présentent d'office avant la question de la frontière ; un cours
+  général garde ses titres sans le nom du cas ; sans travail demandé avant le Jour 1, les installations se font en
+  séance. Le module 05 veut un entraînement qui note comme l'épreuve, et une correction publique de toutes les
+  questions à choix, à deux niveaux ; le module 06, la rubrique « Modèles de document » et l'exception de ses
+  modèles à la règle « Aucun fichier Word en ligne ».
+- **`nouveau_cours.py`.** Le registre pour le gabarit (`docs/Registre-pour-le-gabarit.md`) naît vide avec le cours,
+  et `--ecraser` le garde. Un secret que le dossier du cours a déjà n'est plus remplacé, même avec `--ecraser`, et
+  le bilan le dit, en prévenant si le `.gitignore` du cours ne l'exclut pas. L'essai d'une création l'avait montré :
+  le `deploiement/config.json` que l'auteur avait déposé aurait cédé la place à celui du gabarit, et il avait fallu
+  le mettre à l'abri. `tester_nouveau_cours.py`, nouveau, rejoue ces cas dans un dossier temporaire, avec des
+  secrets factices ; la RECETTE le décrit.
+- La copie publiée du générateur (`site/generateur/`) est réécrite par `outils/publier_generateur.py`.
+- Deux retouches après relecture, avant le commit. Le tronc enchaînait les phases sans condition, contre la
+  question de fin d'étape de `CLAUDE.md` : il ne le fait plus que sur l'accord durable du prompt de lancement. Un
+  secret gardé ne recevait plus l'alerte du `.gitignore` : elle est rétablie.
+
+### Vérifié
+
+- `node generateur/essai_generateur.js` : onze cas, aucun écart. Un cas coche l'enchaînement des phases et y trouve
+  l'accord durable ; une assertion le refuse dans les valeurs neutres.
+- `python3 tester_nouveau_cours.py` : tous les cas conformes, dont le secret gardé, avec et sans exclusion par le
+  `.gitignore` du cours.
+- `publier_generateur.py --essai` dit la copie à jour ; `verifier_tirets.py` ne compte aucun tiret, et
+  `verifier_liens.py`, `verifier_i18n.py` et `verifier_contraste.py` ne signalent rien.
+- Au navigateur sans interface (Edge), la page du générateur ouverte avec les habitudes de l'auteur : aucun
+  débordement, console vide, la case des phases cochée.
+- Les lignes ajoutées ne nomment aucun cours, et les mots qu'un cours interdit n'y figurent pas.
+- Non fait : le code que le cours a écrit pour ces réponses (le moteur d'entraînement au barème du papier, la
+  rubrique des modèles, deux contrôles) reste à reprendre, avec l'accord de l'auteur ; la liste est au registre
+  (`TODO.md`, « Ouvert »). La rubrique en ligne garde l'ancienne copie du générateur tant que l'auteur n'en a pas
+  demandé la mise en ligne.
+
+---
+
 ## 4 décembre 2026 · le générateur de prompt refait d'après les cours précédents (`81746ae`)
 
 Demande de l'auteur : mettre à jour le générateur avec les améliorations demandées pendant la création des cours et

@@ -1,7 +1,7 @@
 # Registre des travaux — template_cours
 
 > Fichier de suivi du gabarit. **À lire en premier** à la reprise du travail ; « ce qui reste à faire » se répond à
-> partir de lui. Dernière mise à jour : **2026-12-04**
+> partir de lui. Dernière mise à jour : **2026-12-05**
 >
 > Ce qui a été fait, session par session et avec ses commits : [`JOURNAL.md`](JOURNAL.md). Ni ce registre ni le
 > journal ne partent dans un cours créé (`nouveau_cours.py` ne recopie de la racine que ce que liste `COPIER`) ; un
@@ -147,6 +147,13 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 5 décembre · ce que l'auteur tranche d'avance
+> Le registre d'un cours a relevé les questions que le prompt de lancement faisait encore poser. Le générateur les
+> fait trancher d'avance (le Jour 1 et le travail avant, les exemples, la frontière avec l'épreuve, le mode de
+> travail et la notation, les sources, le QCM papier et l'entraînement, l'outil du TP) ; le tronc, les modules 05 et
+> 06 et `CLAUDE.md` portent les règles nouvelles, dont le registre pour le gabarit, que `nouveau_cours.py` crée vide.
+> Un secret que le cours a déjà n'est plus remplacé, et `tester_nouveau_cours.py` le rejoue (`9ef9946`). Le code à
+> reprendre du cours attend l'accord de l'auteur (« Ouvert », ci-dessous).
 > ### 🆕 4 décembre · le générateur de prompt refait
 > La pédagogie et la façon de travailler de l'auteur passent en prose dans le prompt. La page déduit le titre, le
 > module, le bloc et le RNCP de la fiche module, le répertoire distant de l'adresse et le dépôt de son adresse
@@ -340,6 +347,48 @@ Les lots, dans l'ordre validé :
 > § 1 à 5.
 
 ## 🛠️ Ouvert — dans le gabarit
+
+**Le report du registre d'un cours** (5 décembre 2026, `9ef9946`) : les réponses sont dans le générateur, le tronc,
+les modules et `CLAUDE.md`. Restent les pièces de code et les points relevés en chemin, chacun à reprendre avec
+l'accord de l'auteur :
+
+- **Le QCM d'entraînement au barème du QCM papier**, que le module 05 annonce comme une reprise : le moteur à trois
+  modes (série express, série de révision, QCM blanc aux quotas et dans le temps de l'épreuve), ses styles et ses
+  deux générateurs (l'entraînement, la correction publique à deux niveaux). Le moteur du gabarit note en CBM.
+- **La rubrique « Modèles de document »**, que le module 06 annonce comme une reprise : la page du menu, la
+  génération des modèles vierges d'après le référentiel, leur envoi par le déployeur (`MODELES_PUBLIES`) et
+  l'exception de `verifier_liens.py` pour leur dossier.
+- **Le QCM papier** : son moteur (ordre des questions, lettre des bonnes réponses, note), ses documents Word, son
+  audit des biais et le contrôle des banques entre elles vivent dans des cours ; `tools/generate_qcm_papier.py` et
+  des documents du gabarit renvoient encore aux fichiers du QCM en ligne. La rédaction des questions par lots (un
+  témoin validé, un lot par chapitre écrit par un sous-agent, un contrôle automatique de chaque lot, une relecture
+  indépendante dont le rapport ne cite aucun texte de question, puis la fusion par un script) a sa place dans le
+  module 05, avec ses outils.
+- **Des contrôles valables pour tout cours** : `typo_fr.py` (les espaces insécables d'une page, dont l'espace fine
+  entre un nombre et « % » et dans un montant) et `verifier_composants.py` (chaque question des chapitres expliquée,
+  chaque renvoi vivant). `verifier_interdits.py` lit tout le texte des pages, blocs `<style>` compris, où un nombre
+  interdit tombe par hasard : un cours a cessé de lire ces blocs, ne compte plus un nombre collé à une lettre ni la
+  tranche d'un nombre plus grand, et tolère le reste occurrence par occurrence (`TOLERES`). Les termes que les
+  chapitres ajoutent au glossaire (trois au plus par chapitre, un pluriel ou un sigle écrit dans `GLOSSARY_CURATED`
+  et rattaché par `GLOSSARY_ALIASES`) n'ont pas de règle dans le tronc.
+- **Un modèle de guide de maintenance** dans chaque cours créé : le tronc le demande dès la phase 2, sans modèle.
+- **Les pages et les styles** : l'étiquette des exemples, peu contrastée sur le bandeau (`components.css`) ; les
+  squelettes de chapitres, qui portent tous les identifiants `ch1-sN` ; le schéma publié en WebP et son PNG de
+  travail hors de `site/` (`generer_schemas.py`) ; une enveloppe accessible pour les tableaux qu'écrivent les
+  fragments ; la grille d'un livrable écrite par un fragment tiré de `seances.py`.
+- **Le contraste des éléments du gabarit**, mesuré au navigateur sous le seuil AA dans les deux thèmes : le menu
+  latéral, le pied de page, les boutons des cartes de révision, les titres des encadrés « astuce », « info » et
+  « attention », les libellés « Précédent » et « Suivant », les libellés discrets des composants.
+  `verifier_contraste.py` ne mesure que les palettes.
+- **Les pages hors menu qui arrivent dans chaque cours** : `chapitres/_modele.html`, `activites.html`,
+  `polycopies.html` (qui demande des PDF absents, en 404) et `QCM/` (sans espaces insécables) ; leur sort se tranche
+  à la création. **Les fichiers que la création laisse** : `DEMARRER-ICI.md`, dépassé, et
+  `docs/generate_questions_oral.py` avec `docs/Questions_oral.xlsx`.
+- **La licence** : `LICENSE-CONTENT.md` dit CC BY 4.0 quand le pied des pages annonce CC BY-NC-SA 4.0 ; un champ
+  « Licence du contenu » au générateur, et la licence d'un cas tiré d'un kit d'école.
+- **`CLAUDE.md`, § 5** ne nomme pas `tester_nouveau_cours.py`, que la RECETTE décrit.
+- **La copie en ligne du générateur** : `site/generateur/` est réécrite, pas publiée ; la rubrique en ligne garde
+  l'ancienne copie tant que l'auteur n'en demande pas la mise en ligne.
 
 - ✅ **La rubrique « Générateur de prompt » est en ligne** (23 novembre, `e4c3ee7`). L'auteur a donné son compte, que
   `docs/acces-zones.json` garde en local ; la protection est posée et relue, puis la copie et l'entrée du menu sont
