@@ -4,7 +4,9 @@
 > doivent pas circuler : un TP pas à pas, un projet, une étude.
 >
 > **Paramètres.** `modules.tp` : `actif`, `sujet` ; les zones protégées se déclarent dans
-> `modules.deploiement.zones_protegees`.
+> `modules.deploiement.zones_protegees`. Le prompt de lancement peut trancher en prose le
+> mode de travail, la notation, l'outil du TP et son installation par chacun, et la
+> rubrique « Modèles de document ».
 >
 > **Place.** Phase 5 du tronc, après les contenus : le cours enseigne la méthode, le TP
 > l'applique à un autre objet.
@@ -20,6 +22,10 @@
 - **La correction**, derrière un mot de passe : `site/correction/` pour les étudiants (quand
   l'auteur la leur ouvre), `site/correction/formateur/` pour le formateur (barème, grilles,
   corrigé commenté), avec ses capsules si le module audio est actif.
+- [si le prompt de lancement la demande] **La rubrique « Modèles de document »** : une page
+  du menu qui liste chaque modèle de document que le cours fait remplir, avec son usage et
+  des liens vers les endroits du cours et du TP qui en parlent. Les modèles Word et Excel
+  du TP s'y téléchargent, vierges.
 
 ---
 
@@ -34,15 +40,27 @@
   dont `verifier_interdits.py` est la version générique.
 - **Le cours EADL** (lecture seule) : un projet au lieu d'un TP, trois zones protégées par
   langue, un site entièrement protégé.
+- **Un cours de référence qui a la rubrique « Modèles de document »** (le prompt de
+  lancement le nomme parmi les cours de référence ; lecture seule) : la page
+  `site/modeles.html`, les modèles du TP générés sans réponse d'après le référentiel
+  (`outils/generer_modeles.py`), leur envoi par le déployeur (`MODELES_PUBLIES`) et leur
+  contrôle par `verifier_liens.py`. Le gabarit ne les a pas encore : ils se reprennent de
+  ce cours, chaque reprise en décision Dnn.
 
 ---
 
 ## 3. Les décisions à faire valider
 
-Une question à la fois.
+Une question à la fois. Ce que le prompt de lancement a déjà tranché ne se redemande pas :
+chaque point en devient une décision Dnn.
 
 - **Le sujet du TP** (`modules.tp.sujet`) : un autre objet que l'exemple du cours, pour que
   le cours n'en souffle rien.
+- **Le mode de travail** (individuel, en groupe, ou celui de l'épreuve, lu dans le
+  règlement des examens) et **la notation** (le dossier et le QCM, avec leurs poids).
+- **L'outil du TP**, quand le TP en demande un, et son installation (par chaque étudiant
+  sur son propre poste, ou non). Présente-le d'office : installation, prise en main,
+  hébergement possible pour une démonstration.
 - **Les zones** : correction étudiante, espace formateur, et qui reçoit quels identifiants.
 - **Le moment où la correction s'ouvre** aux étudiants.
 
@@ -60,6 +78,17 @@ Une question à la fois.
 4. **La protection d'abord** : `deploiement/proteger_zones.py` pose la protection en ligne
    **avant** le premier envoi de la correction ; le déployeur retient les fichiers d'une
    zone tant qu'elle n'est pas protégée.
+5. **Les modèles à télécharger**, quand la rubrique « Modèles de document » est demandée :
+   les modèles Word et Excel du TP se génèrent vierges, sans réponse ni formule qui calcule
+   un résultat, et sans champ Nom ni Prénom (anonymat des copies, `CLAUDE.md`, § 6). Leur
+   mise en ligne est une exception à la règle « Aucun fichier Word en ligne » de
+   `CLAUDE.md`, que l'auteur a faite le 5 décembre 2026 : elle s'écrit dans le `CLAUDE.md`
+   du cours, § 2, « La publication », avec le seul dossier qu'elle couvre
+   (`site/atelier/modeles/`), et le déployeur comme `verifier_liens.py` la connaissent.
+6. **Les installations** de l'outil du TP : quand rien n'est demandé avant le Jour 1, elles
+   se font en séance, au début du TP, avec le temps qu'elles prennent dans le programme.
+   La page du TP en donne la procédure pas à pas, et l'auteur est prévenu du risque d'un
+   téléchargement collectif sur le réseau de la salle.
 
 ---
 
@@ -73,6 +102,10 @@ Une question à la fois.
   401 sans identifiant ; l'auteur teste l'accès dans son navigateur.
 - **Les fichiers d'accès** (`docs/acces-zones.json`) ne se lisent jamais : les scripts s'en
   servent.
+- **Des modèles Word que le dépôt attend, et que la règle interdit en ligne.** L'application
+  Livrables attend des fichiers Word et Excel, alors que `CLAUDE.md` interdit tout fichier
+  Word en ligne : sans l'exception des modèles du TP (section 4), les étudiants n'ont pas
+  leurs modèles de travail.
 
 ---
 
@@ -80,7 +113,8 @@ Une question à la fois.
 
 `verifier_interdits.py` sans écart ; aucun lien public vers la correction ; la zone
 répond 401 sans identifiant, en ligne, avant que son contenu parte ; l'auteur confirme
-l'accès avec les identifiants.
+l'accès avec les identifiants. Avec la rubrique « Modèles de document », chaque modèle s'y
+télécharge, vierge, et `verifier_liens.py` ne signale aucun autre fichier Word.
 
 **Terminé** quand le TP est en ligne, sa correction protégée et vérifiée en 401, et que les
 décisions, l'état d'avancement et `TODO.md` sont à jour.

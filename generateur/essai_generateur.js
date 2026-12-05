@@ -8,6 +8,9 @@
 // ses chemins Windows, ses consignes et ses incohérences ; un Jour 1 lointain ; puis, depuis la refonte du
 // 4 décembre 2026, un cours déduit de sa fiche module (fil rouge en dossier, sujets d'épreuve, adresse, dépôt,
 // pédagogie, préférences) ; une fiche qui contredit les champs ; un cours préparé avec les préférences de l'auteur.
+// Depuis le registre du 5 décembre 2026, trois cas de plus : ce que l'auteur tranche d'avance, laissé vide (les
+// questions du cadrage restent) puis rempli (chacune disparaît, et le prompt dit ce qui est tranché) ; des habitudes
+// partielles et un brouillon ancien, complétés ; et les choix de la page, qui ont chacun leur consigne.
 // Code 1 au premier écart. À relancer après toute retouche de generateur.js (CLAUDE.md, § 6).
 'use strict';
 const path = require('path');
@@ -224,7 +227,142 @@ exiger(G.normaliserDepot('git@github.com:compte/nom.git') === 'compte/nom' &&
        G.separerApport('"C:\\x\\y" : un apport').chemin === 'C:/x/y' && G.separerApport('C:/x/y').apport === '',
        'la forme des dépôts ou des cours de référence se lit mal');
 
-[p1, p2, p3, p4, p6, p7, p8].forEach(function (p, i) {
+// 9. Ce que l'auteur tranche d'avance, laissé vide : un Jour 1 proche, un TP sur le fil rouge, des sujets d'épreuve,
+//    un QCM papier. Les trois questions du cadrage restent, rien n'est donné pour tranché, et le QCM papier garde les
+//    valeurs du tronc.
+const D9 = 'C:\\projets\\Cours\\Cours_Essai_Tranche';
+function etat9() {
+  const e = G.etatInitial(V, AUJ);
+  e.cours.titre = 'Cours tranché';
+  e.cours.dates = '2026-11-23, 2026-11-24, 2026-11-25';
+  e.dossier.chemin = D9;
+  e.filieres = G.filieresDeLaPaire(V, 'CDWFS et ASRC', 'fr').filter(f => f.id === 'cdwfs');
+  e.fil_rouge.epreuves = D9 + '\\Doc_Reference\\Sujets';
+  e.modules.tp.actif = true;
+  e.modules.tp.sujet = 'une partie du fil rouge';
+  e.modules.evaluations.qcm_papier = true;
+  return e;
+}
+const e9 = etat9();
+const p9 = G.construirePrompt(e9, V, AUJ);
+const v9 = G.verifications(e9, V, AUJ).map(x => x.page).filter(Boolean).join('\n');
+exiger(/Le Jour 1 a lieu le lundi 23 novembre 2026, le Jour 2 le mardi 24 novembre 2026, le Jour 3 le mercredi 25 novembre 2026\. Demande d'abord à l'auteur ce qui doit être prêt pour le Jour 1\./
+       .test(p9), 'vide, « Prêt pour le Jour 1 » ne laisse pas sa question');
+exiger(/Un point à trancher au cadrage\. Le TP s'applique au fil rouge/.test(p9),
+       'vide, « Exemples et mini-exercices » ne laisse pas son point à trancher');
+exiger(/Un point à trancher au cadrage\. Propose à l'auteur la frontière/.test(p9),
+       'vide, « Frontière avec l\'épreuve » ne laisse pas son point à trancher');
+exiger(/le prompt fait d'abord demander ce qui doit être prêt/.test(v9) && /fait trancher la frontière/.test(v9),
+       'vide, la page n\'annonce plus les questions du cadrage');
+exiger(!/Ce que l'auteur a déjà tranché/.test(p9), 'une section des points tranchés sans rien de tranché');
+exiger(/\n    qcm_papier:\n      actif: true\n      questions: 0\n      propositions: 4\n      certitude: ""\n      un_par_filiere: false\n/
+       .test(yamlDe(p9)), 'vide, le QCM papier ne garde pas les valeurs du tronc');
+exiger(!/Un cours général\./.test(p9) && !/La rubrique « Modèles de document »/.test(p9),
+       'une pédagogie qui engage la conception figure sans être cochée');
+exiger(/Toute question à l'auteur passe par l'outil/.test(p9) && /docs\/Registre-pour-le-gabarit\.md/.test(p9) &&
+       /Chaque compte rendu situe le travail/.test(p9) && /La documentation de reprise/.test(p9),
+       'un rappel coché dans les valeurs neutres manque');
+exiger(!/Les phases du tronc s'enchaînent/.test(p9),
+       'un accord durable (enchaîner les phases) figure dans les valeurs neutres');
+
+// 10. Les mêmes, tranchés : chaque choix rempli retire sa question et passe, en prose, sous « Ce que l'auteur a déjà
+//     tranché », entre les précisions et la pédagogie ; le QCM papier remplit son YAML, le reste n'y passe pas.
+const e10 = etat9();
+Object.assign(e10.cadrage, { pret_jour1: 'langue_racine', avant_jour1: 'aucun', exemples: 'fil_rouge_hors_tp',
+  frontiere: 'livrables_du_domaine', travail: 'individuel', notation: 'rapport 50 %, QCM papier 50 %.',
+  sources: 'sites officiels du domaine, vérifiés en ligne', plus_tard: true });
+Object.assign(e10.modules.tp, { outil: 'Outil fictif', chacun_installe: true });
+Object.assign(e10.modules.evaluations.papier, { questions: '20', propositions: '4', reponse_unique: true, duree: '40',
+  moment: 'au début du dernier jour', certitude: '+1/0, +2/\u22121, +3/\u22122',
+  note: 'proportionnelle, arrondie au dixième', repartition: 'chapitres_lourds' });
+e10.modules.evaluations.moteur_entrainement = 'bareme_papier';
+Object.assign(e10.pedagogie, { general: true, modeles_document: true });
+e10.preferences.phases = true;
+const p10 = G.construirePrompt(e10, V, AUJ);
+const y10 = yamlDe(p10);
+const v10 = G.verifications(e10, V, AUJ).map(x => x.page).filter(Boolean).join('\n');
+exiger(!/Demande d'abord à l'auteur ce qui doit être prêt/.test(p10) &&
+       /   - Le calendrier\. Le Jour 1 a lieu le lundi 23 novembre 2026, le Jour 2 le mardi 24 novembre 2026, le Jour 3 le mercredi 25 novembre 2026\.\n/
+         .test(p10), 'rempli, « Prêt pour le Jour 1 » laisse sa question, ou le calendrier se perd');
+exiger(!/Un point à trancher/.test(p10), 'rempli, un point à trancher reste (exemples ou frontière)');
+exiger(/ce qui doit être prêt est déjà tranché/.test(v10) && /la frontière avec l'épreuve est déjà tranchée/.test(v10) &&
+       !/Le TP porte sur le fil rouge/.test(v10), 'rempli, la page annonce encore une question du cadrage');
+const t10 = horsYaml(p10).replace(/\n {5}/g, ' ');
+['Ce qui doit être prêt pour le Jour 1 : tout le cours dans la langue racine',
+ 'Le travail avant le Jour 1 : aucun. Aucune page ni aucun message',
+ 'Les exemples commentés et les illustrations portent sur une partie du fil rouge que le TP ne traite pas',
+ 'Le cours et le TP ne font produire que les livrables du domaine du module',
+ 'Le mode de travail : individuel.',
+ 'L\'outil du TP : Outil fictif, que chaque étudiant installe sur son propre poste.',
+ 'La notation : rapport 50 %, QCM papier 50 %.',
+ 'Le QCM papier : 20 questions, 4 propositions par question, une seule bonne réponse, 40 minutes, au début du dernier ' +
+   'jour. Barème de certitude +1/0, +2/\u22121, +3/\u22122. Note sur 20 proportionnelle, arrondie au dixième. ' +
+   'Répartition entre les chapitres : une question de plus aux chapitres les plus lourds du TP ; le QCM blanc de ' +
+   'l\'entraînement suit la même.',
+ 'Le QCM d\'entraînement note au barème du QCM papier, avec trois modes',
+ 'Les sources, quand aucun ouvrage n\'est fourni : sites officiels du domaine, vérifiés en ligne. Chaque affirmation ' +
+   'du cours garde une source vérifiée (règle 3 du tronc).',
+ 'L\'auteur donnera la promotion exacte de l\'application Livrables, la matière exacte et la page des épreuves plus tard',
+ 'Un cours général.', 'La rubrique « Modèles de document ».'].forEach(function (t) {
+  exiger(t10.indexOf(t) > 0, 'rempli, le prompt ne dit pas : « ' + t.slice(0, 70) + ' »');
+});
+exiger(/Les phases du tronc s'enchaînent dans leur ordre/.test(t10) &&
+       /C'est un accord durable de l'auteur, qui remplace entre deux phases la question de fin d'étape/.test(t10),
+       'cochée, la case des phases ne donne pas son accord durable');
+exiger(/\n    qcm_papier:\n      actif: true\n      questions: 20\n      propositions: 4\n      certitude: "\+1\/0, \+2\/\u22121, \+3\/\u22122"\n/
+       .test(y10), 'rempli, le QCM papier ne passe pas dans le YAML');
+exiger(!/Outil fictif|langue_racine|bareme_papier|rapport 50|plus_tard/.test(y10), 'un choix tranché est passé dans le YAML');
+const ordre10 = ['Ce que l\'auteur a précisé', 'Ce que l\'auteur a déjà tranché', 'La pédagogie que veut',
+                 'La façon de travailler', '~~~yaml'].map(x => p10.indexOf(x));
+exiger(ordre10.every((x, i) => x > 0 && (i === 0 || x > ordre10[i - 1])), 'les sections ne suivent pas leur ordre : ' + ordre10);
+exiger(p10.slice(p10.indexOf('Ce que l\'auteur a déjà tranché'), p10.indexOf('~~~yaml')).split('\n').every(l => l.length <= 104),
+       'une ligne des points tranchés dépasse 104 caractères');
+// Les informations d'école déjà données ne sont pas annoncées pour plus tard ; le nombre de propositions seul, qui a
+// une valeur par défaut, ne dit pas le QCM papier tranché ; l'outil sans son nom garde l'installation par chacun.
+const e10b = etat9();
+e10b.cadrage.plus_tard = true;
+Object.assign(e10b.filieres[0], { promotion_app: '2026-2027 \u203a Promotion', matiere_app: 'Matière',
+                                  page_epreuves: 'https://example.org/' });
+e10b.modules.evaluations.papier.propositions = 5;
+e10b.modules.tp.chacun_installe = true;
+const p10b = G.construirePrompt(e10b, V, AUJ).replace(/\n {5}/g, ' ');
+exiger(!/Les informations d'école/.test(p10b), 'des informations d\'école déjà données sont annoncées pour plus tard');
+exiger(!/Le QCM papier :/.test(p10b), 'le nombre de propositions seul fait dire le QCM papier tranché');
+exiger(/L'outil du TP, que le cadrage précise, s'installe sur le poste de chaque étudiant\./.test(p10b),
+       'l\'installation de l\'outil par chacun se perd quand l\'outil n\'est pas nommé');
+
+// 11. Des habitudes partielles se complètent des valeurs par défaut (le cadrage, et le QCM papier fusionné en
+//     profondeur) ; un brouillon d'avant le 5 décembre 2026 reçoit les champs nouveaux ; chaque menu de la page a ses
+//     consignes, et chaque case du générateur sa place dans la page.
+const V11 = Object.assign({}, V, { habitudes: Object.assign({}, V.habitudes, {
+  cadrage: { frontiere: 'livrables_du_domaine' }, modules: { evaluations: { papier: { questions: 20 } } } }) });
+const e11 = G.etatInitial(V11, AUJ);
+exiger(e11.cadrage.frontiere === 'livrables_du_domaine' && e11.cadrage.pret_jour1 === '' &&
+       e11.modules.evaluations.papier.questions === 20 && e11.modules.evaluations.papier.propositions === 4 &&
+       e11.modules.evaluations.qcm_entrainement === true && e11.modules.evaluations.moteur_entrainement === '',
+       'des habitudes partielles ne se complètent pas des valeurs par défaut');
+const ancien = JSON.parse(JSON.stringify(e1));
+delete ancien.cadrage;
+delete ancien.modules.evaluations.papier;
+delete ancien.modules.tp.outil;
+const c11 = G.completer(ancien, V, AUJ);
+exiger(c11.cadrage && c11.cadrage.pret_jour1 === '' && c11.cadrage.plus_tard === false && c11.modules.evaluations.papier &&
+       c11.modules.evaluations.papier.propositions === 4 && c11.modules.tp.outil === '',
+       'un brouillon ancien ne reçoit pas les champs nouveaux');
+const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const menus = [...page.matchAll(/<select data-champ="([^"]+)">([\s\S]*?)<\/select>/g)]
+  .map(m => ({ cle: m[1].split('.').pop(), valeurs: [...m[2].matchAll(/<option value="([^"]*)">/g)].map(o => o[1]).filter(Boolean) }))
+  .filter(s => G.CHOIX[s.cle]);
+exiger(menus.length === Object.keys(G.CHOIX).length, 'un choix n\'a pas son menu dans la page : ' + menus.map(s => s.cle));
+menus.forEach(function (s) {
+  exiger(s.valeurs.join() === Object.keys(G.CHOIX[s.cle]).join(),
+         'le menu « ' + s.cle + ' » et ses consignes diffèrent : ' + s.valeurs + ' / ' + Object.keys(G.CHOIX[s.cle]));
+});
+exiger(Object.keys(G.DEFAUTS.habitudes.cadrage).every(k => page.indexOf('data-champ="cadrage.' + k + '"') > 0) &&
+       G.PEDAGOGIE.concat(G.PREFERENCES).every(x => page.indexOf('.' + x.cle + '"') > 0),
+       'une case ou un champ du générateur manque dans la page');
+
+[p1, p2, p3, p4, p6, p7, p8, p9, p10].forEach(function (p, i) {
   exiger(!/[\u2014]| \u2013 /.test(p), 'prompt ' + (i + 1) + ' : un tiret cadratin ou demi-cadratin');
   exiger(!/\\/.test(p), 'prompt ' + (i + 1) + ' : un antislash (les chemins s\'écrivent avec des barres obliques)');
 });
@@ -234,4 +372,4 @@ if (ecarts.length) {
   console.log('Générateur : ' + ecarts.length + ' écart(s)');
   process.exit(1);
 }
-console.log('Générateur : 8 cas, aucun écart');
+console.log('Générateur : 11 cas, aucun écart');

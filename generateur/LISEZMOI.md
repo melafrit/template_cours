@@ -5,7 +5,8 @@ renvoie au tronc (`prompts/PROMPT-Cours-parametrable.md`) et aux modules actifs 
 chemin, ce qui le garde à jour quand ils changent, et donne le bloc de paramètres du tronc, rempli. Décisions de
 l'auteur du 21 et du 22 novembre 2026 (lot 8 du grand chantier). La refonte du 4 décembre 2026 y ajoute la
 pédagogie et la façon de travailler de l'auteur, ce que la page déduit seule, le fil rouge lu en détail, les sujets
-d'épreuve et le cours préparé.
+d'épreuve et le cours préparé. Le 5 décembre 2026, le registre d'un cours a relevé les questions que le prompt
+faisait encore poser : la page les fait trancher d'avance (« Ce que vous tranchez d'avance »).
 
 ## L'ouvrir
 
@@ -36,9 +37,9 @@ de filières et vos habitudes (palette, langues, horaires, ton, modules). Ce fic
 - Absent, la page part de valeurs neutres et le dit : copiez `valeurs.exemple.js` en `valeurs.local.js`.
 - Pour les changer, remplissez « Vos valeurs habituelles », puis « Enregistrer mes valeurs habituelles ». Le
   navigateur ne peut pas écrire dans ce dossier : le fichier se télécharge, et vous le placez dans `generateur/`, à
-  la place de l'ancien. Les cases de la pédagogie, de votre façon de travailler et des modules deviennent vos
-  habitudes ; l'adresse, le répertoire distant, les zones, le sujet du TP, les capsules et les simulateurs, propres
-  au cours, n'en deviennent pas.
+  la place de l'ancien. Les choix de « Ce que vous tranchez d'avance » et les cases de la pédagogie, de votre façon
+  de travailler et des modules deviennent vos habitudes ; l'adresse, le répertoire distant, les zones, le sujet et
+  l'outil du TP, les capsules et les simulateurs, propres au cours, n'en deviennent pas.
 
 Le cours en cours de saisie se garde dans ce navigateur, comme un brouillon ; « Recommencer » le vide.
 
@@ -58,7 +59,8 @@ défaut). Le prompt demande alors de :
   configuration ou de mot de passe trouvé parmi eux (`.json`, `.env`, « mot de passe »…), et le signaler ;
 - ne déplacer, renommer ni modifier aucun document ;
 - créer le cours dans ce dossier avec `nouveau_cours.py --ecraser`, après un essai : les documents et
-  `deploiement/config.json` restent en place ;
+  `deploiement/config.json` restent en place, comme tout secret que le dossier a déjà, et le script dit qu'il l'a
+  gardé ;
 - exclure aussitôt le dossier des documents de Git et des recherches, avant `git init`.
 
 ## Vos consignes
@@ -76,22 +78,52 @@ sous-dossiers de… », avec la partie à privilégier si vous la nommez (un blo
 rangés parmi les documents (sujets, annexes, corrigés, rattrapages) se nomment à part, un chemin par ligne. Le
 prompt les fait lire pour ce que l'épreuve attend, jamais pour leur contenu : aucun énoncé, aucune donnée n'en passe
 dans le cours, et leurs mots propres vont dans `outils/interdits.py`. Il fait aussi trancher, au cadrage, la
-frontière entre ce que le cours fait faire sur le fil rouge et ce que l'épreuve demandera.
+frontière entre ce que le cours fait faire sur le fil rouge et ce que l'épreuve demandera, sauf si vous l'avez
+tranchée d'avance.
+
+## Ce que vous tranchez d'avance
+
+Le registre d'un cours (5 décembre 2026) a relevé les questions que le prompt faisait encore poser au cadrage. Cette
+section les tranche avant le lancement. Un choix rempli retire la question qu'il règle, qu'elle vienne du prompt
+(« Demande d'abord… », un « point à trancher au cadrage ») ou du cadrage du tronc, et passe sous « Ce que l'auteur a
+déjà tranché, à ne pas lui redemander », dont chaque point devient une décision Dnn. Laissé « à demander au
+cadrage », un choix garde la question, comme avant.
+
+| Choix | La question qu'il retire |
+|---|---|
+| Prêt pour le Jour 1 | « Demande d'abord à l'auteur ce qui doit être prêt pour le Jour 1 », quand le Jour 1 est proche ; le calendrier reste |
+| Travail demandé avant le Jour 1 | la question du travail préalable ; « aucun » fait faire les installations en séance |
+| Exemples et mini-exercices | le point à trancher sur la méthode montrée sans les réponses du TP |
+| Frontière avec l'épreuve | le point à trancher sur la frontière, quand des sujets d'épreuve sont parmi les documents |
+| Mode de travail, Notation | les questions du cadrage sur le travail individuel ou en groupe, et sur les poids du dossier et du QCM |
+| Sources quand aucun ouvrage n'est fourni | la question des sources ; chaque affirmation garde une source vérifiée |
+| Promotion, matière et page des épreuves données plus tard | leur demande au cadrage ; le prompt en fait tenir le rappel dans `TODO.md`, pour celles qui manquent encore |
+
+Les modules en tranchent d'autres : le format du QCM papier (questions, propositions, une seule bonne réponse,
+durée, moment, barème de certitude, note sur 20), sa répartition entre les chapitres et le moteur du QCM
+d'entraînement (évaluations), l'outil du TP et son installation par chaque étudiant (TP). Le nombre de questions et
+le barème passent aussi dans le YAML (`qcm_papier`) ; le reste passe en prose. Le moteur au barème du QCM papier et
+la rubrique « Modèles de document » se reprennent d'un cours de référence qui les a : le gabarit ne les a pas
+encore.
 
 ## La pédagogie et votre façon de travailler
 
 Deux sections de cases, cochées d'après vos habitudes, passent en prose dans le prompt. Elles portent ce que les
 cours précédents ont appris, et qu'un nouveau projet Claude Code ne sait pas encore.
 
-- **La pédagogie** : l'orientation pratique (théorie brève, exemple, mini-exercice corrigé, application au fil
-  rouge), la page du fil rouge sans l'énoncé de l'épreuve, les modèles avec leurs guides pas à pas et leurs outils
-  (Excel, Word), les schémas des processus appliqués au fil rouge, le labo, les corrections à deux niveaux, la
-  relecture adverse.
-- **La façon de travailler** : la série qui va jusqu'au bout après son témoin, la question de fin d'étape écrite
-  aussi en clair, aucun mot coupé, le débit naturel des capsules et le crédit ElevenLabs mesuré avant une série.
-  Deux cases valent accord durable, et remplacent la question que CLAUDE.md fait poser : le commit et le push après
-  chaque production (pour l'autre poste), la mise en ligne après chaque étape publiable. Les valeurs neutres les
-  laissent décochées.
+- **La pédagogie** : le cours général (titres et démarche sans le nom du cas, exemples et TP sur le fil rouge),
+  l'orientation pratique (théorie brève, exemple, mini-exercice corrigé, application au fil rouge), la page du fil
+  rouge sans l'énoncé de l'épreuve, les modèles avec leurs guides pas à pas et leurs outils (Excel, Word), la
+  rubrique « Modèles de document » (les modèles Word et Excel du TP s'y téléchargent, vierges), les schémas des
+  processus appliqués au fil rouge, le labo, les corrections à deux niveaux, la relecture adverse. Le cours général
+  et la rubrique engagent la conception : les valeurs neutres les laissent décochés.
+- **La façon de travailler** : la série qui va jusqu'au bout après son témoin, les phases du tronc enchaînées sans
+  demander la suite, chaque compte rendu situé dans les phases, toute question par l'outil à options cliquables, la
+  question de fin d'étape écrite aussi en clair, aucun mot coupé, le débit naturel des capsules et le crédit
+  ElevenLabs mesuré avant une série, la documentation de reprise tenue dès la phase 2, le registre pour le gabarit.
+  Trois cases valent accord durable, et remplacent la question que CLAUDE.md fait poser : l'enchaînement des phases
+  du tronc sans demander la suite, le commit et le push après chaque production (pour l'autre poste), la mise en
+  ligne après chaque étape publiable. Les valeurs neutres les laissent décochées.
 
 ## Ce que la page déduit
 
@@ -123,7 +155,8 @@ Au-dessus du prompt, un encadré signale ce qui demande votre regard : une promo
 sur le fil rouge, une consigne restée dans un champ court, une fiche module dont le nom contredit le RNCP, le bloc
 ou le module saisis, des sujets d'épreuve parmi les documents, une adresse publique hors de l'adresse de base, un
 dépôt sans compte. Ceux qui demandent une décision passent aussi dans le prompt, et Claude vous les pose au
-cadrage. Une promotion mal écrite ne part pas dans le YAML.
+cadrage, sauf ceux que vous avez tranchés d'avance : l'encadré dit alors qu'ils le sont. Une promotion mal écrite ne
+part pas dans le YAML.
 
 ## Ce que la page ne fait pas
 

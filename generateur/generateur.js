@@ -24,6 +24,13 @@
    et traite les sujets d'épreuve comme une source d'attentes, jamais de contenu. Un cours préparé (cours_prepare,
    dans valeurs.local.js) ouvre la page déjà remplie, sur ce poste comme sur un autre.
 
+   Le registre du cours suivant (5 décembre 2026) a relevé les questions que le prompt faisait encore poser. La page
+   les fait trancher d'avance : ce qui doit être prêt pour le Jour 1, le travail demandé avant, le cas des exemples
+   et des mini-exercices, la frontière avec l'épreuve, le mode de travail et la notation, l'outil du TP, les sources
+   sans ouvrage fourni, les informations d'école données plus tard, le format du QCM papier et le moteur de
+   l'entraînement. Rempli, un choix remplace dans le prompt la question ou le point à trancher qu'il règle, et passe
+   sous « Ce que l'auteur a déjà tranché » ; vide, la question reste, comme avant.
+
    construirePrompt() et verifications() sont des fonctions pures : node peut les tester sans navigateur.
    ================================================================= */
 (function (racine) {
@@ -46,9 +53,13 @@
   ];
 
   // La pédagogie que l'auteur demande d'un cours à l'autre (cours de gestion de projet, novembre et décembre 2026 :
-  // étude de cas, modèles pas à pas, labo, correction des QCM à deux niveaux, relecture adverse). Chaque case cochée
-  // devient une consigne en prose ; aucune ne contient de chemin, ce qui permet de la plier à la largeur du prompt.
+  // étude de cas, modèles pas à pas, labo, correction des QCM à deux niveaux, relecture adverse ; puis, le
+  // 5 décembre, le cours général et la rubrique des modèles). Chaque case cochée devient une consigne en prose ; aucune
+  // ne contient de chemin à espaces, ce qui permet de la plier à la largeur du prompt.
   var PEDAGOGIE = [
+    { cle: 'general', texte: 'Un cours général. Les titres des chapitres et la démarche restent généraux, sans le ' +
+      'nom du cas : le cours enseigne le domaine et ses bonnes pratiques, valables hors du fil rouge. Les exemples ' +
+      'et les illustrations viennent du fil rouge, et le TP s\'y applique.' },
     { cle: 'pratique', texte: 'L\'orientation pratique. Chaque partie suit le même pas : l\'essentiel de la ' +
       'théorie, en bref ; un exemple commenté ; un mini-exercice corrigé en détail, sur un cas voisin ; puis ' +
       'l\'application au fil rouge, avec un modèle, un outil ou une méthode de professionnel, dont la correction ne ' +
@@ -60,6 +71,12 @@
     { cle: 'modeles', texte: 'Les modèles et les outils. Chaque livrable a son modèle professionnel et son guide pas ' +
       'à pas (captures repérées, capsule) ; quand il se calcule, un outil téléchargeable l\'accompagne (classeur ' +
       'Excel, fiche Word), relu comme une page du cours.' },
+    { cle: 'modeles_document', texte: 'La rubrique « Modèles de document ». Une page du menu liste chaque modèle de ' +
+      'document que le cours fait remplir, avec son usage et des liens vers les endroits du cours et du TP qui en ' +
+      'parlent. Les modèles Word et Excel du TP s\'y téléchargent, vierges, sans réponse ni formule qui calcule un ' +
+      'résultat : c\'est l\'exception que l\'auteur a faite le 5 décembre 2026 à la règle « Aucun fichier Word en ' +
+      'ligne » de CLAUDE.md, à écrire dans le CLAUDE.md du cours. La page, la génération des modèles et leur envoi ' +
+      'par le déployeur se reprennent d\'un cours de référence qui les a (module 06).' },
     { cle: 'schemas', texte: 'Les schémas des processus. Les processus du domaine et leurs bonnes pratiques se ' +
       'dessinent appliqués au fil rouge, et chacun s\'explique élément par élément pour un débutant.' },
     { cle: 'labo', texte: 'Le labo. Là où une notion se calcule ou se manipule, un simulateur ou un labo interactif ' +
@@ -72,12 +89,21 @@
   ];
 
   // Sa façon de travailler, que les mémoires d'un projet gardaient et qu'un nouveau projet ignore. Une préférence
-  // liée à un module ne vaut que s'il est actif.
+  // liée à un module ne vaut que s'il est actif. Quatre du 5 décembre 2026 (situer, question_outil, reprise,
+  // registre) rappellent des règles que le tronc et CLAUDE.md portent désormais. La cinquième (phases) est un
+  // accord durable, comme synchroniser et mise_en_ligne : elle remplace une question que CLAUDE.md fait poser.
   var PREFERENCES = [
     { cle: 'enchainer', texte: 'Une série (chapitres, capsules, pages, traductions) commence par un témoin validé, ' +
       'puis va jusqu\'au bout sans question entre ses éléments, avec un seul compte rendu et une seule question à ' +
       'la fin. Une question ne se pose que pour une décision qui ne se déduit ni des documents ni des décisions ' +
       'déjà prises.' },
+    { cle: 'phases', texte: 'Les phases du tronc s\'enchaînent dans leur ordre, sans demander par quoi continuer : ' +
+      'seuls les STOP et les témoins attendent l\'accord de l\'auteur. Un point ouvert va dans TODO.md et se ' +
+      'tranche à la phase qui l\'attend. C\'est un accord durable de l\'auteur, qui remplace entre deux phases ' +
+      'la question de fin d\'étape que CLAUDE.md fait poser.' },
+    { cle: 'situer', texte: 'Chaque compte rendu situe le travail dans les phases du tronc (la phase faite, celle ' +
+      'en cours, la suivante), dès la phase 0, et docs/02-Etat-d-avancement.md en tient la liste dès sa création, à ' +
+      'l\'étape zéro.' },
     { cle: 'synchroniser', texte: 'L\'auteur travaille sur deux postes. Après chaque production (page, outil, ' +
       'livret, audio, registre), commite à son seul nom et pousse sur le dépôt privé, sans attendre la fin de la ' +
       'série, et dis que c\'est poussé. C\'est un accord durable de l\'auteur, qui remplace pour ce dépôt privé la ' +
@@ -87,6 +113,9 @@
       'redemander. C\'est un accord durable de l\'auteur, qui remplace la question avant chaque mise en ligne ; ' +
       'l\'essai à blanc, sa comparaison avec git, le nouvel essai à zéro et le contrôle en ligne restent ' +
       'obligatoires. Aucune suppression en ligne ni --purge sans son accord explicite.' },
+    { cle: 'question_outil', texte: 'Toute question à l\'auteur passe par l\'outil de question à options ' +
+      'cliquables, ta recommandation en premier, validations de phase et simples demandes de poursuivre comprises ; ' +
+      'aucune ne se pose seulement dans le texte.' },
     { cle: 'question_repetee', texte: 'L\'auteur suit parfois le travail depuis un autre appareil, où les boutons ' +
       'ne s\'affichent pas toujours. La question de fin d\'étape s\'écrit donc aussi en clair dans le message.' },
     { cle: 'mot_coupe', texte: 'Aucun mot coupé en fin de ligne, dans le livret comme dans les documents. Ni ' +
@@ -94,19 +123,88 @@
       'contrôle.' },
     { cle: 'debit_audio', module: 'audio', texte: 'Les capsules gardent le débit naturel d\'Eleven v4, sans ' +
       'ralentissement après coup (choix de l\'auteur, après l\'écoute d\'un témoin en trois versions). Avant une ' +
-      'série, mesure le crédit ElevenLabs restant sans rien afficher de la configuration.' }
+      'série, mesure le crédit ElevenLabs restant sans rien afficher de la configuration.' },
+    { cle: 'reprise', texte: 'La documentation de reprise (README.md, guide de maintenance, index des documents dans ' +
+      'docs/00-Lisez-moi.md) s\'écrit dès la phase 2 et se tient à jour à chaque phase : un repreneur relance et ' +
+      'fait évoluer le cours sans l\'auteur.' },
+    { cle: 'registre', texte: 'Le registre pour le gabarit, règle de CLAUDE.md. Chaque question posée à l\'auteur, ' +
+      'chaque point resté imprécis et chaque changement qu\'il demande se notent le jour même dans ' +
+      'docs/Registre-pour-le-gabarit.md, avec la réponse et leur destination dans le gabarit ; ceux des phases 0 ' +
+      'et 1 s\'y reportent dès sa création, à l\'étape zéro.' }
   ];
+
+  // Ce que l'auteur tranche d'avance, au lieu de se le faire demander au cadrage (registre d'un cours, 5 décembre
+  // 2026). Chaque valeur d'un choix de la page (index.html) a ici sa consigne pour le prompt ; un choix vide garde la
+  // question. La répartition du QCM papier n'est qu'un morceau de phrase, repris dans la consigne du QCM papier.
+  var CHOIX = {
+    pret_jour1: {
+      jour1: 'Ce qui doit être prêt pour le Jour 1 : le Jour 1 complet ; les jours suivants se préparent ensuite.',
+      langue_racine: 'Ce qui doit être prêt pour le Jour 1 : tout le cours dans la langue racine (chapitres, TP, ' +
+        'modèles, outils et QCM de tous les jours), en ligne dès le Jour 1. Les capsules, le polycopié et les ' +
+        'traductions suivent, après la session.',
+      minimum: 'Ce qui doit être prêt pour le Jour 1 : le strict nécessaire du Jour 1.'
+    },
+    avant_jour1: {
+      aucun: 'Le travail avant le Jour 1 : aucun. Aucune page ni aucun message ne demande quoi que ce soit aux ' +
+        'étudiants avant le Jour 1 ; les installations se font en séance, au début du TP, avec le temps qu\'elles ' +
+        'prennent. Signale à l\'auteur le risque d\'un téléchargement collectif sur le réseau de la salle.',
+      installation: 'Le travail avant le Jour 1 : une installation, décrite pas à pas sur le site avec ce qu\'elle ' +
+        'demande au poste de l\'étudiant.',
+      lecture: 'Le travail avant le Jour 1 : une lecture, que l\'accueil du site désigne.'
+    },
+    exemples: {
+      fil_rouge_hors_tp: 'Les exemples et les mini-exercices. Les exemples commentés et les illustrations portent ' +
+        'sur une partie du fil rouge que le TP ne traite pas, et aucun ne donne un résultat du TP ; les ' +
+        'mini-exercices portent sur un cas voisin fictif, du même secteur ; le TP, sur sa propre partie du fil ' +
+        'rouge. Le cours montre ainsi la méthode sans souffler les réponses du TP.',
+      cas_voisin: 'Les exemples et les mini-exercices portent tous sur un cas voisin fictif, du même secteur que le ' +
+        'fil rouge ; seul le TP s\'applique au fil rouge.',
+      hors_secteur: 'Les exemples et les mini-exercices portent sur un cas hors du secteur du fil rouge ; seul le ' +
+        'TP s\'applique au fil rouge.'
+    },
+    frontiere: {
+      livrables_du_domaine: 'La frontière avec l\'épreuve. Le cours et le TP ne font produire que les livrables du ' +
+        'domaine du module, et aucun objet de l\'épreuve ; ils évitent aussi les scénarios des autres épreuves, ' +
+        'pour qu\'aucun exercice n\'en résolve une d\'avance. La page du fil rouge s\'en tient à la grille publique ' +
+        'et au format de l\'épreuve.',
+      plus_large: 'La frontière avec l\'épreuve, plus large que les livrables du domaine. Le cours peut aussi faire ' +
+        'travailler, sur le fil rouge, des objets voisins de ceux de l\'épreuve, sans en reprendre l\'énoncé ni les ' +
+        'données, et sans qu\'aucun exercice ne la résolve d\'avance.',
+      plus_stricte: 'La frontière avec l\'épreuve, plus stricte que les livrables du domaine. Rien de ce que ' +
+        'l\'épreuve demandera ne se travaille sur le fil rouge : le cours en entraîne la méthode sur un autre cas.'
+    },
+    travail: {
+      individuel: 'Le mode de travail : individuel. Chaque étudiant produit seul ses livrables, du TP au dossier.',
+      groupe: 'Le mode de travail : en groupe. La taille des groupes et le partage du travail se décident au ' +
+        'cadrage.',
+      epreuve: 'Le mode de travail : celui de l\'épreuve, individuel ou en groupe, lu dans le règlement des examens.'
+    },
+    repartition: {
+      chapitres_lourds: 'une question de plus aux chapitres les plus lourds du TP',
+      criteres: 'au poids des critères de l\'épreuve',
+      egale: 'à parts égales entre les chapitres'
+    },
+    moteur_entrainement: {
+      bareme_papier: 'Le QCM d\'entraînement note au barème du QCM papier, avec trois modes : une série express, une ' +
+        'série de révision et un QCM blanc, passé dans le temps et aux quotas de l\'épreuve, arrêté à la fin du ' +
+        'temps. Ce moteur, que le gabarit n\'a pas encore (le sien note en CBM), se reprend d\'un cours de ' +
+        'référence qui l\'a (module 05).',
+      cbm_gabarit: 'Le QCM d\'entraînement garde le moteur du gabarit, noté en CBM.'
+    }
+  };
 
   var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre',
               'novembre', 'décembre'];
 
-  // Un Jour 1 à moins de deux semaines : le prompt fait d'abord demander ce qui doit être prêt.
+  // Un Jour 1 à moins de deux semaines : le prompt fait d'abord demander ce qui doit être prêt, sauf si « Prêt pour le
+  // Jour 1 » le tranche.
   var JOURS_AVANT_URGENCE = 14;
 
   // Sans valeurs.local.js : des valeurs neutres, pour que la page s'ouvre quand même. La pédagogie et les
-  // préférences qui ne touchent qu'à la qualité sont cochées ; celles qui valent accord (pousser, mettre en ligne
-  // sans redemander) attendent les habitudes de l'auteur.
+  // préférences qui ne touchent qu'à la qualité sont cochées ; celles qui valent accord (enchaîner les phases,
+  // pousser, mettre en ligne sans redemander) attendent les habitudes de l'auteur, comme le cours général et la rubrique des modèles, qui
+  // engagent la conception. Rien n'y est tranché d'avance (cadrage vide) : le prompt pose les questions du cadrage.
   var DEFAUTS = {
     auteur: 'Prénom NOM',
     email: 'prenom.nom@exemple.fr',
@@ -121,10 +219,13 @@
       palette: 'marine', langues: ['fr'], horaires: { matin: '09:00-12:30', apres_midi: '13:30-17:00' },
       ton: "vouvoiement chaleureux, registre d'un collègue expérimenté ; peu d'écrit, beaucoup de pratique",
       modules: {},
-      pedagogie: { pratique: true, page_fil_rouge: true, modeles: true, schemas: true, labo: true,
-                   explications: true, relecture: true },
-      preferences: { enchainer: true, synchroniser: false, mise_en_ligne: false, question_repetee: true,
-                     mot_coupe: true, debit_audio: true }
+      cadrage: { pret_jour1: '', avant_jour1: '', exemples: '', frontiere: '', travail: '', notation: '',
+                 sources: '', plus_tard: false },
+      pedagogie: { general: false, pratique: true, page_fil_rouge: true, modeles: true, modeles_document: false,
+                   schemas: true, labo: true, explications: true, relecture: true },
+      preferences: { enchainer: true, phases: false, situer: true, synchroniser: false, mise_en_ligne: false,
+                     question_outil: true, question_repetee: true, mot_coupe: true, debit_audio: true,
+                     reprise: true, registre: true }
     }
   };
 
@@ -262,27 +363,32 @@
     });
     var h = copie(v.habitudes || {});
     V.habitudes = Object.assign(copie(DEFAUTS.habitudes), h);
+    V.habitudes.cadrage = Object.assign(copie(DEFAUTS.habitudes.cadrage), h.cadrage || {});
     V.habitudes.pedagogie = Object.assign(copie(DEFAUTS.habitudes.pedagogie), h.pedagogie || {});
     V.habitudes.preferences = Object.assign(copie(DEFAUTS.habitudes.preferences), h.preferences || {});
     return V;
   }
 
-  // Les modules et leurs réglages par défaut : ceux du tronc, puis les habitudes de l'auteur.
+  // Les modules et leurs réglages par défaut : ceux du tronc, puis les habitudes de l'auteur, fusionnées en
+  // profondeur (une habitude qui ne donne que le nombre de questions du QCM papier garde ses autres réglages).
   function modulesParDefaut(habitudes) {
     var m = {
       polycopie: { actif: false },
       podcasts: { actif: false, episodes: 0, diaporamas: true },
       audio: { actif: true, capsules: '' },
       evaluations: { qcm_en_ligne: true, qcm_papier: false, qcm_entrainement: true, correction_publique: true,
-                     points_de_controle: true },
-      tp: { actif: false, sujet: '' },
+                     points_de_controle: true,
+                     papier: { questions: 0, propositions: 4, reponse_unique: false, duree: 0, moment: '',
+                               certitude: '', note: '', repartition: '' },
+                     moteur_entrainement: '' },
+      tp: { actif: false, sujet: '', outil: '', chacun_installe: false },
       ecole: { ypareo: true, livrables_app: true, bouton_qcm: true },
       deploiement: { actif: true, url: '', repertoire_distant: '', zones_protegees: '', site_protege: false },
       complements: { schemas: true, illustrations: false, simulateurs: '', glossaire: true, boite_a_outils: false,
                      fiches_memo: false }
     };
     var h = (habitudes && habitudes.modules) || {};
-    Object.keys(h).forEach(function (k) { m[k] = Object.assign({}, m[k] || {}, copie(h[k])); });
+    Object.keys(h).forEach(function (k) { m[k] = fusion(m[k] || {}, copie(h[k])); });
     return m;
   }
 
@@ -306,6 +412,7 @@
       consignes: { fil_rouge: '', tp: '', autres: '' },
       interdits: '',
       livrables: '',
+      cadrage: copie(h.cadrage),
       pedagogie: copie(h.pedagogie),
       preferences: copie(h.preferences),
       modules: modulesParDefaut(h),
@@ -347,6 +454,8 @@
     var c = etat.cours, fs = etat.filieres || [];
     var dossier = dossierDuCours(etat, V);
     var nom = function (f) { return f.code || f.id; };
+    // Un choix tranché d'avance (« Ce que vous tranchez d'avance ») retire la question qu'il règle.
+    var tranche = function (cle) { return !!(CHOIX[cle] || {})[(etat.cadrage || {})[cle]]; };
 
     var dates = liste(c.dates);
     if (dates.length) {
@@ -359,11 +468,12 @@
                                 new Date(auj.getFullYear(), auj.getMonth(), auj.getDate())) / 86400000);
         if (ecart >= 0 && ecart <= JOURS_AVANT_URGENCE) {
           var suite = dates.slice(1).map(function (d, i) { return 'le Jour ' + (i + 2) + ' le ' + dateLongue(d); });
+          var pret = tranche('pret_jour1');
           r.push({
             page: 'Le Jour 1 a lieu ' + (ecart === 0 ? 'aujourd\'hui' : ecart === 1 ? 'demain' : 'dans ' + ecart + ' jours') +
-                  ' : le prompt fait d\'abord demander ce qui doit être prêt.',
+                  (pret ? ' : ce qui doit être prêt est déjà tranché.' : ' : le prompt fait d\'abord demander ce qui doit être prêt.'),
             prompt: 'Le calendrier. Le Jour 1 a lieu le ' + dateLongue(dates[0]) + (suite.length ? ', ' + suite.join(', ') : '') +
-                    '. Demande d\'abord à l\'auteur ce qui doit être prêt pour le Jour 1.',
+                    '.' + (pret ? '' : ' Demande d\'abord à l\'auteur ce qui doit être prêt pour le Jour 1.'),
             calendrier: true
           });
         }
@@ -371,7 +481,7 @@
     }
 
     var tp = etat.modules.tp || {};
-    if (tp.actif && /fil rouge/i.test(String(tp.sujet || '') + ' ' + String(etat.consignes.tp || ''))) {
+    if (tp.actif && !tranche('exemples') && /fil rouge/i.test(String(tp.sujet || '') + ' ' + String(etat.consignes.tp || ''))) {
       r.push({ page: 'Le TP porte sur le fil rouge : le prompt fait trancher comment le cours montre la méthode sans souffler les réponses.',
                prompt: 'Un point à trancher au cadrage. Le TP s\'applique au fil rouge du cours, alors que, selon ' +
                        'CLAUDE.md, rien ne souffle une réponse. Propose à l\'auteur comment le cours montre la méthode ' +
@@ -379,7 +489,9 @@
     }
 
     // Des sujets d'épreuve parmi les documents : lus pour leurs attentes, ils posent la frontière avec le fil rouge.
-    if (lignes(etat.fil_rouge.epreuves).length) {
+    if (lignes(etat.fil_rouge.epreuves).length && tranche('frontiere')) {
+      r.push({ page: 'Des sujets d\'épreuve sont parmi les documents : le prompt les fait lire pour leurs attentes seulement ; la frontière avec l\'épreuve est déjà tranchée.' });
+    } else if (lignes(etat.fil_rouge.epreuves).length) {
       r.push({ page: 'Des sujets d\'épreuve sont parmi les documents : le prompt les fait lire pour leurs attentes seulement, et fait trancher la frontière entre le fil rouge et l\'épreuve.',
                prompt: 'Un point à trancher au cadrage. Propose à l\'auteur la frontière entre ce que le cours fait ' +
                        'faire sur le fil rouge et ce que l\'épreuve demandera, pour qu\'aucun exercice ne la résolve ' +
@@ -530,6 +642,7 @@
     liste(c.dates).forEach(function (d, i) { calendrier['jour_' + (i + 1)] = d; });
     var dep = m.deploiement || {};
     var adresse = adresseDeSite(dep.url);
+    var papier = m.evaluations.papier || {};
     var projets = {};
     etat.filieres.forEach(function (f) { if (f.fil_rouge) projets[f.id] = r(f.fil_rouge); });
     return {
@@ -560,7 +673,9 @@
         audio: { actif: !!m.audio.actif, capsules: liste(m.audio.capsules) },
         evaluations: {
           qcm_en_ligne: { actif: !!m.evaluations.qcm_en_ligne, notation: 'CBM', questions: 0 },
-          qcm_papier: { actif: !!m.evaluations.qcm_papier, questions: 0, propositions: 4, certitude: '',
+          // Le format du QCM papier tranché d'avance remplit ses valeurs ; le reste de ce format passe en prose.
+          qcm_papier: { actif: !!m.evaluations.qcm_papier, questions: Number(papier.questions) || 0,
+                        propositions: Number(papier.propositions) || 4, certitude: String(papier.certitude || '').trim(),
                         un_par_filiere: false },
           qcm_entrainement: { actif: !!m.evaluations.qcm_entrainement, questions_par_filiere: 0 },
           correction_publique: !!m.evaluations.correction_publique,
@@ -629,8 +744,8 @@
     ls.slice(1).forEach(function (l) { L.push('     ' + l); });
   }
 
-  // Une consigne fixe (pédagogie, façon de travailler) se plie à la largeur des lignes fixes du prompt ; elle ne
-  // contient aucun chemin, qu'un pli couperait.
+  // Une consigne fixe (pédagogie, façon de travailler, points tranchés) se plie à la largeur des lignes fixes du
+  // prompt ; elle ne contient aucun chemin à espaces, qu'un pli couperait.
   function puce(L, texte) {
     var ligne = '   -';
     String(texte).split(' ').forEach(function (mot) {
@@ -638,6 +753,70 @@
       ligne += ' ' + mot;
     });
     L.push(ligne);
+  }
+
+  // Ce que l'auteur a tranché d'avance, dans l'ordre du cadrage : une consigne par point rempli, rien pour un point
+  // vide (sa question reste, dans les précisions ou dans le tronc). Une valeur saisie perd son point final, que la
+  // phrase remet.
+  function tranches(etat, p, r) {
+    var t = etat.cadrage || {}, m = etat.modules, l = [];
+    var valeur = function (x) { return r(String(x == null ? '' : x).trim()).replace(/[\s.]+$/, ''); };
+    var choix = function (cle, v) { var x = (CHOIX[cle] || {})[v]; if (x) l.push(x); };
+    choix('pret_jour1', t.pret_jour1);
+    choix('avant_jour1', t.avant_jour1);
+    choix('exemples', t.exemples);
+    choix('frontiere', t.frontiere);
+    choix('travail', t.travail);
+
+    var tp = m.tp || {}, outil = valeur(tp.outil);
+    if (p.modules.tp.actif && outil) {
+      l.push('L\'outil du TP : ' + outil + (tp.chacun_installe ? ', que chaque étudiant installe sur son propre poste.' : '.'));
+    } else if (p.modules.tp.actif && tp.chacun_installe) {
+      l.push('L\'outil du TP, que le cadrage précise, s\'installe sur le poste de chaque étudiant.');
+    }
+    if (valeur(t.notation)) l.push('La notation : ' + valeur(t.notation) + '.');
+
+    // Le QCM papier : son format, son barème, sa note, sa répartition. Le nombre de propositions seul, qui a une
+    // valeur par défaut, ne suffit pas à le dire tranché.
+    var pa = (m.evaluations || {}).papier || {}, ev = p.modules.evaluations;
+    var rep = (CHOIX.repartition || {})[pa.repartition];
+    if (ev.qcm_papier.actif && (Number(pa.questions) || pa.reponse_unique || Number(pa.duree) || valeur(pa.moment) ||
+                                valeur(pa.certitude) || valeur(pa.note) || rep)) {
+      var forme = [];
+      if (Number(pa.questions)) forme.push(Number(pa.questions) + ' questions');
+      if (Number(pa.propositions)) forme.push(Number(pa.propositions) + ' propositions par question');
+      if (pa.reponse_unique) forme.push('une seule bonne réponse');
+      if (Number(pa.duree)) forme.push(Number(pa.duree) + ' minutes');
+      if (valeur(pa.moment)) forme.push(valeur(pa.moment));
+      var q = ['Le QCM papier' + (forme.length ? ' : ' + forme.join(', ') : '') + '.'];
+      if (valeur(pa.certitude)) q.push('Barème de certitude ' + valeur(pa.certitude) + '.');
+      if (valeur(pa.note)) q.push('Note sur 20 ' + valeur(pa.note) + '.');
+      if (rep) {
+        q.push('Répartition entre les chapitres : ' + rep +
+               (ev.qcm_entrainement.actif ? ' ; le QCM blanc de l\'entraînement suit la même.' : '.'));
+      }
+      l.push(q.join(' '));
+    }
+    if (ev.qcm_entrainement.actif) choix('moteur_entrainement', (m.evaluations || {}).moteur_entrainement);
+
+    if (valeur(t.sources)) {
+      l.push('Les sources, quand aucun ouvrage n\'est fourni : ' + valeur(t.sources) + '. Chaque affirmation du cours ' +
+             'garde une source vérifiée (règle 3 du tronc).');
+    }
+
+    // Les informations d'école que l'auteur donnera plus tard : seules celles qui manquent encore.
+    if (t.plus_tard) {
+      var fs = etat.filieres || [];
+      var manque = [['promotion_app', 'la promotion exacte de l\'application Livrables'], ['matiere_app', 'la matière exacte'],
+                    ['page_epreuves', 'la page des épreuves']]
+        .filter(function (x) { return !fs.length || fs.some(function (f) { return !String(f[x[0]] || '').trim(); }); })
+        .map(function (x) { return x[1]; });
+      if (manque.length) {
+        l.push('Les informations d\'école. L\'auteur donnera ' + enumerer(manque) + ' plus tard : ne les demande pas ' +
+               'au cadrage, et tiens-en le rappel dans TODO.md jusqu\'à leur arrivée.');
+      }
+    }
+    return l;
   }
 
   function construirePrompt(etat, v, maintenant) {
@@ -749,6 +928,14 @@
       precisions.forEach(function (x) { element(L, x); });
     }
 
+    var deja = tranches(etat, p, r);
+    if (deja.length) {
+      L.push('');
+      L.push(etape() + 'Ce que l\'auteur a déjà tranché, à ne pas lui redemander. Chaque point devient une décision');
+      L.push('   Dnn dès la phase 0 :');
+      deja.forEach(function (x) { puce(L, x); });
+    }
+
     var pedagogie = PEDAGOGIE.filter(function (x) { return (etat.pedagogie || {})[x.cle]; });
     if (pedagogie.length) {
       L.push('');
@@ -789,7 +976,7 @@
   }
 
   var API = {
-    PALETTES: PALETTES, MODULES: MODULES, PEDAGOGIE: PEDAGOGIE, PREFERENCES: PREFERENCES, DEFAUTS: DEFAUTS,
+    PALETTES: PALETTES, MODULES: MODULES, PEDAGOGIE: PEDAGOGIE, PREFERENCES: PREFERENCES, CHOIX: CHOIX, DEFAUTS: DEFAUTS,
     valeurs: valeurs, etatInitial: etatInitial, completer: completer, coursPrepare: coursPrepare,
     filieresDeLaPaire: filieresDeLaPaire, parametres: parametres, modulesActifs: modulesActifs,
     verifications: verifications, construirePrompt: construirePrompt, fichierValeurs: fichierValeurs,

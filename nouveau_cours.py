@@ -68,17 +68,19 @@ COPIER = ["site", "outils", "prompts", "docs", ".claude", "deploiement", "tools"
 # régénérables, réglages locaux. Les deux secrets utiles à un nouveau cours
 # suivent à part, octet pour octet et sans être ouverts (SECRETS_LOCAUX).
 REGENERABLES = ("__pycache__", "*.pyc", "_tmp*", "out", "manifeste.json.tmp")
-# Ce qui appartient au cours et que le template ne fournit jamais : --ecraser le laisse en place (garder_locaux).
+# Ce qui appartient au cours et que le template ne fournit jamais : --ecraser le laisse en place (garder_locaux). Le
+# registre pour le gabarit (REGISTRE) en fait partie : versionné avec le cours, il n'est tenu que par lui.
 LOCAUX = ("elevenlabs.json", "*.config.json", "config.json", "manifeste.json", "known_hosts", "destination.json",
           "quarantaine", "acces.json", "acces-zones.json", "Cahier_de_texte*.docx", "Cahier_de_texte*.txt",
-          "Import_Livrables*", "settings.local.json")
+          "Import_Livrables*", "settings.local.json", "Registre-pour-le-gabarit.md")
 NE_PAS_COPIER = shutil.ignore_patterns(*(REGENERABLES + LOCAUX))
 
 # Les secrets qui servent à tous les cours de l'auteur (la clé ElevenLabs et sa
 # voix, les accès à l'hébergement) se recopient tels quels dans le nouveau
 # cours, en local : jamais ouverts, jamais affichés, et seulement si le
-# .gitignore du cours les exclut. La destination, elle, est propre à chaque
-# cours : deploiement/destination.json, écrit d'après le bloc « publication ».
+# .gitignore du cours les exclut. Un secret que le dossier du cours a déjà reste
+# le sien, jamais remplacé (copier_secrets). La destination, elle, est propre à
+# chaque cours : deploiement/destination.json, écrit d'après le bloc « publication ».
 # (chemin, bloc qui le rend utile, motifs du .gitignore qui doivent l'exclure)
 SECRETS_LOCAUX = [
     ("outils/elevenlabs.json", None, ("**/elevenlabs.json", "outils/elevenlabs.json")),
@@ -87,6 +89,10 @@ SECRETS_LOCAUX = [
 
 # Racines d'hébergement : un cours ne s'y publie jamais (voir deploiement/deployer.py).
 RACINES_HEBERGEMENT = ("/", "/www", "/htdocs", "/public_html")
+
+# Le registre pour le gabarit (CLAUDE.md, § 2, « Le dialogue ») : chaque question posée à l'auteur, sa réponse et sa
+# destination dans le gabarit, pour que le prompt de lancement suivant la porte déjà. Créé vide, jamais remplacé.
+REGISTRE = "docs/Registre-pour-le-gabarit.md"
 
 # Les passages du CLAUDE.md propres au template, retirés du contrat d'un cours créé.
 BLOC_GABARIT = re.compile(r"\n?<!-- gabarit:debut -->.*?<!-- gabarit:fin -->\n?", re.S)
@@ -1215,11 +1221,32 @@ def garder_locaux(sortie, nom, recopier):
     return gardes
 
 
+def retirer_sauf(sortie, rel, laisses):
+    """Retire le chemin « rel » d'un bloc désactivé, sauf les fichiers locaux du cours qu'il contient (laisses, en
+    chemins relatifs à la sortie) et les dossiers qui y mènent. Ces fichiers ne sont ni ouverts ni déplacés : un cours
+    qui désactive un bloc après coup (deploiement) ne perd pas ses accès."""
+    for dossier, sous, fichiers in os.walk(os.path.join(sortie, rel.replace("/", os.sep)), topdown=False):
+        for n in fichiers + sous:
+            p = os.path.join(dossier, n)
+            r = os.path.relpath(p, sortie).replace(os.sep, "/")
+            if any(r == g or r.startswith(g + "/") or g.startswith(r + "/") for g in laisses):
+                continue
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p)
+            else:
+                os.remove(p)
+
+
 def copier_secrets(sortie, c, essai=False):
     """Recopie en local les secrets communs à tous les cours, sans les ouvrir.
 
     [(chemin, ce qui a été fait)]. Un secret n'est copié que si le .gitignore du
-    nouveau cours l'exclut : sinon, le premier « git add . » le publierait.
+    nouveau cours l'exclut : sinon, le premier « git add . » le publierait. Un
+    secret déjà dans le dossier du cours (déposé par l'auteur, ou gardé par
+    --ecraser) est le sien : il reste tel quel, et le bilan le dit, en prévenant
+    si le .gitignore du cours ne l'exclut pas. Le recopier
+    écrasait sans le dire les accès que l'auteur venait d'y déposer (constaté le
+    4 décembre 2026).
     """
     gi = os.path.join(sortie if not essai else RACINE, ".gitignore")
     regles = set()
@@ -1228,7 +1255,13 @@ def copier_secrets(sortie, c, essai=False):
     bilan = []
     for rel, bloc, motifs in SECRETS_LOCAUX:
         src = os.path.join(RACINE, rel.replace("/", os.sep))
-        if not os.path.isfile(src):
+        dst = os.path.join(sortie, rel.replace("/", os.sep))
+        if os.path.isfile(dst):
+            # Le .gitignore se contrôle aussi pour un secret gardé : le premier « git add . » le publierait.
+            alerte = "" if regles & set(motifs) else " ; ATTENTION, le .gitignore du cours ne l'exclut pas"
+            bilan.append((rel, "déjà dans le cours : %s tel quel, non remplacé (contenu non affiché)%s"
+                          % ("serait gardé" if essai else "gardé", alerte)))
+        elif not os.path.isfile(src):
             bilan.append((rel, "absent du template : à déposer à la main"))
         elif bloc and not bloc_actif(c, bloc):
             bilan.append((rel, "bloc « %s » désactivé : non copié" % bloc))
@@ -1237,7 +1270,6 @@ def copier_secrets(sortie, c, essai=False):
         elif essai:
             bilan.append((rel, "serait copié en local, ignoré par Git"))
         else:
-            dst = os.path.join(sortie, rel.replace("/", os.sep))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
             bilan.append((rel, "copié en local, ignoré par Git (contenu non affiché)"))
@@ -1807,6 +1839,56 @@ def referentiel_vide():
     return re.sub(r"^(DUREES|VALEURS|FRAGMENTS) = .*$", lambda m: "%s = {}" % m.group(1), t, flags=re.M)
 
 
+def registre_vide(c):
+    """Le registre pour le gabarit d'un cours qui commence (REGISTRE) : son mode d'emploi et ses sections, vides. La
+    règle qui le fait tenir est dans CLAUDE.md, § 2, « Le dialogue »."""
+    return """# Registre pour le gabarit
+
+Ce registre relève, depuis le début du cours « %s », chaque question posée à
+l'auteur et sa réponse, chaque point resté imprécis et chaque changement qu'il
+demande, avec l'endroit du gabarit où le reporter. Le prochain prompt de lancement
+portera ainsi ces réponses, et Claude ne les redemandera plus. La règle est dans
+`CLAUDE.md` (§ 2, « Le dialogue »).
+
+## Comment le tenir
+
+- Une entrée par question posée à l'auteur, par point resté imprécis et par
+  changement qu'il demande, notée le jour même, datée.
+- Chaque entrée dit ce qui a été demandé ou ce qui manquait, la réponse ou la
+  décision (Dnn de `docs/01-Decisions-de-conception.md`), sa destination dans le
+  gabarit et son état.
+- Les messages de l'auteur sont cités avec l'orthographe, la ponctuation et la
+  syntaxe rétablies, sans en changer le sens.
+- Les destinations :
+  - **Générateur** : un champ, un choix ou une valeur habituelle de la page
+    `generateur/` du gabarit, pour que le prompt de lancement porte la réponse ;
+  - **Tronc** : `prompts/PROMPT-Cours-parametrable.md` ;
+  - **Module NN** : `prompts/modules/NN-….md` ;
+  - **CLAUDE.md** : le § 2 du gabarit, qui passe dans chaque cours ;
+  - **Outil** : un script du gabarit (`nouveau_cours.py`, `outils/`, `deploiement/`).
+- L'état : « à reporter », puis « reporté le JJ/MM/AAAA » avec le commit du
+  gabarit, ou « sans report » quand rien n'est à changer. Le gabarit est un dépôt
+  public : le report s'y commite et s'y pousse avec l'accord de l'auteur.
+
+## 1. Les questions posées à l'auteur
+
+<!-- Une entrée, sur ce modèle :
+
+### Q1 · Le sujet de la question (date, phase)
+
+- **Question.** Ce qui a été demandé, avec les propositions.
+- **Réponse.** La réponse de l'auteur, et la décision Dnn qui la porte.
+- **Au gabarit.** La destination (Générateur, Tronc, Module NN, CLAUDE.md, Outil),
+  ou « Rien », et pourquoi.
+- **État.** À reporter.
+-->
+
+## 2. Les demandes et précisions de l'auteur
+
+## 3. Les points imprécis et les pièges du gabarit relevés en chemin
+""" % texte(c["titre"], racine(c))
+
+
 def promouvoir_jumelles(site, langue):
     """Un cours dont la langue racine n'est pas celle de la démonstration (le français) part de ses jumelles : chaque
     page <langue>/X.html prend la place de X.html, ses chemins remontés d'un cran (outils/miroir.py, remonter). Une
@@ -1898,6 +1980,8 @@ def main():
         print("\n  Secrets locaux :")
         for rel, quoi in copier_secrets(sortie, c, essai=True):
             print("      %-26s %s" % (rel, quoi))
+        print("\n  %s : %s" % (REGISTRE, "gardé tel quel" if os.path.isfile(os.path.join(sortie, *REGISTRE.split("/")))
+                                     else "serait écrit, vide"))
         print("\n  Simulation : rien n'a été écrit.")
         return 0
 
@@ -1951,19 +2035,35 @@ def main():
     ecrire(os.path.join(sortie, "CLAUDE.md"), contrat_du_cours(c))
     print("  CLAUDE.md écrit : les exigences de l'auteur s'appliquent à ce cours")
 
-    # --- blocs désactivés
+    # --- le registre pour le gabarit (CLAUDE.md, § 2) : créé vide ; celui que le cours tient déjà reste en place
+    registre = os.path.join(sortie, *REGISTRE.split("/"))
+    if os.path.isfile(registre):
+        print("  %s gardé tel quel : le cours le tient déjà" % REGISTRE)
+    else:
+        ecrire(registre, registre_vide(c))
+        print("  %s écrit, vide : chaque question posée à l'auteur s'y note le jour même" % REGISTRE)
+
+    # --- blocs désactivés. Un fichier local que --ecraser a gardé (secret, carnet d'envoi) reste en place : retirer le
+    #     dossier de son bloc le supprimait (deploiement/config.json d'un cours qui désactive la publication).
     retires = 0
+    laisses = []
     for cle, chemins in BLOCS.items():
         if bloc_actif(c, cle):
             continue
         for rel in chemins:
             p = os.path.join(sortie, rel.replace("/", os.sep))
-            if os.path.isdir(p):
+            ici = [g for g in gardes if g == rel or g.startswith(rel + "/")]
+            if ici:
+                retirer_sauf(sortie, rel, ici); retires += 1; laisses += ici
+            elif os.path.isdir(p):
                 shutil.rmtree(p); retires += 1
             elif os.path.isfile(p):
                 os.remove(p); retires += 1
     if retires:
         print("  %d élément(s) retiré(s) pour les blocs désactivés" % retires)
+    if laisses:
+        print("  fichiers locaux du cours laissés en place malgré leur bloc désactivé (non ouverts) : %s"
+              % ", ".join(laisses))
     if not bloc_actif(c, "livret"):
         for f in glob.glob(os.path.join(sortie, "site", "**", "*.html"), recursive=True):
             s = io.open(f, encoding="utf-8").read()
@@ -2157,11 +2257,17 @@ de vérité. Ce qui n'y figure pas est signalé comme lacune, jamais comblé
 d'invention. Les autres exigences (dialogue, Git, secrets, audio, quiz,
 publication) sont dans `CLAUDE.md`, que Claude lit à chaque ouverture.
 
+Chaque question qu'elle vous pose, avec votre réponse, se note dans
+`docs/Registre-pour-le-gabarit.md`, créé vide avec le cours : le gabarit en
+tire ensuite son prochain prompt de lancement.
+
 ## 2 bis. Secrets et publication
 
 - `outils/elevenlabs.json` (clé ElevenLabs et voix) et `deploiement/config.json`
   (accès à l'hébergement) ont été **recopiés tels quels depuis le template**,
-  s'ils y étaient. Ils restent locaux, ignorés par Git, et ne s'ouvrent pas.
+  s'ils y étaient et si le dossier ne les avait pas déjà : un secret déjà
+  présent est gardé, jamais remplacé. Ils restent locaux, ignorés par Git, et
+  ne s'ouvrent pas.
 - `deploiement/destination.json` dit **où ce cours se publie** : identifiant
   `%s`, répertoire distant à vérifier avant le premier envoi. Le déployeur
   refuse d'écrire dans le dossier d'un autre cours.

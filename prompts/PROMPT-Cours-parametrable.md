@@ -32,8 +32,9 @@
    message.
 3. Claude **amorce le cours** : il écrit `cours.json`, lance `python3 nouveau_cours.py
    --essai`, vous montre le résultat, puis crée le dossier ; le script recopie en local les
-   **secrets communs** (section 2.3), écrit `deploiement/destination.json` et le
-   `CLAUDE.md` du cours.
+   **secrets communs** qui manquent au dossier (section 2.3), écrit
+   `deploiement/destination.json`, le `CLAUDE.md` du cours et son registre pour le gabarit,
+   vide (`docs/Registre-pour-le-gabarit.md`).
 4. **Déposez vos documents de référence** dans `sources/` du nouveau cours (jamais
    versionnés). Claude les lit **tous** avant d'écrire la moindre ligne de contenu.
 5. **Répondez aux questions** une à une, et **validez à chaque jalon « STOP »**. Chaque
@@ -93,10 +94,12 @@ entrer.
 | `docs/acces-zones.json` | comptes des zones protégées (correction du TP…) | propre au cours |
 
 Le template garde **localement** la copie de référence des deux premiers (jamais sur
-GitHub) ; chaque nouveau cours en reçoit une copie octet pour octet. Claude ne les ouvre
-pas, ne les affiche pas, ne les demande pas : les scripts s'en servent. Le `.rgignore` du
-cours les cache aux recherches ; un filtre de fichiers qui inclut les `.json` passe outre,
-et ne s'emploie jamais sans les exclure nommément.
+GitHub) ; chaque nouveau cours qui ne les a pas encore en reçoit une copie octet pour
+octet. Un secret que le dossier du cours a déjà, déposé par l'auteur avant `--ecraser`,
+reste le sien : `nouveau_cours.py` ne le remplace jamais, et dit qu'il l'a gardé. Claude
+ne les ouvre pas, ne les affiche pas, ne les demande pas : les scripts s'en servent. Le
+`.rgignore` du cours les cache aux recherches ; un filtre de fichiers qui inclut les
+`.json` passe outre, et ne s'emploie jamais sans les exclure nommément.
 
 ### 2.4 Poste de travail et comptes
 
@@ -120,7 +123,8 @@ Livrables (promotions créées), Yparéo.
 | Le cahier de texte (module 07) | `docs/Cahier_de_texte*.txt` et `.docx` | Un bloc par séance ; la version avec identifiants reste sur le poste |
 | L'import Livrables (module 07) | `docs/Import_Livrables_<session>.xlsx` et ses réglages | Accepté par l'aperçu sans refus ni doublon ; réglages faits à la main |
 | La mise en ligne (module 08) | `deploiement/` | Essai à blanc comparé à git ; pages publiques en 200, zones protégées en 401 |
-| La reprise | `README.md`, `docs/00` à `02`, `TODO.md` | Un repreneur relance tout sans l'auteur |
+| La reprise | `README.md`, `docs/00` à `02`, le guide de maintenance, `TODO.md` | Tenue dès la phase 2 et à jour à chaque phase ; un repreneur relance et fait évoluer le cours sans l'auteur |
+| Le registre pour le gabarit | `docs/Registre-pour-le-gabarit.md` | Chaque question posée à l'auteur, chaque point resté imprécis et chaque changement demandé, notés le jour même avec leur destination dans le gabarit |
 
 ---
 
@@ -271,13 +275,22 @@ pédagogie, audio, outils externes, publication, vérification, pièges de produ
 journal. Celles qui reviennent à chaque étape :
 
 1. Questions UNE À UNE, avec l'outil de question à options cliquables (jamais une liste
-   dans le texte), ta recommandation en premier ; chaque étape finit par une question
-   cliquable sur la suite. Tout en français : messages, documents, commits.
+   dans le texte), ta recommandation en premier. Toute question passe par cet outil,
+   validations de phase et simples demandes de poursuivre comprises. Chaque étape finit
+   par une question cliquable sur la suite ; quand le prompt de lancement en donne
+   l'accord durable, les phases du tronc s'enchaînent sans elle (« Méthode »). Tout en
+   français : messages, documents, commits.
 2. Un paramètre rempli s'applique tel quel ; vide, il se déduit des sources ; sinon tu le
-   demandes.
+   demandes. Ce que le prompt de lancement donne pour déjà tranché ne se redemande pas :
+   chaque point en devient une décision Dnn dès la phase 0.
 3. Sources : lis TOUS les documents de sources/ avant d'écrire du contenu ; n'invente
    aucune règle d'examen, compétence, critère, seuil, fait ou chiffre ; cite tes sources ;
-   signale les lacunes ; ne reproduis jamais le texte ni les figures d'un ouvrage.
+   signale les lacunes ; ne reproduis jamais le texte ni les figures d'un ouvrage. Sans
+   ouvrage fourni, les sources que l'auteur retient (le prompt de lancement les nomme,
+   sinon tu les lui demandes) s'ouvrent et se vérifient en ligne avant d'entrer dans
+   sources/bibliographie.md. La connaissance d'expert du domaine applique au cas ce
+   qu'elles disent, et chaque affirmation garde sa source vérifiée ; une affirmation sans
+   source se signale comme une lacune.
 4. Jalons : arrête-toi à chaque « STOP ». Toute série (pages, capsules, QR codes,
    traductions) commence par un exemple ou un témoin, validé par l'auteur.
 5. Git : dépôt {{git.depot}}, privé ; commits au SEUL nom de {{git.auteur}} (git config
@@ -299,7 +312,12 @@ journal. Celles qui reviennent à chaque étape :
    un débutant.
 10. Journal à chaque étape : docs/02-Etat-d-avancement.md ; chaque choix structurant en
     décision Dnn (question, retenu, pourquoi) dans docs/01-Decisions-de-conception.md ;
-    ce que l'auteur garde pour plus tard dans TODO.md.
+    ce que l'auteur garde pour plus tard dans TODO.md. Dès sa création, docs/02 tient la
+    liste des phases du tronc retenues pour ce cours, et chaque compte rendu, dès la
+    phase 0, situe le travail parmi elles (la phase faite, celle en cours, la suivante).
+    Chaque question posée à l'auteur, chaque point resté imprécis et chaque changement
+    qu'il demande se notent le jour même dans docs/Registre-pour-le-gabarit.md, avec la
+    réponse et leur destination dans le gabarit (CLAUDE.md, § 2, « Le dialogue »).
 11. Ni tirets cadratins ni marques de texte généré, en français comme en anglais, titres
     compris (CLAUDE.md, § 2, « Le contenu ») : outils/verifier_tirets.py sans écart.
 12. Avant chaque chaîne de production, relis les pièges déjà rencontrés et leur parade
@@ -314,11 +332,16 @@ journal. Celles qui reviennent à chaque étape :
    QCM, une session par promotion avec sa promotion et sa matière exactes et ses dates
    réelles). Lance python3 nouveau_cours.py --essai, montre le résultat, puis crée le
    cours (dossier à part, jamais dans le template). Vérifie dans la sortie : secrets
-   recopiés et ignorés par Git, .rgignore présent, destination.json au nom de
+   recopiés (ou gardés, si le dossier les avait déjà) et ignorés par Git, .rgignore
+   présent, registre pour le gabarit écrit, destination.json au nom de
    {{cours.slug}}, CLAUDE.md présent, menu des sections régénéré, bloc école écrit
    (boutons de l'accueil, épreuves des filières, sessions ; le script signale une session
-   restée sur l'exemple). Initialise le dépôt Git ; crée docs/00-Lisez-moi.md,
-   docs/01-Decisions-de-conception.md, docs/02-Etat-d-avancement.md et TODO.md.
+   restée sur l'exemple). Initialise le dépôt Git ; crée README.md, docs/00-Lisez-moi.md
+   (l'index des documents), docs/01-Decisions-de-conception.md,
+   docs/02-Etat-d-avancement.md (avec la liste des phases du tronc retenues), un guide de
+   maintenance dans docs/ et TODO.md. Reporte aussitôt dans
+   docs/Registre-pour-le-gabarit.md, que le script a créé vide, les questions des phases 0
+   et 1 et leurs réponses.
 2. Le moteur du template couvre : navigation et menu des sections généré, site miroir à
    plusieurs langues (bouton des langues qui garde la position de lecture, jumelles,
    liens, hreflang, parité, voir docs/I18N.md) et blocs data-tr en secours, bascule de
@@ -383,7 +406,11 @@ ce template, sauf avis contraire de sa part dans les PARAMÈTRES.
   demi-journée ({{cours.horaires}}) ; un chapitre = une unité de contenu.
 - Évaluation : lis-la dans le règlement, la grille et les fiches du fil rouge ; le cours
   entraîne la MÉTHODE de l'épreuve sur le cas du cours, et prévient que le corpus de
-  l'épreuve sera nouveau.
+  l'épreuve sera nouveau. Avant de faire trancher la frontière entre ce que le cours fait
+  faire sur le fil rouge et ce que l'épreuve demandera, présente d'office à l'auteur la
+  modalité de l'épreuve (individuelle ou en groupe, d'après le règlement des examens)
+  et, s'il y a un TP outillé, son outil (installation, prise en main, hébergement
+  possible pour une démonstration).
 
 # CONCEVOIR LE COURS (Phase 1, avant tout contenu)
 
@@ -400,6 +427,15 @@ ce template, sauf avis contraire de sa part dans les PARAMÈTRES.
    ses réponses. [[FIN]]
 5. Les modules retenus : ce que chacun ajoute (pages, entrées de menu, générateurs) et sa
    place dans les phases.
+6. Un cours général, quand le prompt de lancement le demande. Les titres des chapitres et
+   la démarche restent généraux, sans le nom du cas : le cours enseigne le domaine et ses
+   bonnes pratiques, valables hors du fil rouge. Les exemples et les illustrations
+   viennent du fil rouge, et le TP s'y applique.
+7. Le travail demandé avant le Jour 1 (le prompt de lancement le tranche, sinon tu le
+   demandes). Sans travail préalable, aucune page ni aucun message ne demande quoi que ce
+   soit aux étudiants avant le Jour 1 : les installations se font en séance, au début du
+   TP, avec le temps qu'elles prennent, et tu signales à l'auteur le risque d'un
+   téléchargement collectif sur le réseau de la salle.
 
 # ARCHITECTURE ET CONVENTIONS (celles du template)
 
@@ -453,13 +489,21 @@ Phase 10  Polycopié : témoin, STOP, livret français, puis anglais .......... 
 Phase 11  Podcasts et diaporamas, puis leurs QR codes dans le livret ....... module 03
 Phase 12  Yparéo et import Livrables. STOP ................................. module 07
 Phase 13  Déploiement : essai à blanc, accord, envoi, contrôle en ligne .... module 08
-Phase 14  Documentation de reprise : README, docs/00 à 04, DEMARRER-ICI.md retiré.
+Phase 14  Documentation de reprise, tenue depuis la phase 2 : relue et complétée (README,
+          docs/00 à 04, guide de maintenance), DEMARRER-ICI.md retiré.
 
 Une phase dont le module est inactif se saute. L'ordre est celui qui a fonctionné sur le
 cours de référence : l'anglais traduit un français stable ; le livret reprend les pages des
 deux langues ; NotebookLM tire les podcasts du livret, dont les QR codes annoncent ensuite
 les épisodes. Une mise en ligne suit chaque étape publiable, toujours sur accord
 (module 08).
+
+Quand le prompt de lancement en donne l'accord durable, les phases s'enchaînent dans cet
+ordre sans demander par quoi continuer : seuls les STOP et les témoins attendent l'accord
+de l'auteur. Un point resté ouvert va dans TODO.md et se tranche à la phase qui l'attend.
+La documentation de reprise (README.md, guide de maintenance, index des documents dans
+docs/00-Lisez-moi.md) s'écrit dès la phase 2 et se tient à jour à chaque phase : un
+repreneur relance et fait évoluer le cours sans l'auteur.
 
 # CONTRÔLES AVANT CHAQUE MISE EN LIGNE
 
@@ -527,6 +571,7 @@ suivant en profite.
 | Un secret affiché dans la sortie d'un outil | Un masquage qui ne connaissait que les guillemets droits | Vérifier un secret sans l'afficher du tout, par sa longueur ou par le commit qui l'a introduit |
 | Un secret trouvé par une recherche | Un filtre de fichiers explicite (`*.json`) passe outre le `.rgignore` | Exclure les secrets nommément, ou ne pas chercher |
 | Erreur 401 d'ElevenLabs | Une clé révoquée ou mal copiée | Une nouvelle clé, déposée dans `outils/elevenlabs.json`, jamais dans la conversation |
+| Le `deploiement/config.json` que l'auteur avait déposé dans le dossier du cours, remplacé par celui du gabarit (décembre 2026) | `nouveau_cours.py --ecraser` recopiait les secrets communs sans regarder si le cours avait déjà les siens | Le script garde désormais tout secret déjà présent, même avec `--ecraser`, et le dit (« déjà dans le cours : gardé tel quel ») ; lire cette ligne dans la sortie de l'essai, avant `--ecraser` |
 
 **L'audio**
 

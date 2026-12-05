@@ -150,12 +150,53 @@
     </details>
 
     <details open>
+      <summary>Ce que vous tranchez d'avance</summary>
+      <p class="note">Un choix fait ici remplace, dans le prompt, la question ou le point à trancher qu'il règle, et
+         passe sous « Ce que l'auteur a déjà tranché ». Laissé « à demander au cadrage », la question se pose. Avec
+         « Enregistrer mes valeurs habituelles », ces choix deviennent vos habitudes.</p>
+      <label>Prêt pour le Jour 1<select data-champ="cadrage.pret_jour1">
+        <option value="">à demander au cadrage</option>
+        <option value="jour1">le Jour 1 complet</option>
+        <option value="langue_racine">tout le cours dans la langue racine, le reste après la session</option>
+        <option value="minimum">le strict nécessaire du Jour 1</option></select></label>
+      <label>Travail demandé avant le Jour 1<select data-champ="cadrage.avant_jour1">
+        <option value="">à demander au cadrage</option>
+        <option value="aucun">aucun : les installations se font en séance, au début du TP</option>
+        <option value="installation">une installation</option>
+        <option value="lecture">une lecture</option></select></label>
+      <label>Exemples et mini-exercices<select data-champ="cadrage.exemples">
+        <option value="">à demander au cadrage</option>
+        <option value="fil_rouge_hors_tp">exemples sur le fil rouge hors du TP, mini-exercices sur un cas voisin</option>
+        <option value="cas_voisin">un cas voisin fictif pour tout</option>
+        <option value="hors_secteur">un cas hors du secteur</option></select></label>
+      <label>Frontière avec l'épreuve<select data-champ="cadrage.frontiere">
+        <option value="">à demander au cadrage</option>
+        <option value="livrables_du_domaine">les livrables du domaine seuls</option>
+        <option value="plus_large">plus large : aussi des objets voisins de l'épreuve, sans son énoncé</option>
+        <option value="plus_stricte">plus stricte : rien de l'épreuve sur le fil rouge</option></select></label>
+      <div class="deux">
+        <label>Mode de travail<select data-champ="cadrage.travail">
+          <option value="">à demander au cadrage</option>
+          <option value="individuel">individuel</option>
+          <option value="groupe">en groupe</option>
+          <option value="epreuve">celui de l'épreuve</option></select></label>
+        <label>Notation (le dossier et le QCM, avec leurs poids)<input type="text" data-champ="cadrage.notation"></label>
+      </div>
+      <label>Sources quand aucun ouvrage n'est fourni<textarea data-champ="cadrage.sources"></textarea></label>
+      <label class="case"><input type="checkbox" data-champ="cadrage.plus_tard"> Promotion, matière et page des épreuves données plus tard (le prompt ne les demande pas)</label>
+      <p class="note">Le format du QCM papier, sa répartition, le moteur de l'entraînement et l'outil du TP se
+         tranchent dans « Les modules ».</p>
+    </details>
+
+    <details open>
       <summary>La pédagogie du cours</summary>
       <p class="note">Cochées d'après vos habitudes. Chaque case cochée devient une consigne en prose du prompt, que
          Claude reprend dans la note de conception.</p>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.general"> Cours général : titres et démarche sans le nom du cas ; exemples, illustrations et TP sur le fil rouge</label>
       <label class="case"><input type="checkbox" data-champ="pedagogie.pratique"> Orientation pratique : théorie brève, exemple, mini-exercice corrigé, puis application au fil rouge</label>
       <label class="case"><input type="checkbox" data-champ="pedagogie.page_fil_rouge"> Une page qui décrit le fil rouge et ce que l'épreuve évaluera, sans son énoncé</label>
       <label class="case"><input type="checkbox" data-champ="pedagogie.modeles"> Modèles professionnels, guides pas à pas et outils téléchargeables (Excel, Word)</label>
+      <label class="case"><input type="checkbox" data-champ="pedagogie.modeles_document"> Rubrique « Modèles de document » : les modèles Word et Excel du TP s'y téléchargent, vierges</label>
       <label class="case"><input type="checkbox" data-champ="pedagogie.schemas"> Schémas des processus du domaine, appliqués au fil rouge</label>
       <label class="case"><input type="checkbox" data-champ="pedagogie.labo"> Simulateurs ou labo interactif, là où une notion se calcule</label>
       <label class="case"><input type="checkbox" data-champ="pedagogie.explications"> Corrections à deux niveaux : rapide, puis détaillée pour un débutant</label>
@@ -164,14 +205,20 @@
 
     <details>
       <summary>Votre façon de travailler</summary>
-      <p class="note">Ce qu'un nouveau projet Claude Code ne sait pas encore de vous. Les deux accords (pousser après
-         chaque production, mettre en ligne sans redemander) remplacent la question que CLAUDE.md fait poser.</p>
+      <p class="note">Ce qu'un nouveau projet Claude Code ne sait pas encore de vous. Les trois accords (enchaîner les
+         phases, pousser après chaque production, mettre en ligne sans redemander) remplacent la question que
+         CLAUDE.md fait poser.</p>
       <label class="case"><input type="checkbox" data-champ="preferences.enchainer"> Une série va jusqu'au bout après son témoin, sans question entre ses éléments</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.phases"> Les phases du tronc s'enchaînent sans demander la suite ; seuls les STOP attendent (accord durable)</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.situer"> Chaque compte rendu situe le travail dans les phases (faite, en cours, suivante)</label>
       <label class="case"><input type="checkbox" data-champ="preferences.synchroniser"> Commit et push après chaque production, pour l'autre poste (accord durable)</label>
       <label class="case"><input type="checkbox" data-champ="preferences.mise_en_ligne"> Mise en ligne après chaque étape publiable, sans redemander (accord durable)</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.question_outil"> Toute question par l'outil à options cliquables, validations de phase comprises</label>
       <label class="case"><input type="checkbox" data-champ="preferences.question_repetee"> La question de fin d'étape aussi écrite en clair dans le message</label>
       <label class="case"><input type="checkbox" data-champ="preferences.mot_coupe"> Aucun mot coupé en fin de ligne, dans le livret et les documents</label>
       <label class="case"><input type="checkbox" data-champ="preferences.debit_audio"> Capsules au débit naturel, crédit ElevenLabs mesuré avant chaque série</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.reprise"> Documentation de reprise (README, guide de maintenance, index) tenue dès la phase 2</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.registre"> Registre pour le gabarit : chaque question posée, chaque point imprécis, chaque changement demandé</label>
     </details>
 
     <details>
@@ -181,8 +228,26 @@
       <fieldset><legend>Évaluations (module 05)</legend>
         <label class="case"><input type="checkbox" data-champ="modules.evaluations.qcm_en_ligne"> QCM en ligne noté</label>
         <label class="case"><input type="checkbox" data-champ="modules.evaluations.qcm_papier"> QCM papier</label>
+        <div class="deux">
+          <label>Questions du QCM papier<input type="text" data-champ="modules.evaluations.papier.questions"></label>
+          <label>Propositions par question<input type="text" data-champ="modules.evaluations.papier.propositions"></label>
+          <label>Durée, en minutes<input type="text" data-champ="modules.evaluations.papier.duree"></label>
+          <label>Moment (ex. à la fin du dernier jour)<input type="text" data-champ="modules.evaluations.papier.moment"></label>
+        </div>
+        <label class="case"><input type="checkbox" data-champ="modules.evaluations.papier.reponse_unique"> Une seule bonne réponse par question</label>
+        <label>Barème de certitude (ex. +1/0, +2/−1, +3/−2)<input type="text" data-champ="modules.evaluations.papier.certitude"></label>
+        <label>Note sur 20 (ex. proportionnelle, arrondie au demi-point)<input type="text" data-champ="modules.evaluations.papier.note"></label>
+        <label>Répartition du QCM papier<select data-champ="modules.evaluations.papier.repartition">
+          <option value="">à demander au cadrage</option>
+          <option value="chapitres_lourds">une question de plus aux chapitres les plus lourds du TP</option>
+          <option value="criteres">au poids des critères de l'épreuve</option>
+          <option value="egale">à parts égales</option></select></label>
         <label class="case"><input type="checkbox" data-champ="modules.evaluations.qcm_entrainement"> QCM d'entraînement</label>
-        <label class="case"><input type="checkbox" data-champ="modules.evaluations.correction_publique"> Correction publique des QCM</label>
+        <label>Moteur du QCM d'entraînement<select data-champ="modules.evaluations.moteur_entrainement">
+          <option value="">à demander au cadrage</option>
+          <option value="bareme_papier">au barème du QCM papier : trois modes, QCM blanc arrêté à la fin du temps</option>
+          <option value="cbm_gabarit">celui du gabarit, noté en CBM</option></select></label>
+        <label class="case"><input type="checkbox" data-champ="modules.evaluations.correction_publique"> Correction publique des QCM : toutes les questions à choix du cours, à deux niveaux d'explication</label>
         <label class="case"><input type="checkbox" data-champ="modules.evaluations.points_de_controle"> Points de contrôle dans les chapitres</label>
       </fieldset>
       <fieldset><legend>École (module 07)</legend>
@@ -192,6 +257,8 @@
       </fieldset>
       <label class="case"><input type="checkbox" data-champ="modules.tp.actif"> TP et sa correction protégée (module 06)</label>
       <label>Sujet du TP, distinct de l'exemple du cours (en quelques mots)<input type="text" data-champ="modules.tp.sujet"></label>
+      <label>Outil du TP (son nom, propre au cours)<input type="text" data-champ="modules.tp.outil"></label>
+      <label class="case"><input type="checkbox" data-champ="modules.tp.chacun_installe"> Chaque étudiant installe l'outil du TP sur son propre poste</label>
       <label>Consignes sur le TP : démarche, modèles, livrables, présentation orale<textarea data-champ="consignes.tp"></textarea></label>
       <label class="case"><input type="checkbox" data-champ="modules.polycopie.actif"> Polycopié Word et PDF (module 02)</label>
       <label class="case"><input type="checkbox" data-champ="modules.podcasts.actif"> Podcasts NotebookLM (module 03)</label>

@@ -7,7 +7,8 @@
    elles, vivent dans valeurs.local.js, que la page ne peut pas écrire : « Enregistrer » le télécharge, avec le cours
    en cours de saisie (« cours_prepare »), que l'on reprend ainsi sur un autre poste. Les points à vérifier
    (promotion, bloc, module, fiche module, Jour 1 proche, consigne glissée dans un champ court) s'affichent au-dessus
-   du prompt, refaits eux aussi à chaque saisie.
+   du prompt, refaits eux aussi à chaque saisie. Ce que l'auteur tranche d'avance (« cadrage ») devient une habitude
+   comme la pédagogie ; l'outil du TP, propre au cours, n'en devient pas une.
 
    Sans brouillon, la page s'ouvre sur le cours préparé de valeurs.local.js, s'il y en a un ; avec un brouillon d'un
    autre cours, un encadré propose de le charger. Un brouillon garde les valeurs retouchées dans la page tant que le
@@ -232,13 +233,13 @@
   function valeursAEnregistrer() {
     var h = Object.assign({}, V.habitudes, {
       palette: etat.cours.palette, horaires: etat.cours.horaires, ton: etat.cours.ton,
-      langues: G.parametres(etat, V).cours.langues, modules: copie(etat.modules),
+      langues: G.parametres(etat, V).cours.langues, modules: copie(etat.modules), cadrage: copie(etat.cadrage),
       pedagogie: copie(etat.pedagogie), preferences: copie(etat.preferences)
     });
     // Ce qui n'appartient qu'à ce cours ne devient pas une habitude.
     var m = h.modules;
     m.deploiement = Object.assign({}, m.deploiement, { url: '', repertoire_distant: '', zones_protegees: '' });
-    m.tp = Object.assign({}, m.tp, { sujet: '' });
+    m.tp = Object.assign({}, m.tp, { sujet: '', outil: '' });
     m.audio = Object.assign({}, m.audio, { capsules: '' });
     m.complements = Object.assign({}, m.complements, { simulateurs: '' });
     var r = Object.assign({}, V, { habitudes: h, ecosysteme: etat.ecosysteme, dossier_documents: etat.dossier.documents });

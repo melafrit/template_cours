@@ -104,6 +104,15 @@ Le garde-fou d'identité, les protections du serveur et les zones protégées,
 rejoués hors ligne contre un faux serveur : aucune connexion, aucun envoi. Doit
 finir sur **« Tous les cas sont conformes »**.
 
+    python3 tester_nouveau_cours.py
+
+Les secrets et les fichiers locaux d'un cours face à `nouveau_cours.py`, rejoués
+dans un dossier temporaire avec des secrets factices : un secret que le cours a
+déjà n'est jamais remplacé, même avec `--ecraser`, et le bilan le dit ; un bloc
+désactivé laisse les fichiers locaux en place ; le registre pour le gabarit naît
+vide, et `--ecraser` le garde. Aucun vrai secret n'est lu. Doit finir sur
+**« Tous les cas sont conformes »**.
+
     python3 outils/generer_audio.py --essai --force
 
 La chaîne audio sans dépense, si `outils/elevenlabs.json` est en place : modèle
@@ -143,6 +152,7 @@ la sortie doit annoncer :**
     arborescence copiée (16 entrées)
     langues-data.js : aucune page traduite pour l'instant
     CLAUDE.md écrit : les exigences de l'auteur s'appliquent à ce cours
+    docs/Registre-pour-le-gabarit.md écrit, vide : chaque question posée à l'auteur s'y note le jour même
     contenu de démonstration retiré : 21 média(s), 13 fichier(s) remis à l'état de squelette
     bloc école : 2 bouton(s), 0 filière(s) avec épreuves, 1 session(s)
     14 page(s) renommée(s) au nom du cours
@@ -163,7 +173,9 @@ La ligne de `filieres.css` suit les filières de `cours.json` : « à jour » av
 celles du modèle (ce sont celles de la démonstration), « écrit » avec d'autres.
 Une seule filière, ou aucune, ne donne pas de bascule.
 Les deux dernières lignes disent « absent du template » si vos secrets n'y sont
-pas : c'est le cas d'un dépôt fraîchement cloné (§ 4).
+pas : c'est le cas d'un dépôt fraîchement cloné (§ 4). Sur un cours qui a déjà
+les siens (régénéré avec `--ecraser`), elles disent « déjà dans le cours : gardé
+tel quel, non remplacé », et le registre est « gardé tel quel ».
 
 Puis, sur le cours produit :
 
@@ -179,6 +191,11 @@ Et, pour les secrets, sans les ouvrir :
       empreintes égales à celles du template. 🔴
 - [ ] `CLAUDE.md` du cours porte son titre et **aucun** passage propre au
       template (`grep -c "gabarit:" CLAUDE.md` rend 0).
+- [ ] Le cours a son registre pour le gabarit, `docs/Registre-pour-le-gabarit.md`,
+      avec ses sections et sans aucune entrée, et son `CLAUDE.md` en porte la
+      règle (`grep -c "Registre-pour-le-gabarit" CLAUDE.md` rend au moins 1).
+- [ ] `python3 tester_nouveau_cours.py` finit sur « Tous les cas sont
+      conformes » : un secret que le cours a déjà n'est jamais remplacé. 🔴
 - [ ] `deploiement/destination.json` porte le slug du cours et le répertoire de
       `cours.json` (bloc `publication`), ou la valeur du modèle, que le
       déployeur refusera tant qu'elle n'est pas remplacée.
@@ -280,7 +297,8 @@ un autre port.
 voulu : `outils/elevenlabs.json` porte votre clé API et votre voix,
 `deploiement/config.json` vos accès à l'hébergement, `docs/acces.json` ceux du
 site de cours. Aucun n'entre au dépôt. Sur votre poste, le template en garde la
-**copie de référence** : `nouveau_cours.py` la recopie dans chaque nouveau cours.
+**copie de référence** : `nouveau_cours.py` la recopie dans chaque nouveau cours
+qui n'a pas encore la sienne.
 Sur un poste neuf, déposez-les une fois dans le template (à partir des modèles
 `*.exemple.json`), jamais dans une conversation.
 
@@ -306,6 +324,7 @@ site de démonstration n'a rien à faire sur votre hébergement, et votre
 | Une capsule ne se génère pas | `outils/verifier_elevenlabs.py` avant tout le reste |
 | Une série audio est refusée | aucun témoin pour le modèle : `outils/generer_audio.py --temoin --limite 1`, écouté d'abord |
 | Un secret n'a pas été recopié | `SECRETS_LOCAUX` dans `nouveau_cours.py`, et le `.gitignore` du template (le motif doit y figurer) |
+| Un secret du cours remplacé par celui du template | `copier_secrets()` et `LOCAUX` dans `nouveau_cours.py` ; `tester_nouveau_cours.py` rejoue le cas |
 | Le déployeur refuse d'envoyer | lire la raison : `destination.json`, puis `garde_identite()` dans `deploiement/deployer.py` ; `tester_deployer.py` rejoue chaque cas hors ligne |
 | Un renvoi « Pour approfondir » est signalé | l'ancre visée n'existe pas dans la page cible : `renvoi_casse()` dans `outils/verifier_liens.py` |
 

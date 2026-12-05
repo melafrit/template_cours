@@ -49,7 +49,9 @@ défaut de l'outil.
 
 - **Une question à la fois**, posée avec l'outil de question à options
   cliquables (AskUserQuestion), jamais une liste de questions dans le texte.
-  Deux à quatre options, la recommandation en premier.
+  Deux à quatre options, la recommandation en premier. **Toute** question à
+  l'auteur passe par cet outil, validations de phase et simples demandes de
+  poursuivre comprises (demande de l'auteur du 4 décembre 2026).
 - **Chaque étape se termine par une question cliquable** sur la suite.
 - Tout en français : messages, documents, commits.
 - Dire ce qui a été fait **et ce qui ne l'a pas été** ; un test qui échoue se
@@ -62,6 +64,15 @@ défaut de l'outil.
 - Ce que l'auteur demande de garder pour plus tard va dans le registre
   **`TODO.md`**, à la racine, daté ; « ce qui reste à faire » se répond à partir
   de lui.
+- **Le registre pour le gabarit** (consigne de l'auteur du 5 décembre 2026) :
+  dans un cours, chaque question posée à l'auteur, chaque point resté imprécis
+  et chaque changement qu'il demande se notent le jour même dans
+  **`docs/Registre-pour-le-gabarit.md`** (créé vide par `nouveau_cours.py`),
+  avec la réponse et leur destination dans le gabarit (champ du générateur,
+  tronc, module, `CLAUDE.md`, outil). Ils passent ensuite dans le gabarit et
+  son générateur de prompt, pour que le prochain prompt de lancement porte déjà
+  la réponse. Le gabarit est un dépôt public : ce report attend l'accord de
+  l'auteur.
 
 ### Git
 
