@@ -9,6 +9,49 @@
 
 ---
 
+## 7 décembre 2026 · les numéros du `CLAUDE.md` d'un cours, gardés (`8580e8b`)
+
+Le report de Q102 a relevé un défaut. Un cours créé renumérotait les sections de son `CLAUDE.md`, dont le § 3 du
+gabarit est retiré, mais pas les renvois : une quinzaine de renvois à `CLAUDE.md`, § 4, § 6 ou § 7 (tronc, modules,
+prompts, outils) y menaient une section trop loin, et celui des générateurs lancés dans l'ordre (§ 4) au contrat
+bilingue. Décision de l'auteur, la correction se fait dans la même session, avec un § 3 propre au cours. Deux points
+sont allés à l'auteur, chacun avec l'avis d'un expert du domaine et d'un expert en pédagogie ; il a retenu chaque fois
+l'option recommandée.
+
+### Le travail (`8580e8b`)
+
+- **`nouveau_cours.py`.** `contrat_du_cours()` ne renumérote plus. Le § 3 du gabarit, « Démarrer un cours », laisse
+  sa place à une section du cours sous le même numéro (`SECTIONS_DU_COURS`), si bien qu'un renvoi « CLAUDE.md, § 4 »
+  du tronc mène, dans un cours, à la même section que dans le gabarit. Une section numérotée propre au gabarit sans
+  remplaçante arrête la création, comme un contrat dont les sections ne se suivent pas.
+- **Le § 3 d'un cours, « Reprendre le travail sur ce cours ».** Décision de l'auteur, il dit quoi lire à la reprise.
+  Le prompt de reprise vient d'abord, puis les documents de suivi (`TODO.md`, l'état d'avancement, les décisions, le
+  registre pour le gabarit), et le travail suit le tronc depuis sa première phase tant que le prompt reste à remplir.
+- **Les contrôles.** `tester_nouveau_cours.py` vérifie les numéros, le renvoi « (§ 4) » et l'arrêt d'une section sans
+  remplaçante. `docs/RECETTE.md` en fait une case de son § 4 et le dit au § 3.
+
+### Vérifié
+
+- Les nouveaux cas échouent avec le code d'avant (numéros décalés, § 4 au contrat bilingue) et passent avec le
+  nouveau.
+- Les vingt-deux vérificateurs du gabarit finissent sans écart, essais du générateur compris.
+- Deux cours se créent pour de vrai, en français puis en anglais langue racine, depuis une copie du gabarit sans
+  secret. Leur `CLAUDE.md` va du § 1 au § 9, le § 3 étant celui du cours, sans passage propre au gabarit, et son
+  « (§ 4) » mène au tableau des fichiers générés. Aucune trace de la démonstration n'y reste, aucun lien n'est mort, et
+  les quinze pages du cours anglais déclarent `lang="en"`. Le cahier de texte et le classeur disent n'avoir aucune
+  séance, comme la recette l'attend, et l'essai des fragments signale les huit valeurs à renseigner d'un cours neuf.
+- Le § 2 de la recette et ses contrôles au navigateur n'ont pas été refaits, puisque la correction ne change que le
+  `CLAUDE.md` d'un cours, qui ne s'affiche pas.
+
+### Relevé en chemin
+
+- **`outils/generer_nav_sections.py` et `outils/generer_medias.py`** écrivent leur sortie dans l'encodage local de
+  Windows quand elle passe par un tube, où le « à » de « à jour » devient un caractère de remplacement. Leur code de
+  sortie reste juste, et `nouveau_cours.py` les appelle comme modules, sans tube. Le point attend l'accord de
+  l'auteur (`TODO.md`, « Ouvert »).
+
+---
+
 ## 6 décembre 2026 · le Word du livret versionné, une précision reportée d'un cours (`aa32599`)
 
 Le quatrième report du registre pour le gabarit d'un cours vient cette fois de la session qui y produit le polycopié,

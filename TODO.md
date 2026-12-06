@@ -147,6 +147,11 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 7 décembre · les numéros du `CLAUDE.md` d'un cours, gardés
+> Un cours créé garde les numéros de sections du gabarit : son § 3, « Reprendre le travail sur ce cours », remplace
+> celui du gabarit, et les renvois « CLAUDE.md, § 4 » du tronc et des outils y mènent à la bonne section
+> (`8580e8b`). Un défaut relevé en chemin, l'encodage de deux générateurs dans un tube, attend l'accord de
+> l'auteur (« Ouvert », ci-dessous).
 > ### 🆕 6 décembre · le Word du livret, versionné
 > Q102 du registre d'un cours : `CLAUDE.md` dit que la règle « Aucun fichier Word en ligne » ne parle pas de Git, et
 > que seul le Word de chaque livret complet est versionné ; le tronc en fait un critère du polycopié
@@ -369,16 +374,14 @@ Les lots, dans l'ordre validé :
 ## 🛠️ Ouvert — dans le gabarit
 
 **Le report de Q102** (6 décembre 2026, `aa32599`, le Word du livret versionné, remis par la session du
-polycopié d'un cours) : la précision est dans `CLAUDE.md` et le tronc. Reste, relevé en chemin, à reprendre avec
-l'accord de l'auteur :
+polycopié d'un cours) : la précision est dans `CLAUDE.md` et le tronc. Le défaut relevé en chemin, la numérotation du
+`CLAUDE.md` d'un cours, est corrigé le 7 décembre (`8580e8b`). Reste, relevé à cette occasion, à reprendre
+avec l'accord de l'auteur :
 
-- **La numérotation du `CLAUDE.md` d'un cours** : `contrat_du_cours()` de `nouveau_cours.py` retire le § 3
-  (« Démarrer un cours ») et renumérote les sections suivantes, pas les renvois. Dans un cours créé, les §§ 4 à 9 du
-  gabarit deviennent les §§ 3 à 8. Le renvoi « (§ 4) » de « Les générateurs se lancent dans l'ordre » y mène au
-  contrat bilingue, et une quinzaine de renvois à `CLAUDE.md`, § 4, § 6 ou § 7 se décalent d'une section : le tronc,
-  les modules 04 et 06, les prompts 04, 13 et 16, `docs/BONNES_PRATIQUES.md`, `outils/generer_medias.py`,
-  `outils/proprietes_documents.py` et `site/assets/css/fonts.css`. Un § 3 propre au cours, à la place de celui
-  qu'on retire, garderait la numérotation du gabarit et rendrait tous ces renvois justes.
+- **L'encodage de deux générateurs dans un tube** : `outils/generer_nav_sections.py` et `outils/generer_medias.py`
+  écrivent leur sortie dans l'encodage local de Windows quand elle passe par un tube, où le « à » de « à jour »
+  devient un caractère de remplacement. Leur code de sortie reste juste, et `nouveau_cours.py` les appelle comme
+  modules ; `outils/generer_playlist.py` a reçu la même correction le 6 décembre (`662f397`).
 
 **Le report du 6 décembre 2026, suite** (`662f397`, réponses Q28 à Q63 sauf Q32, consignes M12 à M15 et six
 pièges du registre d'un cours) : ses règles sont dans le gabarit, et ses leçons pour des pièces déjà ouvertes
@@ -730,6 +733,9 @@ anglais, rendue `<span lang="fr">` (`qcm/qcm_commun.py`).
 - **Tout cours créé avant le report de Q102** (`aa32599`) garde « Un `.docx` reste sur le poste » dans son
   `CLAUDE.md`, sans dire que le Word du livret complet est versionné : les deux précisions s'y reportent à la main,
   avec l'accord de l'auteur.
+- **Tout cours créé avant le 7 décembre** (`8580e8b`) a un `CLAUDE.md` renuméroté : ses renvois « CLAUDE.md,
+  § 4 », « § 6 » ou « § 7 » mènent une section trop loin. Son § 3 se remplace à la main par « Reprendre le travail
+  sur ce cours », et les sections suivantes reprennent les numéros du gabarit, avec l'accord de l'auteur.
 - **Cours de gestion de projet (MOE), CDWFS et ASRC** (`C:\projets\Cours\Cours_CDWFS_ASRC_Gestion_de_Projet_MOE`,
   préparé par l'auteur) : `Doc_Reference/` contient deux secrets parmi les documents, jamais ouverts,
   `elevenlabs.json` et `Templates/Mot de passe.txt`. À retirer de `Doc_Reference/` par l'auteur (le cours recevra
