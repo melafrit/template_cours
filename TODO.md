@@ -147,6 +147,11 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 6 décembre · le Word du livret, versionné
+> Q102 du registre d'un cours : `CLAUDE.md` dit que la règle « Aucun fichier Word en ligne » ne parle pas de Git, et
+> que seul le Word de chaque livret complet est versionné ; le tronc en fait un critère du polycopié
+> (`aa32599`). Un défaut relevé en chemin, la numérotation du `CLAUDE.md` d'un cours, attend l'accord de
+> l'auteur (« Ouvert », ci-dessous).
 > ### 🆕 6 décembre · la lecture adverse, l'avis des deux experts et le polycopié par défaut
 > Le troisième report du registre d'un cours (réponses Q28 à Q63 sauf Q32, consignes M12 à M15, six pièges) : la
 > lecture adverse en deux passes, jalon de la phase 7 avant l'audio, avec sa consigne de sous-agent
@@ -362,6 +367,18 @@ Les lots, dans l'ordre validé :
 > § 1 à 5.
 
 ## 🛠️ Ouvert — dans le gabarit
+
+**Le report de Q102** (6 décembre 2026, `aa32599`, le Word du livret versionné, remis par la session du
+polycopié d'un cours) : la précision est dans `CLAUDE.md` et le tronc. Reste, relevé en chemin, à reprendre avec
+l'accord de l'auteur :
+
+- **La numérotation du `CLAUDE.md` d'un cours** : `contrat_du_cours()` de `nouveau_cours.py` retire le § 3
+  (« Démarrer un cours ») et renumérote les sections suivantes, pas les renvois. Dans un cours créé, les §§ 4 à 9 du
+  gabarit deviennent les §§ 3 à 8. Le renvoi « (§ 4) » de « Les générateurs se lancent dans l'ordre » y mène au
+  contrat bilingue, et une quinzaine de renvois à `CLAUDE.md`, § 4, § 6 ou § 7 se décalent d'une section : le tronc,
+  les modules 04 et 06, les prompts 04, 13 et 16, `docs/BONNES_PRATIQUES.md`, `outils/generer_medias.py`,
+  `outils/proprietes_documents.py` et `site/assets/css/fonts.css`. Un § 3 propre au cours, à la place de celui
+  qu'on retire, garderait la numérotation du gabarit et rendrait tous ces renvois justes.
 
 **Le report du 6 décembre 2026, suite** (`662f397`, réponses Q28 à Q63 sauf Q32, consignes M12 à M15 et six
 pièges du registre d'un cours) : ses règles sont dans le gabarit, et ses leçons pour des pièces déjà ouvertes
@@ -710,6 +727,9 @@ anglais, rendue `<span lang="fr">` (`qcm/qcm_commun.py`).
   phase N est la phase N + 1 du tronc actuel, et son étape zéro, l'amorçage. Il n'a ni le prompt de reprise créé à
   remplir, ni les cinq règles reportées le 6 décembre dans son `CLAUDE.md`, ni la signature des documents dans ses
   outils ; elles s'y reportent à la main, avec l'accord de l'auteur.
+- **Tout cours créé avant le report de Q102** (`aa32599`) garde « Un `.docx` reste sur le poste » dans son
+  `CLAUDE.md`, sans dire que le Word du livret complet est versionné : les deux précisions s'y reportent à la main,
+  avec l'accord de l'auteur.
 - **Cours de gestion de projet (MOE), CDWFS et ASRC** (`C:\projets\Cours\Cours_CDWFS_ASRC_Gestion_de_Projet_MOE`,
   préparé par l'auteur) : `Doc_Reference/` contient deux secrets parmi les documents, jamais ouverts,
   `elevenlabs.json` et `Templates/Mot de passe.txt`. À retirer de `Doc_Reference/` par l'auteur (le cours recevra

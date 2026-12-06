@@ -9,6 +9,52 @@
 
 ---
 
+## 6 décembre 2026 · le Word du livret versionné, une précision reportée d'un cours (`aa32599`)
+
+Le quatrième report du registre pour le gabarit d'un cours vient cette fois de la session qui y produit le polycopié,
+qui l'a remis elle-même comme le veut la consigne M15 (Q102 de son registre). Sa consigne gardait `Polycopie/` hors
+de Git, en lisant « Un `.docx` reste sur le poste » (`CLAUDE.md`, § 2, « La publication ») comme « hors de Git »,
+alors que le `.gitignore`, le module 02 et la CHECKLIST du gabarit versionnaient déjà le Word du livret complet.
+L'auteur a tranché dans le cours : « Il faut le versionner et corriger cela dans le gabarit. » Cette session n'a lu du
+cours que l'entrée Q102 de son registre et le point du § 4 qui en parle, et n'y a rien écrit. Deux points sont allés
+à l'auteur, chacun avec l'avis d'un expert du domaine et d'un expert en pédagogie ; il a retenu chaque fois l'option
+recommandée.
+
+### Le travail (`aa32599`)
+
+- **La règle « Aucun fichier Word en ligne » (Q102).** Dans `CLAUDE.md` (§ 2, « La publication »), « Un `.docx`
+  reste sur le poste » devient « ne part jamais en ligne ». Une dernière phrase dit que la règle ne parle pas de
+  Git : le Word de chaque livret complet est versionné (module 02), le cahier de texte ne l'est jamais. Décision de
+  l'auteur, cette phrase ne cite aucun numéro de section. La proposition du cours renvoyait au « § 3 », qui est le
+  § 4 du gabarit, parce qu'un cours créé renumérote ses sections.
+- **Le tableau des fichiers générés.** La ligne du livret précise « seul le Word de chaque livret complet est
+  versionné », comme celle du cahier de texte dit « jamais versionnés ». « Chaque » couvre le livret anglais d'un
+  cours bilingue (`Polycopie-<titre>-en.docx`).
+- **Le tronc.** Décision de l'auteur, le critère d'acceptation du polycopié (§ 2.5) gagne « le Word de chaque livret
+  complet suivi par Git, jamais publié ».
+- **Ce qui ne change pas.** Le générateur de prompt ne décrit pas les fichiers du polycopié, et ne nomme la règle que
+  pour l'exception des modèles du TP, que la précision ne touche pas. `nouveau_cours.py` recopie le § 2 et le tableau
+  dans le `CLAUDE.md` de chaque cours, hors des passages propres au gabarit, si bien que les deux précisions y passent
+  d'elles-mêmes. Le `.gitignore`, le module 02 et la CHECKLIST disaient déjà juste.
+
+### Vérifié
+
+- `git check-ignore` : le Word du livret complet, en français comme en anglais, est suivi ; le témoin, les PDF,
+  `_cache/` et le cahier de texte sont ignorés.
+- Le `CLAUDE.md` d'un cours créé, passages propres au gabarit retirés, porte les deux précisions.
+- `verifier_tirets.py` lit 69 fichiers sans tiret ni numérotation à zéro, et `tester_nouveau_cours.py` trouve tous
+  ses cas conformes. Les fins de ligne CRLF sont gardées, sans octet NUL.
+
+### Relevé en chemin
+
+- **La numérotation du `CLAUDE.md` d'un cours.** `contrat_du_cours()` retire le § 3, propre au gabarit, et
+  renumérote les sections suivantes, pas les renvois. Dans un cours créé, les §§ 4 à 9 du gabarit deviennent les
+  §§ 3 à 8. Le renvoi « (§ 4) » de « Les générateurs se lancent dans l'ordre » y mène au contrat bilingue, et une
+  quinzaine de renvois du tronc, des modules, des prompts et des outils à `CLAUDE.md`, § 4, § 6 ou § 7 se décalent
+  d'une section. Le point attend l'accord de l'auteur (`TODO.md`, « Ouvert »).
+
+---
+
 ## 6 décembre 2026 · la lecture adverse, l'avis des deux experts et le polycopié par défaut, reportés d'un cours (`662f397`)
 
 Troisième report du registre pour le gabarit d'un cours, le même jour que le précédent : les réponses Q28 à Q63 (sauf
