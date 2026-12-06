@@ -9,6 +9,48 @@
 
 ---
 
+## 7 décembre 2026 · l'encodage de deux générateurs, et une date précisée au registre (`b6d9010`)
+
+Après la correction des numéros (`8580e8b`), deux points restaient : l'encodage de deux générateurs, relevé en
+chemin, et une ligne du registre trop large sur les cours concernés. Décision de l'auteur, les deux se reprennent
+dans la même session ; la question, posée avec l'avis d'un expert du domaine et d'un expert en pédagogie,
+recommandait de ne préciser que le registre.
+
+### Le travail
+
+- **`outils/generer_nav_sections.py` et `outils/generer_medias.py`** (`b6d9010`) écrivent leur sortie en
+  UTF-8, comme `outils/generer_playlist.py` depuis `662f397`. Sous Windows, une sortie lue par un tube prenait
+  l'encodage local, et le « à » de « à jour » y devenait illisible. Le réglage se fait au seul lancement direct,
+  parce que `nouveau_cours.py` charge ces deux fichiers comme modules et garde sa propre sortie.
+- **`TODO.md`**, avec ce journal. Les cours au `CLAUDE.md` décalé sont ceux créés entre le 14 octobre et le
+  7 décembre, et leur § 3 s'intitule « Ce qui ne se modifie pas à la main ». L'historique de `CLAUDE.md` le montre.
+  Avant le 14 octobre, aucune de ses sections n'était réservée au gabarit ; depuis, son § 3 a toujours été
+  « Démarrer un cours », et son § 4 « Ce qui ne se modifie pas à la main ».
+
+### Vérifié
+
+- Lus par un tube sans `PYTHONIOENCODING`, les deux générateurs écrivaient l'octet 0xE0 de l'encodage local là où
+  l'UTF-8 était attendu. Ils écrivent maintenant de l'UTF-8 valide, le message d'une option inconnue compris, avec
+  les mêmes codes de sortie.
+- Les vingt-deux vérificateurs du gabarit finissent sans écart, essais du générateur compris.
+- La recette refaite crée les deux mêmes cours, en français puis en anglais langue racine, avec les résultats
+  obtenus pour `8580e8b`. La création y régénère toujours le menu et la liste des médias, en chargeant les deux
+  générateurs comme modules.
+- Le § 2 de la recette, au navigateur, n'a pas été refait, puisque la correction ne change que ce que les deux
+  générateurs écrivent dans un terminal.
+
+### Relevé en chemin
+
+- **Cinq autres scripts écrivent un texte accentué sans régler leur sortie**, d'après un examen automatique de leur
+  code (les appels `print`, `sys.exit` et `write` de chaque script suivi) : `deploiement/proteger_zones.py`,
+  `docs/generate_questions_oral.py`, `outils/convertir_schemas.py`, `outils/generer_favicon.py` et
+  `outils/generer_schemas_demo.py`. Leur sortie, lue par un tube sous Windows, prendrait l'encodage local. Aucun n'a
+  été lancé pour le vérifier, et le point attend l'accord de l'auteur (`TODO.md`, « Ouvert »). Les deux modules de
+  `outils/polycopie/` qui écrivent un tel texte n'ont pas de lancement direct, et les scripts qui les chargent
+  règlent leur sortie.
+
+---
+
 ## 7 décembre 2026 · les numéros du `CLAUDE.md` d'un cours, gardés (`8580e8b`)
 
 Le report de Q102 a relevé un défaut. Un cours créé renumérotait les sections de son `CLAUDE.md`, dont le § 3 du
