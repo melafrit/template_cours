@@ -78,4 +78,12 @@ def main():
 
 
 if __name__ == "__main__":
+    # Une sortie en UTF-8, comme la plupart des outils : sous Windows, une sortie lue par un tube prendrait sinon
+    # l'encodage local, et le « à » de « à jour » y deviendrait illisible. Le réglage se fait au seul lancement direct,
+    # pas au chargement : nouveau_cours.py charge ce module pour appeler generer(), et sa sortie reste la sienne.
+    for flux in (sys.stdout, sys.stderr):
+        try:
+            flux.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
     sys.exit(main())
