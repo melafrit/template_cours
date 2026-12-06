@@ -22,7 +22,8 @@ Ordre recommandé. On peut itérer **à l'intérieur** d'une phase (régénérer
 | Fichier | Rôle (une ligne) |
 |---|---|
 | `prompts/03_chapitre.md` | Rédige un chapitre **bilingue** prêt à intégrer (accroche, objectifs, contenu, exemples, « à retenir »). Un appel par chapitre. |
-| `prompts/04_relecture_pedagogique.md` | Relecture pédagogique d'un chapitre : exactitude, progression, clarté, fidélité aux sources, repérage des lacunes. |
+| `prompts/04_relecture_pedagogique.md` | Relecture en deux passes, expert du domaine puis étudiant débutant, par un relecteur qui n'a pas écrit les passages : des constats en JSON Lines, relus par `outils/verifier_constats.py`, que l'auteur tranche avant toute correction. |
+| `prompts/16_consigne_sous_agent.md` | La consigne type d'un sous-agent (le but, le contexte et les décisions, ce qu'il ne fait pas, comment travailler, ce qu'il rend), avec ses rubriques pour la lecture adverse et une renumérotation. |
 | `prompts/06_glossaire.md` | Produit le glossaire bilingue (termes + définitions + exemples FR/EN) pour l'auto-surlignage et les info-bulles. |
 
 ## Phase 3 · Évaluation & activités
@@ -36,13 +37,15 @@ Ordre recommandé. On peut itérer **à l'intérieur** d'une phase (régénérer
 | `prompts/11_atelier_templates.md` | Atelier « fil rouge » : énoncé, livrables, templates téléchargeables, corrigé formateur. |
 | `prompts/15_explications_quiz.md` | Pour **toute** question à choix : pourquoi chaque proposition écartée ne convient pas, et deux à quatre renvois « Pour approfondir » (fichier et ancre vérifiés). |
 
+Les évaluations faites, la lecture adverse relit l'ensemble (chapitres, TP, correction, évaluations) en deux passes, avec `prompts/04_relecture_pedagogique.md` et des relecteurs qui n'en ont rien écrit : ses constats vont à l'auteur, et ses corrections passent avant l'audio de la phase 4 (phase 7 du prompt paramétrable).
+
 ## Phase 4 · Supports & diffusion
 
 *On fabrique les supports imprimables/téléchargeables et on prépare l'écosystème média.*
 
 | Fichier | Rôle (une ligne) |
 |---|---|
-| `prompts/14_capsules_audio.md` | Fiche de production des capsules (Eleven v4, accent parisien marqué ajouté par le générateur, « speaking slowly ») ; **témoin d'abord**, série ensuite. |
+| `prompts/14_capsules_audio.md` | Fiche de production des capsules (Eleven v4, accent parisien marqué ajouté par le générateur, « speaking slowly ») ; **témoin d'abord**, série ensuite ; chaque piste s'enregistre après la lecture adverse et après la figure de sa section. |
 | `prompts/12_polycopies.md` | Scripts Python des polycopiés de synthèse par chapitre (`python-docx` + `fpdf2` → DOCX + PDF). |
 | `prompts/08_qcm_papier.md` | QCM papier imprimable (DOCX) : page de garde, consignes, barème CBM, questions 2 colonnes, grille de réponses, corrigé. |
 | `prompts/09_notebooklm_fiche.md` | Fiche de cours (DOCX) à fournir à NotebookLM. |

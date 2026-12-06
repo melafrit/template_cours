@@ -25,6 +25,10 @@ Elles sont détaillées dans `CLAUDE.md` (§ 2). L'essentiel :
 - **Questions une à une**, avec l'outil de question à options cliquables
   (AskUserQuestion), jamais une liste dans le texte ; recommandation en premier ;
   **chaque étape finit par une question cliquable** sur la suite.
+- **L'avis de deux experts dans chaque question** : un expert du domaine du cours et un
+  expert en pédagogie ; le contexte en peu de mots, la pratique du métier, ce qui aide un
+  débutant, les conséquences de chaque proposition ; la recommandation se justifie par
+  l'un et par l'autre, et l'essentiel tient dans la question cliquable.
 - **Commits** au seul nom de **Mohamed Amine EL AFRIT `<elafrit.mohamed@gmail.com>`**,
   **jamais** de trailer `Co-Authored-By` ni de mention d'un outil ou d'une IA ; `git add`
   par chemins explicites ; **demander avant de commiter et pousser**, puis avant de
@@ -40,9 +44,16 @@ Elles sont détaillées dans `CLAUDE.md` (§ 2). L'essentiel :
 - **Audio** : Eleven v4, accent parisien marqué, ton pédagogique et posé, **témoin
   d'abord** (`prompts/14_capsules_audio.md`).
 - **Le gabarit se modifie dans sa propre session** : un cours ne le modifie ni ne le
-  commite jamais ; ce qu'il lui reporte part dans un prompt de report (`docs/prompts/`).
+  commite jamais ; ce qu'il lui reporte part dans un prompt de report (`docs/prompts/`),
+  que la session du cours remet elle-même à la session du gabarit liée à la sienne, ou
+  en crée une ; l'auteur ne le colle que si l'outil ne permet pas de le remettre.
 - **Le prompt de reprise** (`docs/prompts/01-Prompt-de-reprise.md`) se tient à jour ; la
   session qui s'arrête crée la suivante, lui transmet ce prompt et dit ce qu'elle a transmis.
+- **La lecture adverse, en deux passes** : en expert du domaine, pour des informations
+  justes et à jour, puis en étudiant débutant, pour tout comprendre à la première lecture ;
+  par des relecteurs qui n'ont pas écrit les passages, dont les constats vont à l'auteur
+  avant toute correction (`prompts/04_relecture_pedagogique.md`,
+  `prompts/16_consigne_sous_agent.md`, `outils/verifier_constats.py`).
 
 ## Déroulé
 
@@ -85,9 +96,13 @@ dépôt Git du cours (privé), et le journal : `docs/01-Decisions-de-conception.
 ### 4. La production · Phases 3 à 15
 
 Suivre les phases du prompt paramétrable, avec leurs jalons : référentiel du cas,
-squelette, chapitres (STOP après le premier), TP et correction protégée, évaluations
-expliquées, compléments et illustrations, audio (témoin, STOP, série), langues jumelles,
-polycopié, podcasts, Yparéo et Livrables, déploiement, documentation de reprise.
+squelette, chapitres (STOP après le premier, chacun relu en deux passes), TP et correction
+protégée, évaluations expliquées, puis la lecture adverse de l'ensemble (STOP, ses
+constats à l'auteur, ses corrections avant l'audio), compléments et illustrations, audio
+(fiches écrites pendant les figures, témoin, STOP, série ; chaque piste après la figure de
+sa section), langues jumelles, polycopié (le livret de la langue racine dès l'arrêt du
+contenu, pendant l'audio ; celui d'une jumelle après sa traduction), podcasts, Yparéo et
+Livrables, déploiement, documentation de reprise.
 
 > Détail des phases ↔ fichiers `prompts/` : voir `references/workflow.md`.
 

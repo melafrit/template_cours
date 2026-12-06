@@ -79,8 +79,21 @@ chaque point en devient une décision Dnn.
 2. **La page du TP** : énoncé, parties et étapes numérotées à partir de 1 (titres,
    ancres, noms des modèles et des pistes), attendus, modèles adaptés au cas. Avec le
    module audio, une piste au début de chaque partie et de chaque section d'introduction
-   (`prompts/14_capsules_audio.md`).
+   (`prompts/14_capsules_audio.md`). Chaque partie annonce un temps conseillé, accordé au
+   temps d'atelier que le programme déclare par séance (`temps_atelier`, dans
+   `outils/seances.py`, qui signale un jour plus chargé que ses séances, module 07).
+   Chaque chemin de menu de l'outil du TP se vérifie sur la version installée (à l'écran,
+   ou dans son code et sa traduction, en le disant) et nomme l'étape où l'on se perd (une
+   rubrique repliée à l'ouverture, un bouton qui change de nom). Ces chemins vont dans le
+   journal des essais de l'outil, tenu dans `docs/` dès le premier essai : la version et la
+   date, le chemin vu, l'étape où l'on se perd.
 3. **La correction** : réponses, corrigé commenté, barème adossé à la grille officielle.
+   Chaque valeur qu'elle tire d'une grille ou d'un barème du cours (une cote, un niveau, une
+   note) se justifie par le libellé qu'elle applique, et un exemple commenté suit à la
+   lettre la forme que le cours enseigne (pour un risque, la cause, l'événement et la
+   conséquence). Quand l'énoncé ou un modèle gagne une colonne ou un bloc, la correction le
+   reçoit dans la même passe ; une colonne du modèle que la correction n'a pas se retire du
+   modèle ou s'ajoute à la correction, au choix de l'auteur.
 4. **La protection d'abord** : `deploiement/proteger_zones.py` pose la protection en ligne
    **avant** le premier envoi de la correction ; le déployeur retient les fichiers d'une
    zone tant qu'elle n'est pas protégée.
@@ -97,6 +110,12 @@ chaque point en devient une décision Dnn.
    Aucune propriété ne nomme un outil de fabrication : `outils/proprietes_documents.py`
    les signe (`signer()` avant l'enregistrement, `assainir()` après) et refuse le fichier
    qui en nommerait un ; `python3 outils/proprietes_documents.py` relit les modèles écrits.
+   Toute donnée chiffrée d'un modèle Excel s'écrit comme un nombre, son unité dans une
+   colonne « Unité » après le libellé, un poids au format pourcentage : une cellule qui mêle
+   un chiffre et son unité est du texte, où une formule rend #VALEUR! et où SOMMEPROD rend 0
+   sans prévenir. Un modèle a au moins la place de la réponse de référence, et ne reprend
+   pas le préfixe d'un autre document du dossier (« R1 », déjà pris par les règles d'un
+   autre document).
 6. **Les installations** de l'outil du TP : quand rien n'est demandé avant le Jour 1, elles
    se font en séance, au début du TP, avec le temps qu'elles prennent dans le programme.
    La page du TP en donne la procédure pas à pas, et l'auteur est prévenu du risque d'un
@@ -123,6 +142,9 @@ chaque point en devient une décision Dnn.
   document fabriqué, là où l'auteur lui donne l'outil d'un professionnel.
 - **Une numérotation qui part de zéro** (« Partie 0 ») : renuméroter après coup touche
   les ancres, les noms des modèles, les pistes et les générateurs. Tout commence à 1.
+- **Une renumérotation** (des parties, des risques, des étapes) : un nombre qui suit
+  « partie » peut désigner la division d'un autre document, et il ne se décale pas. La
+  méthode et ce piège sont dans `prompts/16_consigne_sous_agent.md`, « Une renumérotation ».
 
 ---
 
@@ -132,7 +154,10 @@ chaque point en devient une décision Dnn.
 répond 401 sans identifiant, en ligne, avant que son contenu parte ; l'auteur confirme
 l'accès avec les identifiants. Avec la rubrique « Modèles de document », chaque modèle s'y
 télécharge, vierge et signé (propriétés relues), et `verifier_liens.py` ne signale aucun
-autre fichier Word. `verifier_tirets.py` ne trouve aucune numérotation à zéro.
+autre fichier Word. Chaque modèle Excel calcule : une formule d'essai sur ses données rend
+un nombre. La lecture adverse compare chaque modèle remis aux étudiants à la correction qui
+lui répond, colonne par colonne (`prompts/04_relecture_pedagogique.md`).
+`verifier_tirets.py` ne trouve aucune numérotation à zéro.
 
 **Terminé** quand le TP est en ligne, sa correction protégée et vérifiée en 401, et que les
 décisions, l'état d'avancement et `TODO.md` sont à jour.

@@ -243,7 +243,10 @@
 
   /* ----------------------------------------------------------------
      2. Prédiction avant révélation (effet de génération)
-        cfg = { question, indice, reponse, pourquoi, champ:"texte"|"choix", options:[…] }
+        cfg = { question, indice, reponse, pourquoi, champ:"texte"|"choix", options:[…],
+                approfondir:[[libellé, adresse], …] }
+        approfondir suit la règle des explications (prompts/15_explications_quiz.md) : deux
+        à quatre renvois vers l'endroit du cours qui répond, montrés avec la réponse.
      ---------------------------------------------------------------- */
   RDCX.reveal = function (containerId, cfg) {
     var box = byId(containerId); if (!box) return;
@@ -316,7 +319,8 @@
         + '  <div class="rdcx-col-mine"><span class="rdcx-col-head">' + T('controle.votreReponse') + '</span><div class="rdcx-col-txt">' + rich(mienne) + '</div></div>'
         + '  <div class="rdcx-col-good"><span class="rdcx-col-head">' + T('controle.laReponse') + '</span><div class="rdcx-col-txt">' + rich(cfg.reponse) + '</div></div>'
         + '</div>'
-        + (cfg.pourquoi ? '<div class="rdcx-why"><strong>' + T('controle.pourquoi') + '</strong> ' + rich(cfg.pourquoi) + '</div>' : '');
+        + (cfg.pourquoi ? '<div class="rdcx-why"><strong>' + T('controle.pourquoi') + '</strong> ' + rich(cfg.pourquoi) + '</div>' : '')
+        + pourApprofondir(cfg.approfondir);
       out.classList.add('is-shown');
       focusNode(out);
     });
@@ -326,7 +330,13 @@
 
   /* ----------------------------------------------------------------
      3. Repérage d'erreur dans un document
-        cfg = { consigne, intro, fragments:[ { t, faux, pourquoi } ], conclusion }
+        cfg = { consigne, intro, fragments:[ { t, faux, pourquoi } ], conclusion,
+                approfondir:[[libellé, adresse], …] }
+        La règle des explications vaut ici aussi (prompts/15_explications_quiz.md) : le
+        pourquoi d'un fragment faux dit ce qui cloche, celui d'un fragment juste dit pourquoi
+        il l'est. Le second se lit quand on clique la phrase, et tous dans le bilan, avec les
+        renvois : l'étudiant qui trouve les erreurs du premier coup ne clique jamais les
+        phrases justes, et il doit pouvoir lire pourquoi elles le sont.
      ---------------------------------------------------------------- */
   RDCX.spotError = function (containerId, cfg) {
     var box = byId(containerId); if (!box) return;
@@ -378,8 +388,14 @@
           cnt.textContent = compteur('erreurs.compte', trouves, total);
           fb.innerHTML = '';
           if (trouves === total) {
+            var justes = FR.filter(function (x) { return !x.faux && x.pourquoi; }).map(function (x) {
+              return '<li><span class="rdcx-fb-lettre" aria-hidden="true">✓</span>'
+                + '<span><strong>' + rich(x.t) + '</strong> ' + rich(x.pourquoi) + '</span></li>';
+            }).join('');
             fin.innerHTML = '<span class="rdcx-fb-ok">' + T('erreurs.toutes') + '</span> '
-              + rich(cfg.conclusion || T('erreurs.bilan'));
+              + rich(cfg.conclusion || T('erreurs.bilan'))
+              + (justes ? '<p class="rdcx-fb-titre">' + esc(T('erreurs.justes')) + '</p><ul class="rdcx-fb-autres">' + justes + '</ul>' : '')
+              + pourApprofondir(cfg.approfondir);
             fin.hidden = false;
             focusNode(fin);
           }
@@ -390,7 +406,8 @@
           void b.offsetWidth;
           b.classList.add('is-ok');
           minuteur = setTimeout(function () { b.classList.remove('is-ok'); }, 1200);
-          fb.innerHTML = '<span class="rdcx-fb-neutre">' + T('erreurs.correct') + '</span> ' + T('erreurs.ailleurs');
+          fb.innerHTML = '<span class="rdcx-fb-neutre">' + T('erreurs.correct') + '</span> '
+            + (f.pourquoi ? rich(f.pourquoi) + ' ' : '') + T('erreurs.ailleurs');
         }
       });
     });
@@ -495,7 +512,10 @@
 
   /* ----------------------------------------------------------------
      5. Cas à embranchements (on n'empêche pas d'avancer, on explique)
-        cfg = { titre, intro, etapes:[ { situation, question, choix:[ { t, bon, consequence } ] } ], conclusion }
+        cfg = { titre, intro, etapes:[ { situation, question, choix:[ { t, bon, consequence } ],
+                approfondir } ], conclusion, approfondir }
+        approfondir ([[libellé, adresse], …], prompts/15_explications_quiz.md) : ceux d'une
+        étape suivent sa conséquence, ceux du scénario sa conclusion.
      ---------------------------------------------------------------- */
   RDCX.branch = function (containerId, cfg) {
     var box = byId(containerId); if (!box) return;
@@ -542,7 +562,7 @@
           each(opts, function (x) { x.disabled = true; if (x !== b) x.classList.add('is-pale'); });
           b.classList.add(c.bon ? 'is-correct' : 'is-wrong');
           cq.innerHTML = '<span class="rdcx-conseq-lbl">' + (c.bon ? '✅ ' : '⚠ ') + (cfg.libelleConsequence || T('scenario.consequence')) + '</span>'
-            + '<div class="rdcx-conseq-txt">' + rich(c.consequence || '') + '</div>';
+            + '<div class="rdcx-conseq-txt">' + rich(c.consequence || '') + '</div>' + pourApprofondir(e.approfondir);
           cq.classList.add('is-shown');
           cq.classList.add(c.bon ? 'is-bon' : 'is-risque');
           parcours.push({ q: e.question, t: c.t, bon: !!c.bon });
@@ -565,7 +585,7 @@
 
       box.innerHTML = head('🧭', titre, T('scenario.bilan'))
         + '<div class="rdcx-body">'
-        + '  <div class="rdcx-final" tabindex="-1">' + rich(cfg.conclusion || '') + '</div>'
+        + '  <div class="rdcx-final" tabindex="-1">' + rich(cfg.conclusion || '') + pourApprofondir(cfg.approfondir) + '</div>'
         + '  <h4 class="rdcx-recap-head">' + T('scenario.vosDecisions') + ' <span class="rdcx-recap-score">' + bons + ' / ' + parcours.length + ' ' + T('scenario.sansRisque') + '</span></h4>'
         + '  <ul class="rdcx-recap">' + recap + '</ul>'
         + '  <p class="rdcx-note">' + T('scenario.nonNote') + '</p>'

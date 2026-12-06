@@ -16,6 +16,7 @@ du dossier remis aux étudiants : une question dont la réponse n'est pas
 dans le cours est injuste, et l'on ne s'en aperçoit qu'à la correction.
 """
 
+import argparse
 import os
 import sys
 
@@ -299,6 +300,7 @@ def feuille_suivi(wb):
 
 
 def main():
+    argparse.ArgumentParser(description=__doc__.split("\n")[0]).parse_args()   # aucune option : une faute de frappe arrête tout
     wb = openpyxl.Workbook()
     feuille_questions(wb)
     feuille_mode_emploi(wb)

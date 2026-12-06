@@ -7,7 +7,8 @@ l'on n'est pas en train de lire. Elle ne peut donc pas les découvrir dans le
 document courant : il lui faut un index. Ce script le fabrique, pour qu'il ne
 puisse pas diverger des pages.
 
-    python3 outils/generer_playlist.py
+    python3 outils/generer_playlist.py           # écrit le fichier s'il change
+    python3 outils/generer_playlist.py --essai   # n'écrit rien ; code 1 si le fichier n'est pas à jour
 
 L'ordre des pistes est celui du document : podcast d'abord, puis les capsules
 telles qu'elles apparaissent en descendant la page. C'est l'ordre dans lequel
@@ -15,7 +16,8 @@ la lecture automatique enchaînera.
 
 Les durées viennent de ffprobe quand le fichier existe, sinon de la durée
 annoncée dans l'appel RDCX.voice. Une piste non encore enregistrée figure dans
-la playlist, grisée : l'étudiant voit ce qui arrive.
+la playlist, grisée : l'étudiant voit ce qui arrive. Sur un poste sans ffprobe, les
+durées retombent sur celles des pages : --essai y voit un écart qui n'en est pas un.
 
 En site miroir, chaque capsule déclare sa source dans le TEXTES de sa langue ; la
 jumelle arabe porte la sienne, que la page française n'a pas. Le script lit donc
@@ -24,6 +26,7 @@ langue, d'après le suffixe de son fichier : playlist.js ne montre à une page q
 les pistes de sa langue.
 """
 
+import argparse
 import glob
 import io
 import json
@@ -31,6 +34,14 @@ import os
 import re
 import subprocess
 import sys
+
+# Une sortie en UTF-8, comme les autres générateurs : nouveau_cours.py la lit ainsi, et sous Windows une sortie
+# redirigée prendrait sinon l'encodage local, que la lecture refuserait (« indexées »).
+for flux in (sys.stdout, sys.stderr):
+    try:
+        flux.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Le site vit dans site/, pas a la racine : celle-ci porte aussi les outils,
@@ -162,6 +173,9 @@ def pistes_du_chapitre(n, chemin_page, jumelles=()):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--essai", action="store_true", help="n'écrit rien ; code 1 si le fichier n'est pas à jour")
+    essai = ap.parse_args().essai
     chapitres = {}
     total, presents = 0, 0
     for page in sorted(glob.glob(os.path.join(SITE, "chapitres", "0*.html"))):
@@ -212,15 +226,18 @@ def main():
         "   la lecture automatique enchaîne.\n"
         "   ================================================================= */\n"
         "window.RDC_PLAYLIST = ")
-    with io.open(SORTIE, "w", encoding="utf-8", newline="\n") as f:
-        f.write(entete)
-        f.write(json.dumps(chapitres, ensure_ascii=False, indent=1))
-        f.write(";\n")
+    texte = entete + json.dumps(chapitres, ensure_ascii=False, indent=1) + ";\n"
+    actuel = io.open(SORTIE, encoding="utf-8").read() if os.path.isfile(SORTIE) else ""
+    a_jour = actuel == texte
+    if not a_jour and not essai:
+        with io.open(SORTIE, "w", encoding="utf-8", newline="\n") as f:
+            f.write(texte)
 
-    print("\n  %s" % os.path.relpath(SORTIE, RACINE).replace(os.sep, "/"))
+    print("\n  %s : %s" % (os.path.relpath(SORTIE, RACINE).replace(os.sep, "/"),
+                           "à jour" if a_jour else ("PAS À JOUR, rien écrit" if essai else "écrit")))
     print("  %d pistes indexées, %d enregistrées, %d à venir"
           % (total, presents, total - presents))
-    return 0
+    return 1 if (essai and not a_jour) else 0
 
 
 if __name__ == "__main__":

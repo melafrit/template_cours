@@ -68,7 +68,7 @@
 > - **Explications** : chaque question dit pourquoi la bonne réponse est juste et pourquoi chacune des autres ne l'est pas, avec deux à quatre renvois « Pour approfondir » vers l'endroit exact du cours (`prompts/15_explications_quiz.md`).
 > - **Notation CBM** correcte : Élevée +3/−3, Moyenne +2/−2, Faible +1/0 ; note /20 = `score_brut ÷ (3 × nb_questions) × 20`. Vérifie la **formule dans le code** et sur des cas limites (tout juste / tout faux / non répondu).
 > - **Équilibrage des positions** de la bonne réponse (proche de l'uniforme, ex. ~25 % par position pour 4 choix) : calcule la distribution réelle et signale tout biais.
-> - **Distracteurs débiaisés** : la bonne réponse n'est pas systématiquement la **plus longue** ni reconnaissable par un indice de forme ; pas de doublons, pas de proposition tronquée, pas de coquille.
+> - **Distracteurs débiaisés** : la bonne réponse n'est pas systématiquement la **plus longue** (elle reste sous 110 % de la plus longue des mauvaises, en caractères, selon `prompts/15_explications_quiz.md`) ni reconnaissable par un indice de forme ; pas de doublons, pas de proposition tronquée, pas de coquille.
 > - **Modes** Examen / Entraînement présents et distincts ; **export CSV** généré et **signé en SHA-256** ; la **page de correction** (dépôt d'un CSV) et le **tableau de bord** (plusieurs CSV) lisent le format, **vérifient la signature** et recalculent la note de façon identique. Teste un CSV falsifié → la signature doit être invalidée. Tout doit marcher **hors-ligne**.
 >
 > **6. Médias & ressources.** Pour chacun des **{{NB_CHAPITRES}}** chapitres :

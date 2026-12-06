@@ -113,7 +113,10 @@ désactivé laisse les fichiers locaux en place ; le registre pour le gabarit na
 vide, et `--ecraser` le garde ; le prompt de reprise naît à remplir, et ni
 `--ecraser` ni une nouvelle création ne remplacent celui que le cours a rempli ;
 le `CLAUDE.md` du cours porte les règles de l'auteur sans celles propres au
-gabarit. Aucun vrai secret n'est lu. Doit finir sur
+gabarit ; les commentaires de l'accueil d'un cours créé ne nomment aucun script ;
+un jour dont la lecture et les ateliers dépassent les séances se signale
+(`outils/seances.py`) ; le modèle donne le polycopié, qu'un ancien `cours.json`
+sans la clé « livret » n'a pas. Aucun vrai secret n'est lu. Doit finir sur
 **« Tous les cas sont conformes »**.
 
     python3 outils/proprietes_documents.py --essai
@@ -165,12 +168,14 @@ la sortie doit annoncer :**
     CLAUDE.md écrit : les exigences de l'auteur s'appliquent à ce cours
     docs/Registre-pour-le-gabarit.md écrit, vide : chaque question posée à l'auteur s'y note le jour même
     docs/prompts/01-Prompt-de-reprise.md écrit, à remplir : une nouvelle session reprend le travail à partir de lui
-    contenu de démonstration retiré : 22 média(s), 13 fichier(s) remis à l'état de squelette
+    contenu de démonstration retiré : 27 média(s), 14 fichier(s) remis à l'état de squelette
+    outils/livret.py : la fiche du polycopié part vide ; l'auteur y écrit sa présentation, imprimée mot pour mot (module 02)
     bloc école : 2 bouton(s), 0 filière(s) avec épreuves, 1 session(s)
-    14 page(s) renommée(s) au nom du cours
+    15 page(s) renommée(s) au nom du cours
     5 fichier(s) recousu(s) sur les chapitres déclarés
     cours.html : 3 carte(s) de chapitre régénérée(s)
     filieres.css : 2 filière(s), à jour
+    playlist-data.js : 0 pistes indexées, 0 enregistrées, 0 à venir
     deploiement/destination.json écrit (cours « … »)
     outils/elevenlabs.json     copié en local, ignoré par Git (contenu non affiché)
     deploiement/config.json    copié en local, ignoré par Git (contenu non affiché)
@@ -178,9 +183,13 @@ la sortie doit annoncer :**
 Les chiffres des recousages et des cartes suivent le nombre de chapitres
 déclarés : une carte par chapitre, et un recousage par chapitre plus les deux
 pages qui les citent (sommaire, chapitre vitrine). L'accueil, lui, naît avec ses
-liens. Les 22 médias (dont les trois fiches de capsules de la démonstration) et les
-13 squelettes (dont l'accueil, ses boutons, son programme et ses sessions,
-l'atelier et les activités, vidés de leur démonstration), eux, ne bougent pas.
+liens. Les 27 médias (dont les trois fiches de capsules de la démonstration et les
+cinq fichiers de son livret publié) et les 14 squelettes (dont l'accueil, ses
+boutons, son programme et ses sessions, l'atelier, les activités et la page du
+polycopié, vidés de leur démonstration), eux, ne bougent pas. Le modèle active le
+polycopié (bloc « livret », décision de l'auteur du 6 décembre 2026) : un
+`cours.json` qui le désactive donne 22 médias, 13 squelettes et 14 pages
+renommées, sans la ligne de `outils/livret.py`.
 La ligne de `filieres.css` suit les filières de `cours.json` : « à jour » avec
 celles du modèle (ce sont celles de la démonstration), « écrit » avec d'autres.
 Une seule filière, ou aucune, ne donne pas de bascule.

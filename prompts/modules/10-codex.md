@@ -1,13 +1,17 @@
 # Module 10 · Codex : les illustrations du cours
 
 > **Quand l'activer.** Quand le cours a des illustrations : les cartes des chapitres et de
-> l'accueil, les portraits des personnes du cas, les scènes qui accompagnent un chapitre.
+> l'accueil, les portraits des personnes du cas, les scènes qui accompagnent un chapitre. Les
+> graphiques chiffrés relèvent aussi de ce module, mais ne se génèrent pas en image (§ 1).
 >
 > **Paramètres.** `modules.complements.illustrations` : `actif`, et `outil: "Codex"`.
 >
 > **Place.** Phase 8 du tronc, avec les compléments (module 09), une fois en place les pages
 > qui appellent les images : chaque page réserve l'emplacement au nom exact du fichier
-> attendu, et une image déposée à ce nom apparaît sans toucher au code.
+> attendu, et une image déposée à ce nom apparaît sans toucher au code. Les figures d'une
+> section sont en place avant l'enregistrement de sa piste audio (phase 9, module 04) : une
+> figure change sa section (texte alternatif, lecture élément par élément), et la piste peut
+> en parler.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du
 > cours : il commence par la section 9.
@@ -25,6 +29,15 @@
   des personnages, une fiche par image, les contrôles. Les prompts sont en anglais, où les
   générateurs sont plus fiables ; le contexte est en français.
 - **Le message qui lance Codex**, et le récapitulatif que Codex rend à la fin.
+- **Deux familles de figures** (décision de l'auteur du 6 décembre 2026). Les **images
+  générées** (cartes, portraits, scènes) ne portent ni texte ni chiffre. Les **graphiques
+  chiffrés** ne se génèrent pas : un générateur d'images invente des chiffres, souvent
+  illisibles. Ils se tracent par un script versionné du cours, sur le modèle de
+  `outils/generer_schemas_demo.py`, qui lit le référentiel (`outils/referentiel.py`) : un
+  chiffre corrigé se retrace au lieu de se redessiner. Un graphique porte sur les exemples des
+  chapitres, jamais sur les données du TP, pour ne souffler aucune réponse. Chaque figure, de
+  l'une ou l'autre famille, reçoit son texte alternatif et sa lecture élément par élément pour
+  un débutant (`CLAUDE.md`, § 2, « La pédagogie »).
 
 ---
 

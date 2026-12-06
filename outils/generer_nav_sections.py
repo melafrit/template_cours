@@ -10,6 +10,7 @@ de son fichier, dans l'ordre de la page. Le libellé vient des blocs data-tr du 
 nouveau_cours.py le lance à la création d'un cours : sans lui, un cours créé gardait dans son menu les sections du
 cours de démonstration. À relancer après tout ajout, retrait ou renommage de section.
 """
+import argparse
 import html
 import io
 import json
@@ -104,7 +105,9 @@ def generer(racine, essai=False):
 
 
 def main():
-    essai = "--essai" in sys.argv[1:]
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--essai", action="store_true", help="n'écrit rien ; code 1 si le fichier n'est pas à jour")
+    essai = ap.parse_args().essai
     a_jour, nch, nsec = generer(RACINE, essai)
     etat = "à jour" if a_jour else ("PAS À JOUR, rien écrit" if essai else "écrit")
     print("nav-sections.js : %d chapitre(s), %d section(s), %s" % (nch, nsec, etat))

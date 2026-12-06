@@ -13,7 +13,10 @@
 // partielles et un brouillon ancien, complétés ; et les choix de la page, qui ont chacun leur consigne. Le report du
 // 6 décembre (M7 à M11) y ajoute ses contrôles : les rappels du prompt de reprise et de la signature, cochés par défaut,
 // le registre reporté par un prompt de report, les trois choix de l'audio (seulement avec son module, jamais dans le
-// YAML), et aucun prompt qui numérote à partir de zéro (« phase 0 », « étape zéro »).
+// YAML), et aucun prompt qui numérote à partir de zéro (« phase 0 », « étape zéro »). Le report suivant (M12 à M15)
+// y ajoute les siens : l'avis des deux experts, coché par défaut, la relecture adverse en deux passes avant l'audio,
+// le prompt de report remis par la session du cours, le polycopié actif par défaut (sauf habitude contraire), son
+// livret de la langue racine dès l'arrêt du contenu, et la lecture adverse et les figures avant chaque piste.
 // Code 1 au premier écart. À relancer après toute retouche de generateur.js (CLAUDE.md, § 6).
 'use strict';
 const path = require('path');
@@ -280,6 +283,26 @@ exiger(/Ils passent au gabarit par un prompt de report écrit dans docs\/prompts
        /la session du cours ne modifie ni ne commite jamais le gabarit/.test(t9) &&
        /ceux des phases 1 et 2 s'y reportent dès sa création, à l'amorçage/.test(t9),
        'le rappel du registre ne dit pas le report par un prompt, ni les phases 1 et 2');
+// Le report suivant (M12 à M15) : la session du cours remet elle-même le prompt de report ; l'avis des deux
+// experts est coché par défaut ; la relecture adverse se fait en deux passes, avant l'audio ; le polycopié est actif.
+exiger(/La session du cours le remet elle-même à la session du gabarit liée à la sienne, ou en crée une/.test(t9) &&
+       /l'auteur ne le colle que si l'outil ne permet pas de le remettre/.test(t9) &&
+       /note au registre les hachages des commits du report/.test(t9) && !/que l'auteur colle dans une session/.test(t9),
+       'le rappel du registre fait encore coller le prompt de report par l\'auteur (M15)');
+exiger(/L'avis de deux experts dans chaque question, règle de CLAUDE\.md\./.test(t9) &&
+       /un expert du domaine de ce cours et celui d'un expert en pédagogie/.test(t9) &&
+       /la recommandation, en premier, se justifie par l'un et par l'autre/.test(t9),
+       'l\'avis des deux experts manque dans les valeurs neutres (M13)');
+exiger(/La relecture adverse\. Après les évaluations et avant l'écriture des pistes audio/.test(t9) &&
+       /en deux passes : d'abord en expert du domaine/.test(t9) && /puis en étudiant débutant/.test(t9) &&
+       /Leurs constats reviennent à l'auteur avant toute correction/.test(t9),
+       'la relecture adverse ne se fait pas en deux passes avant l\'audio (M12, Q57)');
+exiger(e9.modules.polycopie.actif === true && /prompts\/modules\/02-polycopie\.md/.test(p9) &&
+       /\nmodules:\n  polycopie:\n    actif: true\n/.test(yamlDe(p9)),
+       'le polycopié n\'est pas actif dans les valeurs neutres (M14)');
+const V9b = Object.assign({}, V, { habitudes: Object.assign({}, V.habitudes, { modules: { polycopie: { actif: false } } }) });
+exiger(!/02-polycopie\.md/.test(G.construirePrompt(G.etatInitial(V9b, AUJ), V9b, AUJ)),
+       'une habitude sans polycopié ne le retire pas du prompt');
 exiger(!/La couverture de l'audio|Le calendrier de l'audio|La durée des pistes/.test(p9),
        'un choix de l\'audio figure sans être tranché');
 
@@ -336,8 +359,11 @@ exiger(/\n    qcm_papier:\n      actif: true\n      questions: 20\n      proposi
        .test(y10), 'rempli, le QCM papier ne passe pas dans le YAML');
 exiger(!/Outil fictif|langue_racine|bareme_papier|rapport 50|plus_tard|demarche|au_fil|duree_pistes|couverture/.test(y10),
        'un choix tranché est passé dans le YAML');
-exiger(!/Les capsules, le polycopié/.test(t10) && /Le polycopié et les traductions suivent, après la session\./.test(t10),
-       '« Prêt pour le Jour 1 » règle encore le moment des capsules, que le calendrier de l\'audio tranche');
+exiger(!/Les capsules, le polycopié/.test(t10) && !/Le polycopié et les traductions suivent/.test(t10) &&
+       /Le polycopié de la langue racine se fait dès l'arrêt du contenu, pendant l'enregistrement des pistes, sans retarder la mise en ligne ; les traductions suivent, après la session\./.test(t10),
+       '« Prêt pour le Jour 1 » règle encore le moment des capsules, ou met le polycopié après la session (Q62)');
+exiger(/Le calendrier de l'audio : le témoin d'abord, puis les pistes au fil des jours, chacune prête avant le jour qui l'emploie\. Une piste s'enregistre après la lecture adverse du contenu qu'elle décrit et ses corrections, et après les figures de sa section\./.test(t10),
+       'le calendrier de l\'audio ne place pas la lecture adverse et les figures avant chaque piste (Q57, Q61)');
 // Sans le module audio, ses choix ne passent pas dans le prompt.
 const e10c = etat9();
 e10c.modules.audio.actif = false;
@@ -379,11 +405,12 @@ delete ancien.modules.evaluations.papier;
 delete ancien.modules.tp.outil;
 ancien.modules.audio = { actif: true, capsules: '' };
 delete ancien.preferences.prompt_reprise;
+delete ancien.preferences.avis_expert;
 const c11 = G.completer(ancien, V, AUJ);
 exiger(c11.cadrage && c11.cadrage.pret_jour1 === '' && c11.cadrage.plus_tard === false && c11.modules.evaluations.papier &&
        c11.modules.evaluations.papier.propositions === 4 && c11.modules.tp.outil === '' &&
        c11.modules.audio.couverture === '' && c11.modules.audio.duree_pistes === '' &&
-       c11.preferences.prompt_reprise === true,
+       c11.preferences.prompt_reprise === true && c11.preferences.avis_expert === true,
        'un brouillon ancien ne reçoit pas les champs nouveaux');
 const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const menus = [...page.matchAll(/<select data-champ="([^"]+)">([\s\S]*?)<\/select>/g)]

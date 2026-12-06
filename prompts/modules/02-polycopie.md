@@ -1,15 +1,20 @@
 # Module 02 · Le polycopié : un livret Word et PDF, relié au site par ses QR codes
 
-> **Quand l'activer.** Quand le cours doit exister aussi en livre : un livret qu'on imprime,
-> qu'on annote et qu'on révise hors écran, relié au site par des QR codes.
+> **Quand l'activer.** Par défaut (décision de l'auteur du 6 décembre 2026) : le cours existe
+> aussi en livre, un livret qu'on imprime, qu'on annote et qu'on révise hors écran, relié au
+> site par des QR codes. Il ne se retire que sur décision de l'auteur, notée au cadrage.
 >
-> **Paramètres.** `modules.polycopie.actif`. Le livret anglais suit si le module bilingue
-> est actif. Dans `cours.json`, le bloc « livret » amène la chaîne et la page (inactif par
-> défaut ; il demande le bloc « glossaire »).
+> **Paramètres.** `modules.polycopie.actif`, vrai par défaut dans le générateur de prompt. Le
+> livret anglais suit si le module bilingue est actif. Dans `cours.json`, le bloc « livret »
+> amène la chaîne et la page ; `cours.exemple.json` l'active, et il demande le bloc
+> « glossaire ». Un `cours.json` plus ancien, qui ne nomme pas le bloc, ne le reçoit pas.
 >
-> **Place.** Phase 11 du tronc : après les contenus, les évaluations, les compléments et la
-> version anglaise ; avant les podcasts, que NotebookLM tire du livret et dont les QR codes
-> s'y ajoutent ensuite.
+> **Place.** Phase 11 du tronc. Le livret de la langue racine commence dès que le contenu est
+> arrêté : après la lecture adverse et ses corrections, figures comprises, pendant
+> l'enregistrement des pistes audio (phase 9), qui ne change pas le texte. Celui de chaque
+> jumelle attend sa traduction (phase 10). Les podcasts suivent : NotebookLM les tire du
+> livret, et leurs QR codes s'y ajoutent ensuite. La première mise en ligne n'attend pas le
+> livret.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du
 > cours : il commence par la section 8.

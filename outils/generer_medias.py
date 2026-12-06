@@ -14,6 +14,7 @@ La liste se périme dès qu'un média est déposé, renommé ou retiré, et un m
 elle se régénère après chaque dépôt. nouveau_cours.py et outils/generer_podcasts.py la relancent ; --essai la
 contrôle (CLAUDE.md, § 6).
 """
+import argparse
 import io
 import json
 import os
@@ -67,7 +68,9 @@ def generer(racine, essai=False):
 
 
 def main():
-    essai = "--essai" in sys.argv[1:]
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--essai", action="store_true", help="n'écrit rien ; code 1 si le fichier n'est pas à jour")
+    essai = ap.parse_args().essai
     a_jour, nombres = generer(RACINE, essai)
     etat = "à jour" if a_jour else ("PAS À JOUR, rien écrit" if essai else "écrit")
     print("media-data.js : %s, %s" % (", ".join("%s %d" % (c, n) for c, n in nombres.items()), etat))

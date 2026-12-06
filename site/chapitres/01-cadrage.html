@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/css/components.css">
 <link rel="stylesheet" href="../assets/css/interactions.css">
 <link rel="stylesheet" href="../assets/css/filieres.css">
-<!-- hreflang : les versions de la page dans chaque langue (outils/hreflang.py) -->
+<!-- hreflang : les versions de la page dans chaque langue -->
 <link rel="alternate" hreflang="fr" href="https://mohamedelafrit.com/teaching/cours_demo/chapitres/01-cadrage.html">
 <link rel="alternate" hreflang="en" href="https://mohamedelafrit.com/teaching/cours_demo/en/chapitres/01-cadrage.html">
 <link rel="alternate" hreflang="ar" href="https://mohamedelafrit.com/teaching/cours_demo/ar/chapitres/01-cadrage.html">
@@ -68,7 +68,7 @@
           <li><span><strong>Choisir un fil rouge</strong> qui traverse le cours et lui donne sa cohérence.</span></li>
         </ul>
       </div>
-      <!-- L'encadré « Le podcast du chapitre » : il mène à l'épisode, sur la page Podcasts (outils/podcasts.py). -->
+      <!-- L'encadré « Le podcast du chapitre » : il mène à l'épisode, sur la page Podcasts. -->
       <!-- FRAGMENT:podcast-1 --><nav class="pod-renvoi" aria-label="Le podcast du chapitre"><span class="pod-renvoi-ico" aria-hidden="true">🎙️</span><span class="pod-renvoi-corps"><span class="pod-renvoi-etiquette">Le podcast du chapitre</span><span class="pod-renvoi-titre">Épisode&nbsp;1&nbsp;: Chapitre&nbsp;1 · Cadrer son cours</span><span class="pod-renvoi-texte">Quelques minutes pour poser ce que le chapitre va vous demander de décider&nbsp;: à écouter avant de le lire.</span></span><span class="pod-renvoi-action"><a class="pod-renvoi-lien" href="../podcasts.html#episode-1">Écouter l'épisode&nbsp;1<span aria-hidden="true"> →</span></a></span></nav><!-- /FRAGMENT:podcast-1 -->
     </div>
 
@@ -280,6 +280,8 @@
                       "Définir le public cible, avec ses prérequis et ses contraintes.",
                       "Rédiger les objectifs pédagogiques."],
       revealReponse: "Le public. Tant qu'on ne sait pas qui apprend, on ne peut ni fixer un objectif atteignable, ni juger si un fil rouge parlera. Les deux autres décisions se prennent ensuite, et elles se prennent mieux.",
+      revealA: [["§ 2 · Qui apprend, exactement ?", "#ch1-s2"],
+                ["§ 1 · Pourquoi cadrer avant de produire", "#ch1-s1"]],
 
       checkTitre: "Point de contrôle : décrire un public",
       checkQ1: "Parmi ces descriptions, laquelle est réellement utile pour cadrer un cours ?",
@@ -321,11 +323,14 @@
       spotIntro: "Syllabus : « Initiation à la conception pédagogique »",
       spotFrags: [
         ["Public : toute personne intéressée par la pédagogie.", true, "« Toute personne intéressée » ne décrit ni prérequis, ni temps disponible, ni contrainte. Aucune décision ne peut s'appuyer dessus."],
-        ["Durée : six séances de deux heures, en présentiel.", false, ""],
+        ["Durée : six séances de deux heures, en présentiel.", false, "Une durée chiffrée et une modalité : on en déduit la longueur des séquences et le format des ressources."],
         ["Objectif : sensibiliser les participants aux enjeux de la pédagogie.", true, "« Sensibiliser » n'est pas observable : aucun exercice ne peut prouver que l'objectif est atteint."],
-        ["Évaluation : un dossier de conception rendu à la dernière séance.", false, ""],
+        ["Évaluation : un dossier de conception rendu à la dernière séance.", false, "Une production à rendre, à une échéance dite : elle prouve par une tâche observable ce que l'apprenant sait faire."],
         ["Fil rouge : les chapitres seront illustrés par divers exemples.", true, "« Divers exemples » n'est pas un fil rouge : un fil rouge est un cas unique qui traverse le cours et que l'apprenant fait progresser."]
       ],
+      spotA: [["§ 2 · Qui apprend, exactement ?", "#ch1-s2"],
+              ["§ 3 · Des objectifs qu'on peut vérifier", "#ch1-s3"],
+              ["§ 4 · Le fil rouge", "#ch1-s4"]],
 
       branchTitre: "Deux heures de moins que prévu",
       branchIntro: "Votre cours devait durer six séances. On vient de vous en retirer une. Le contenu est écrit, les activités aussi.",
@@ -340,6 +345,8 @@
          "Chaque chapitre perd sa respiration, ses exemples et ses transitions. On obtient six chapitres également abîmés plutôt que cinq intacts."]
       ],
       branchLibelle: "Effet pédagogique",
+      branchA: [["§ 5 · Un arbitrage à faire", "#ch1-s5"],
+                ["§ 4 · Le fil rouge", "#ch1-s4"]],
 
       schemaSrc: "../assets/media/schemas/chapitre-1-schema-1-trois-decisions.fr.webp",
       schemaPoints: [
@@ -365,6 +372,8 @@
                       "Defining the target audience, with its prerequisites and constraints.",
                       "Writing the learning objectives."],
       revealReponse: "The audience. Until you know who is learning, you can neither set a reachable objective nor judge whether a through-line will land. The other two decisions come next, and they come out better.",
+      revealA: [["§ 2 · Who is learning, exactly?", "#ch1-s2"],
+                ["§ 1 · Why scope before producing", "#ch1-s1"]],
 
       checkTitre: "Checkpoint: describing an audience",
       checkQ1: "Which of these descriptions is actually useful for scoping a course?",
@@ -404,11 +413,14 @@
       spotIntro: "Syllabus: “Introduction to instructional design”",
       spotFrags: [
         ["Audience: anyone interested in teaching.", true, "“Anyone interested” gives no prerequisites, no available time and no constraint. No decision can rest on it."],
-        ["Duration: six two-hour sessions, on site.", false, ""],
+        ["Duration: six two-hour sessions, on site.", false, "A stated duration and a format: from them you can work out the length of each sequence and the format of the resources."],
         ["Objective: raise participants' awareness of teaching issues.", true, "“Raise awareness” is not observable: no exercise can prove the objective reached."],
-        ["Assessment: a design report handed in at the last session.", false, ""],
+        ["Assessment: a design report handed in at the last session.", false, "A piece of work to hand in by a stated deadline: through an observable task, it proves what the learner can do."],
         ["Through-line: chapters will be illustrated with various examples.", true, "“Various examples” is not a through-line: a through-line is a single case that runs across the course and that the learner moves forward."]
       ],
+      spotA: [["§ 2 · Who is learning, exactly?", "#ch1-s2"],
+              ["§ 3 · Objectives you can verify", "#ch1-s3"],
+              ["§ 4 · The through-line", "#ch1-s4"]],
 
       branchTitre: "Two hours fewer than planned",
       branchIntro: "Your course was meant to run over six sessions. One has just been taken away. The content is written, and so are the activities.",
@@ -423,6 +435,8 @@
          "Every chapter loses its pacing, its examples and its transitions. You end up with six equally damaged chapters instead of five intact ones."]
       ],
       branchLibelle: "Teaching impact",
+      branchA: [["§ 5 · A trade-off to settle", "#ch1-s5"],
+                ["§ 4 · The through-line", "#ch1-s4"]],
 
       schemaSrc: "../assets/media/schemas/chapitre-1-schema-1-trois-decisions.en.webp",
       schemaPoints: [
@@ -465,7 +479,8 @@
       indice: X.revealIndice,
       champ: 'choix',
       options: X.revealOptions,
-      reponse: X.revealReponse
+      reponse: X.revealReponse,
+      approfondir: X.revealA
     });
 
     RDCX.checkpoint('check-1-1', {
@@ -490,7 +505,8 @@
       intro: X.spotIntro,
       fragments: X.spotFrags.map(function (f) {
         return { t: f[0], faux: f[1], pourquoi: f[2] };
-      })
+      }),
+      approfondir: X.spotA
     });
 
     RDCX.branch('branch-1-1', {
@@ -502,7 +518,8 @@
         question: X.branchQuestion,
         choix: X.branchOptions.map(function (o) {
           return { t: o[0], bon: o[1], consequence: o[2] };
-        })
+        }),
+        approfondir: X.branchA
       }]
     });
 

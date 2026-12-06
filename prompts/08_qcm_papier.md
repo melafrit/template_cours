@@ -85,7 +85,8 @@ n'invente aucune question. Signale, sans corriger en silence :
 - le nombre de questions, comparé à {{NB_QUESTIONS}} ;
 - toute question qui n'a pas exactement 4 propositions et une seule bonne réponse, tout id sans sa correction ;
 - les positions des bonnes réponses (environ 25 % par lettre) et tout déséquilibre marqué ;
-- les bonnes réponses qui sont trop souvent la proposition la plus longue (distracteurs à débiaiser) ;
+- les bonnes réponses qui dépassent 110 % de la plus longue des mauvaises, en caractères (prompts/15_explications_quiz.md), et
+  la part des questions où elles sont la proposition la plus longue (distracteurs à débiaiser) ;
 - toute proposition tronquée, dupliquée ou vide ;
 - tout tiret cadratin, ou tiret moyen entre espaces, dans le titre, un énoncé, une proposition ou une
   explication : il se corrige dans la banque ;

@@ -24,6 +24,10 @@ chapitre, une phase ou une section numérotés 0 (« Partie 0 », « Étape zér
 fichier qui le portent (« partie-0 »), une liste ordonnée qui part de zéro (`<ol start="0">`) ou un élément qui
 s'ouvre sur « 0. ». Une échelle du domaine (un niveau 0 de maturité) n'est pas une numérotation du cours : elle n'est
 pas cherchée.
+
+Il lit enfin les commentaires HTML des pages : aucun ne nomme un script (décision de l'auteur du 6 décembre 2026,
+CLAUDE.md, § 2, « Le contenu »), car l'apprenant qui ouvre la source d'une page y lirait qu'un script la fabrique.
+Les passages propres au gabarit, que nouveau_cours.py retire d'un cours créé, n'en sont pas.
 """
 import argparse
 import glob
@@ -46,6 +50,11 @@ MOTS_NUMEROTES = ("parties?", "[ée]tapes?", "s[ée]ances?", "jours?", "chapitre
 ZERO = re.compile(r"\b(?:%s)\s+(?:0|z[ée]ro)\b(?![.,]\d)|\b(?:%s)[-_]0(?![\d.,])"
                   r"|<ol\b[^>]*\bstart\s*=\s*[\"']?0[\"'\s>]|(?:^|>)\s*[\"'`]?0[.)]\s+\S"
                   % ("|".join(MOTS_NUMEROTES), "|".join(MOTS_NUMEROTES)), re.I | re.M)
+
+# Les commentaires HTML qui nomment un script (« outils/podcasts.py »), hors des passages propres au gabarit.
+COMMENTAIRE = re.compile(r"<!--(.*?)-->", re.S)
+PASSAGE_GABARIT = re.compile(r"<!-- gabarit:debut -->.*?<!-- gabarit:fin -->", re.S)
+SCRIPT = re.compile(r"[\w./-]*\w\.py\b")
 
 for flux in (sys.stdout, sys.stderr):
     try:
@@ -139,6 +148,11 @@ def lisible(chemin, texte):
     return sans + "\n" + "\n".join(morceaux)
 
 
+def commentaires_scripts(texte):
+    """Les commentaires HTML d'une page qui nomment un script, hors des passages propres au gabarit."""
+    return [m.group(0) for m in COMMENTAIRE.finditer(PASSAGE_GABARIT.sub("", texte)) if SCRIPT.search(m.group(1))]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dossier", default=os.path.join(RACINE, "site"), help="le dossier publié (site/ par défaut)")
@@ -147,11 +161,19 @@ def main():
     fichiers = sorted(f for motif in ("**/*.html", "**/*.js", "**/*.css")
                       for f in glob.glob(os.path.join(args.dossier, motif), recursive=True)
                       if os.path.basename(f) not in SECRETS)
-    total, touches, zeros, touches_zero = 0, 0, 0, 0
+    total, touches, zeros, touches_zero, scripts = 0, 0, 0, 0, 0
     for f in fichiers:
         with io.open(f, encoding="utf-8", errors="replace") as fh:
-            texte = lisible(f, fh.read())
+            brut = fh.read()
+        texte = lisible(f, brut)
         nom = os.path.relpath(f, RACINE).replace(os.sep, "/")
+        if f.endswith(".html"):
+            nommes = commentaires_scripts(brut)
+            if nommes:
+                scripts += len(nommes)
+                print("%s : %d commentaire(s) qui nomment un script" % (nom, len(nommes)))
+                for c in nommes if args.tous else nommes[:3]:
+                    print("    %s" % re.sub(r"\s+", " ", c)[:160])
         for motif, genre in ((TIRET, "tiret(s)"), (ZERO, "numérotation(s) à zéro")):
             trouves = list(motif.finditer(texte))
             if not trouves:
@@ -164,9 +186,9 @@ def main():
             for m in trouves if args.tous else trouves[:3]:
                 extrait = re.sub(r"\s+", " ", texte[max(0, m.start() - 50):m.end() + 40]).strip()
                 print("    …%s…" % extrait)
-    print("%d fichier(s) lus, %d tiret(s) dans %d fichier(s), %d numérotation(s) à zéro dans %d fichier(s)."
-          % (len(fichiers), total, touches, zeros, touches_zero))
-    return 1 if total or zeros else 0
+    print("%d fichier(s) lus, %d tiret(s) dans %d fichier(s), %d numérotation(s) à zéro dans %d fichier(s), "
+          "%d commentaire(s) qui nomment un script." % (len(fichiers), total, touches, zeros, touches_zero, scripts))
+    return 1 if total or zeros or scripts else 0
 
 
 if __name__ == "__main__":

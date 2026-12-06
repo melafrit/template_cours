@@ -36,6 +36,11 @@
    pistes qui accompagnent la démarche, leur calendrier et leur durée. Les phases du tronc se comptent désormais de 1
    à 15, et son étape zéro s'appelle l'amorçage : aucune numérotation ne commence à zéro.
 
+   Le report suivant, le même jour (Q28 à Q63 sauf Q32, et M12 à M15 du même registre), fait de la relecture
+   adverse une lecture en deux passes, placée avant l'audio, ajoute l'avis de deux experts dans chaque question,
+   fait remettre le prompt de report par la session du cours elle-même, et coche le polycopié par défaut : le
+   livret de la langue racine commence dès l'arrêt du contenu.
+
    construirePrompt() et verifications() sont des fonctions pures : node peut les tester sans navigateur.
    ================================================================= */
 (function (racine) {
@@ -88,16 +93,20 @@
       'la fait pratiquer, avec ses scénarios et ses capsules ; ses chiffres viennent du référentiel.' },
     { cle: 'explications', texte: 'Les corrections expliquées. Chaque question à choix a deux niveaux ' +
       'd\'explication, rapide puis détaillée pour un débutant, et chaque mini-exercice a sa correction pas à pas.' },
-    { cle: 'relecture', texte: 'La relecture adverse. Avant la livraison, des relecteurs indépendants, en lecture ' +
-      'seule, cherchent les règles qui se contredisent d\'un support à l\'autre (chapitre, fiche, modèle, TP) ; ' +
-      'chaque constat se corrige ou se tranche avec l\'auteur.' }
+    { cle: 'relecture', texte: 'La relecture adverse. Après les évaluations et avant l\'écriture des pistes ' +
+      'audio, des relecteurs qui n\'ont pas écrit les passages relisent l\'ensemble (chapitres, TP, correction, ' +
+      'évaluations) en deux passes : d\'abord en expert du domaine, pour que les informations soient justes et à ' +
+      'jour, puis en étudiant débutant, pour que tout se comprenne à la première lecture. Ils cherchent aussi les ' +
+      'règles qui se contredisent d\'un support à l\'autre (chapitre, fiche, modèle, TP). Leurs constats ' +
+      'reviennent à l\'auteur avant toute correction (prompts/04_relecture_pedagogique.md).' }
   ];
 
   // Sa façon de travailler, que les mémoires d'un projet gardaient et qu'un nouveau projet ignore. Une préférence
   // liée à un module ne vaut que s'il est actif. Quatre du 5 décembre 2026 (situer, question_outil, reprise,
   // registre) rappellent des règles que le tronc et CLAUDE.md portent désormais, comme les deux du report du
-  // 6 décembre (prompt_reprise, signature). La cinquième du 5 décembre (phases) est un accord durable, comme
-  // synchroniser et mise_en_ligne : elle remplace une question que CLAUDE.md fait poser.
+  // 6 décembre (prompt_reprise, signature) et celle du report suivant (avis_expert, M13). La cinquième du
+  // 5 décembre (phases) est un accord durable, comme synchroniser et mise_en_ligne : elle remplace une question
+  // que CLAUDE.md fait poser.
   var PREFERENCES = [
     { cle: 'enchainer', texte: 'Une série (chapitres, capsules, pages, traductions) commence par un témoin validé, ' +
       'puis va jusqu\'au bout sans question entre ses éléments, avec un seul compte rendu et une seule question à ' +
@@ -122,6 +131,12 @@
     { cle: 'question_outil', texte: 'Toute question à l\'auteur passe par l\'outil de question à options ' +
       'cliquables, ta recommandation en premier, validations de phase et simples demandes de poursuivre comprises ; ' +
       'aucune ne se pose seulement dans le texte.' },
+    { cle: 'avis_expert', texte: 'L\'avis de deux experts dans chaque question, règle de CLAUDE.md. Toute ' +
+      'question à l\'auteur porte l\'avis d\'un expert du domaine de ce cours et celui d\'un expert en ' +
+      'pédagogie, deux rôles que tu endosses. Elle dit en peu de mots le contexte et le problème, la pratique du ' +
+      'métier, ce qui aide un débutant à comprendre et à retenir, et les conséquences de chaque proposition ; la ' +
+      'recommandation, en premier, se justifie par l\'un et par l\'autre. L\'essentiel tient dans la question ' +
+      'cliquable, que l\'auteur voit parfois seule.' },
     { cle: 'question_repetee', texte: 'L\'auteur suit parfois le travail depuis un autre appareil, où les boutons ' +
       'ne s\'affichent pas toujours. La question de fin d\'étape s\'écrit donc aussi en clair dans le message.' },
     { cle: 'mot_coupe', texte: 'Aucun mot coupé en fin de ligne, dans le livret comme dans les documents. Ni ' +
@@ -148,9 +163,11 @@
       'chaque point resté imprécis et chaque changement qu\'il demande se notent le jour même dans ' +
       'docs/Registre-pour-le-gabarit.md, avec la réponse et leur destination dans le gabarit ; ceux des phases 1 ' +
       'et 2 s\'y reportent dès sa création, à l\'amorçage. Ils passent au gabarit par un prompt de report écrit ' +
-      'dans docs/prompts/, que l\'auteur colle dans une session ouverte sur le gabarit : la session du cours ne ' +
-      'modifie ni ne commite jamais le gabarit. Quand l\'outil le permet, elle crée elle-même cette session, lui ' +
-      'transmet le prompt et dit à l\'auteur ce qu\'elle a transmis.' }
+      'dans docs/prompts/, optimisé et détaillé, qui nomme les seuls fichiers du cours à lire. La session du cours ' +
+      'le remet elle-même à la session du gabarit liée à la sienne, ou en crée une, où le report se fait, puis ' +
+      'dit à l\'auteur ce qu\'elle a transmis ; l\'auteur ne le colle que si l\'outil ne permet pas de le ' +
+      'remettre. Le gabarit se modifie dans sa propre session : la session du cours ne modifie ni ne commite ' +
+      'jamais le gabarit, et note au registre les hachages des commits du report.' }
   ];
 
   // Ce que l'auteur tranche d'avance, au lieu de se le faire demander au cadrage (registre d'un cours, 5 décembre
@@ -160,8 +177,9 @@
     pret_jour1: {
       jour1: 'Ce qui doit être prêt pour le Jour 1 : le Jour 1 complet ; les jours suivants se préparent ensuite.',
       langue_racine: 'Ce qui doit être prêt pour le Jour 1 : tout le cours dans la langue racine (chapitres, TP, ' +
-        'modèles, outils et QCM de tous les jours), en ligne dès le Jour 1. Le polycopié et les traductions suivent, ' +
-        'après la session.',
+        'modèles, outils et QCM de tous les jours), en ligne dès le Jour 1. Le polycopié de la langue racine se ' +
+        'fait dès l\'arrêt du contenu, pendant l\'enregistrement des pistes, sans retarder la mise en ligne ; les ' +
+        'traductions suivent, après la session.',
       minimum: 'Ce qui doit être prêt pour le Jour 1 : le strict nécessaire du Jour 1.'
     },
     avant_jour1: {
@@ -226,10 +244,13 @@
     },
     calendrier: {
       avant: 'Le calendrier de l\'audio : toutes les pistes avant la session. Le témoin d\'abord, puis la série ' +
-        'entière, avant le Jour 1.',
+        'entière, avant le Jour 1. Une piste s\'enregistre après la lecture adverse du contenu qu\'elle décrit et ' +
+        'ses corrections, et après les figures de sa section.',
       au_fil: 'Le calendrier de l\'audio : le témoin d\'abord, puis les pistes au fil des jours, chacune prête avant ' +
-        'le jour qui l\'emploie.',
-      apres: 'Le calendrier de l\'audio : après la session, une fois les textes des pages stables.'
+        'le jour qui l\'emploie. Une piste s\'enregistre après la lecture adverse du contenu qu\'elle décrit et ' +
+        'ses corrections, et après les figures de sa section.',
+      apres: 'Le calendrier de l\'audio : après la session, une fois les textes des pages stables (lecture ' +
+        'adverse et corrections faites) et les figures en place.'
     },
     duree_pistes: {
       regle: 'La durée des pistes : la règle de CLAUDE.md. Chacune se dose selon le contenu, de 45 secondes à ' +
@@ -270,7 +291,7 @@
       pedagogie: { general: false, pratique: true, page_fil_rouge: true, modeles: true, modeles_document: false,
                    schemas: true, labo: true, explications: true, relecture: true },
       preferences: { enchainer: true, phases: false, situer: true, synchroniser: false, mise_en_ligne: false,
-                     question_outil: true, question_repetee: true, mot_coupe: true, signature: true,
+                     question_outil: true, avis_expert: true, question_repetee: true, mot_coupe: true, signature: true,
                      debit_audio: true, reprise: true, prompt_reprise: true, registre: true }
     }
   };
@@ -417,9 +438,11 @@
 
   // Les modules et leurs réglages par défaut : ceux du tronc, puis les habitudes de l'auteur, fusionnées en
   // profondeur (une habitude qui ne donne que le nombre de questions du QCM papier garde ses autres réglages).
+  // Le polycopié est actif par défaut (décision de l'auteur du 6 décembre 2026, M14) : il ne se retire que sur sa
+  // décision, notée au cadrage, et demande le glossaire, que nouveau_cours.py exige avec lui.
   function modulesParDefaut(habitudes) {
     var m = {
-      polycopie: { actif: false },
+      polycopie: { actif: true },
       podcasts: { actif: false, episodes: 0, diaporamas: true },
       audio: { actif: true, capsules: '', couverture: '', calendrier: '', duree_pistes: '' },
       evaluations: { qcm_en_ligne: true, qcm_papier: false, qcm_entrainement: true, correction_publique: true,

@@ -52,6 +52,13 @@ défaut de l'outil.
   Deux à quatre options, la recommandation en premier. **Toute** question à
   l'auteur passe par cet outil, validations de phase et simples demandes de
   poursuivre comprises (demande de l'auteur du 4 décembre 2026).
+- **L'avis de deux experts dans chaque question** (consigne de l'auteur du
+  6 décembre 2026) : toute question à l'auteur porte l'avis d'un expert du
+  domaine du cours et celui d'un expert en pédagogie. Elle dit en peu de mots
+  le contexte et le problème, la pratique du métier, ce qui aide un débutant à
+  comprendre et à retenir, et les conséquences de chaque proposition ; la
+  recommandation, en premier, se justifie par l'un et par l'autre. L'essentiel
+  tient dans la question cliquable elle-même, que l'auteur voit parfois seule.
 - **Chaque étape se termine par une question cliquable** sur la suite.
 - Tout en français : messages, documents, commits.
 - Dire ce qui a été fait **et ce qui ne l'a pas été** ; un test qui échoue se
@@ -77,11 +84,11 @@ défaut de l'outil.
 - **Le gabarit se modifie dans sa propre session** (consigne de l'auteur du
   5 décembre 2026) : la session d'un cours ne modifie ni ne commite jamais le
   dossier du gabarit. Elle écrit dans `docs/prompts/` un prompt de report
-  optimisé et détaillé, qui nomme les seuls fichiers du cours à lire, et
-  l'auteur le colle dans une session ouverte sur le gabarit, où le report se
-  fait. Quand l'outil le permet (l'application de bureau), la session du cours
-  crée elle-même celle du gabarit et lui transmet le prompt, puis dit à
-  l'auteur ce qu'elle a transmis.
+  optimisé et détaillé, qui nomme les seuls fichiers du cours à lire, puis le
+  remet elle-même à la session du gabarit liée à la sienne, ou en crée une, où
+  le report se fait (consigne de l'auteur du 6 décembre 2026), et dit à
+  l'auteur ce qu'elle a transmis. L'auteur ne colle le prompt dans une session
+  ouverte sur le gabarit que si l'outil ne permet pas de le remettre.
 - **Le prompt de reprise** (consigne de l'auteur du 5 décembre 2026) : dans un
   cours, `docs/prompts/01-Prompt-de-reprise.md` (créé à remplir par
   `nouveau_cours.py`) permet de quitter une session qui s'alourdit pour une
@@ -123,9 +130,12 @@ défaut de l'outil.
   servent sans que Claude les voie.
 - Le fichier **`.rgignore`** les cache aux recherches : l'outil de recherche de
   Claude Code ignore le `.gitignore`, pas ce fichier. Tout nouveau secret s'y
-  ajoute. Un filtre de fichiers explicite (`*.json`, `*.{md,json}`) passe outre
-  le `.rgignore` : une recherche qui inclut les `.json` exclut les secrets
-  nommément (`!**/config.json`…), ou ne se fait pas. Dans le terminal,
+  ajoute. L'outil de recherche passe outre le `.rgignore` dès qu'il reçoit un
+  filtre de fichiers (`*.json`, `*.py`, `*.{md,json}`) ou un chemin qui nomme
+  un dossier (`outils/`) : une telle recherche exclut nommément les secrets
+  (`!**/config.json`…) et les banques privées d'une épreuve, ou ne se fait
+  pas. Dans le dossier d'une banque, une recherche nomme ses fichiers un à un,
+  sans joker du terminal (`outils/qcm/*.py` lirait la banque). Dans le terminal,
   `grep -r` ne lit pas le `.rgignore` : une recherche sur le dépôt entier passe
   par l'outil de recherche, ou vise des dossiers sans secret, nommés un à un.
 - Pour un nouveau cours, ils se **recopient tels quels**, octet pour octet,
@@ -167,7 +177,8 @@ défaut de l'outil.
   proscrites aussi : un seul deux-points par phrase, ni phrases-chocs sans
   verbe, ni questions rhétoriques en cascade, ni antithèses réflexes (« ce
   n'est pas X, c'est Y »), ni triades par habitude, ni mots gonflés
-  (« crucial », « véritable », « au cœur de » ; *delve*, *leverage*).
+  (« crucial », « véritable », « au cœur de », « levier » ; *delve*,
+  *leverage*).
   `outils/verifier_tirets.py` compte les tirets ; le reste se relit.
 - **Les modèles remis aux étudiants sont signés par l'auteur** (consigne de
   l'auteur du 5 décembre 2026) : leur texte (page de garde, feuille
@@ -177,6 +188,10 @@ défaut de l'outil.
   entreprise, tirés de son expérience et adaptés pour des raisons
   pédagogiques. Ni la page qui les propose ni les documents ne disent qu'un
   script les produit, et aucune propriété ne nomme un outil de fabrication.
+  Aucun commentaire HTML publié ne nomme un script non plus, sur cette page
+  comme sur les autres (décision de l'auteur du 6 décembre 2026) :
+  `outils/verifier_tirets.py` le signale, hors des passages propres au gabarit,
+  qu'un cours créé n'a pas.
   Les outils du gabarit qui écrivent un Word ou un Excel remis aux étudiants
   (livret, QCM papier, fiches de synthèse) en signent les propriétés et
   refusent un fichier qui nommerait un outil (`outils/proprietes_documents.py`).
@@ -289,8 +304,17 @@ défaut de l'outil.
 - Sous Windows : un correctif se scripte dans un fichier `.py` (pas d'heredoc à
   antislashs), la console se met en UTF-8 (`PYTHONIOENCODING=utf-8`), et aucun
   octet NUL ne doit entrer dans un fichier modifié.
-- Un travail confié à des sous-agents part avec une consigne écrite complète, et
-  ne s'accepte qu'après un contrôle automatique.
+- **La lecture adverse, en deux passes** (consigne de l'auteur du 6 décembre
+  2026) : le contenu se relit d'abord en expert du domaine, pour que les
+  informations soient justes et à jour, puis en étudiant débutant, pour que
+  tout se comprenne à la première lecture. Ses relecteurs n'ont pas écrit les
+  passages qu'ils relisent, et leurs constats reviennent à l'auteur avant toute
+  correction. La méthode est `prompts/04_relecture_pedagogique.md`, et
+  `outils/verifier_constats.py` relit les constats.
+- Un travail confié à des sous-agents part avec une consigne écrite complète,
+  sur le modèle de `prompts/16_consigne_sous_agent.md`, qui rappelle les
+  secrets et les banques à ne jamais ouvrir ; il ne s'accepte qu'après un
+  contrôle automatique.
 
 ### Les pièges de production
 
@@ -357,7 +381,7 @@ prochaine régénération.
 | `site/assets/js/playlist-data.js` | `outils/generer_playlist.py` | les pages et les fichiers audio |
 | `site/assets/js/nav-sections.js` | `outils/generer_nav_sections.py` | les titres `<h2 id>` des chapitres (l'anglais, de leurs jumelles en site miroir) |
 | `site/assets/js/langues-data.js` | `outils/generer_langues.py` | les dossiers de langue de `site/` (`en/`, `ar/`…), en site miroir |
-| le contenu entre `<!-- FRAGMENT:nom -->` et `<!-- /FRAGMENT:nom -->` | `outils/generer_fragments.py` | `outils/referentiel.py`, `course-data.js`, `outils/podcasts.py` (la série de podcasts), `outils/livret.py` et `site/livret/livret.json` (la page du polycopié), `outils/accueil.py` (la pastille, les boutons et les cartes de chapitre de l'accueil), `outils/seances.py` (le programme, les échéances et la durée du cours, par `outils/programme.py` ; les blocs, modules et pages d'épreuves des filières, `FILIERES`, que l'accueil affiche) |
+| le contenu entre `<!-- FRAGMENT:nom -->` et `<!-- /FRAGMENT:nom -->` | `outils/generer_fragments.py` | `outils/referentiel.py`, `course-data.js`, `outils/podcasts.py` (la série de podcasts), `outils/livret.py` et `site/livret/livret.json` (la page du polycopié), `outils/accueil.py` (la pastille, les boutons et les cartes de chapitre de l'accueil, les cartes des ressources du sommaire, d'après `COURSE.resources`), `outils/seances.py` (le programme, les échéances et la durée du cours, par `outils/programme.py` ; les blocs, modules et pages d'épreuves des filières, `FILIERES`, que l'accueil affiche) |
 | `docs/Cahier_de_texte*.txt` et `.docx` (jamais versionnés) | `outils/generer_cahier_de_texte.py` | `outils/seances.py`, `outils/sessions.py`, les pages des chapitres |
 | `docs/Import_Livrables_*.xlsx` et ses réglages (jamais versionnés) | `outils/generer_classeur_livrables.py` | `outils/seances.py`, `outils/sessions.py`, le cahier de texte, `deploiement/destination.json` (les liens) |
 | `site/assets/js/glossaire-emplois.js` | `outils/glossaire_emplois.py` | les termes de `glossaire-data.js` et les pages qui les emploient |
@@ -367,6 +391,11 @@ prochaine régénération.
 | le livret, Word et PDF, de `Polycopie/` | `outils/generer_polycopie.py` | les pages du site, `course-data.js`, `glossaire-data.js`, `outils/livret.py` |
 | `site/livret/` (PDF, vignette de la couverture, `livret.json`) | `outils/publier_polycopie.py` | le PDF de travail de `Polycopie/` (jamais publié) |
 | transcriptions des capsules | `outils/synchroniser_capsules.py` | `docs/prompts/Capsules_*.md` |
+
+Une page qu'un générateur relit compte parmi ses sources réelles, même quand le
+tableau ne nomme que le référentiel : un modèle de document qui reprend le
+tableau d'un chapitre en dépend autant que de ses chiffres. Retoucher cette page,
+c'est relancer ce générateur.
 
 **L'ordre compte.** `generer_fragments.py` passe d'abord, après toute retouche
 du référentiel ou des pages : un fragment peut tenir dans un titre que les autres
@@ -383,7 +412,8 @@ reste caché.
 annonce le livret publié (ses pages, son poids, sa langue).
 `generer_nav_sections.py` se relance après tout ajout, retrait ou renommage de
 section, et `glossaire_emplois.py` après toute retouche d'une page ;
-`nouveau_cours.py` les lance à la création du cours, avec `generer_medias.py`. En site miroir
+`nouveau_cours.py` les lance à la création du cours, avec `generer_medias.py` et
+`generer_playlist.py`. En site miroir
 (`docs/I18N.md`, partie A) : `creer_jumelle.py` ou `data_tr_vers_miroir.py`, puis
 `generer_langues.py` et `liens_langues.py`, puis les autres générateurs, et
 `hreflang.py` **en dernier**.
@@ -441,7 +471,7 @@ python3 outils/verifier_contraste.py  # palettes lisibles en clair ET en sombre,
 python3 outils/verifier_liens.py      # href, src et renvois « Pour approfondir » qui ne mènent nulle part
 python3 outils/generer_nav_sections.py --essai  # le menu suit-il les <h2 id> des chapitres ?
 python3 outils/verifier_interdits.py  # aucun interdit du cours hors de sa place (outils/interdits.py)
-python3 outils/verifier_tirets.py     # ni tiret cadratin, ni « – » entre espaces, ni numérotation à zéro dans ce qui se publie
+python3 outils/verifier_tirets.py     # ni tiret cadratin, ni « – » entre espaces, ni numérotation à zéro, ni commentaire qui nomme un script, dans ce qui se publie
 python3 outils/generer_fragments.py --essai  # chaque chiffre des pages suit le référentiel
 python3 outils/seances.py              # le programme est cohérent (chapitres placés, livrables, échéances)
 python3 outils/sessions.py             # les dates des sessions couvrent les jours du programme
@@ -538,6 +568,8 @@ si elle suit).
 | Vérifier que le gabarit lui-même fonctionne | `docs/RECETTE.md` |
 | Écrire les capsules audio (Eleven v4) | `prompts/14_capsules_audio.md` |
 | Expliquer chaque proposition d'un quiz | `prompts/15_explications_quiz.md` |
+| Relire en deux passes, rendre des constats | `prompts/04_relecture_pedagogique.md` |
+| Confier un travail à un sous-agent | `prompts/16_consigne_sous_agent.md` |
 | Publier, protéger une zone | `deploiement/LISEZMOI.md` |
 | Les prompts de production | `prompts/` |
 | Les skills et le pipeline | `.claude/skills/README.md` |

@@ -21,6 +21,13 @@ Le cours de démonstration (décision de l'auteur du 22 novembre 2026) : deux jo
 travail le Jour 1 (obligatoire, non notée), le QCM noté le Jour 2, le dossier final noté sur la grille des six
 critères de l'atelier. Les coefficients reprennent ceux du cours d'étude d'avant-projet.
 
+LA CHARGE D'UN JOUR (registre d'un cours, décembre 2026). Une séance peut déclarer le temps de son atelier, en
+minutes (temps_atelier). Un jour dont la lecture des chapitres (referentiel.DUREES) et les ateliers dépassent le temps
+de ses séances (HORAIRES) est signalé, sauf si chaque livrable dû ce jour-là dit ce qui passe en premier : son champ
+priorite, repris mot pour mot dans ses consignes, pour que l'étudiant qui manque de temps sache quoi rendre. Sans
+temps d'atelier déclaré, le contrôle ne voit que la lecture et se tait d'ordinaire : un temps se déclare quand il est
+connu, jamais deviné.
+
     python3 outils/seances.py      # contrôle la cohérence (verifier) ; code 1 si un écart
 """
 import io
@@ -65,7 +72,8 @@ FILIERES = {}
 # ---------------------------------------------------------------- les séances
 # Une séance est une demi-journée. chapitres : les numéros de course-data.js, chacun placé une fois ; etiquette : le
 # nom d'une séance sans chapitre ; atelier : ce que l'atelier y fait avancer ; travail : le travail à faire ;
-# echeances : les livrables qu'elle annonce (clés de LIVRABLES).
+# echeances : les livrables qu'elle annonce (clés de LIVRABLES) ; temps_atelier, facultatif : le temps de l'atelier,
+# en minutes, que la charge du jour compte avec la lecture des chapitres.
 SEANCES = [
     {"jour": 1, "moment": "matin", "chapitres": [1],
      "atelier": {"fr": "La fiche de cadrage", "en": "The scoping sheet"},
@@ -116,7 +124,9 @@ LIVRABLES = {
         "type": "Dossier / Rapport", "seance": 2, "quand": {"jour": 1, "heure": "17:00"},
         "notation": {"notee": False},
         # Ce que lit l'application Livrables (langue de l'école) : les consignes (cinq à dix phrases), le format
-        # demandé, la page des consignes sur le site (son adresse vient de deploiement/destination.json).
+        # demandé, la page des consignes sur le site (son adresse vient de deploiement/destination.json). Pour un jour
+        # chargé, un champ priorite (langue de l'école) dit ce qui passe en premier, repris mot pour mot dans les
+        # consignes.
         "consignes": "Déposez votre fiche de cadrage et votre plan, tels qu'ils sont à la fin du Jour 1. La fiche de "
                      "cadrage décrit le public cible, ses prérequis, trois à cinq objectifs pédagogiques mesurables "
                      "et le fil rouge de votre cours. Le plan donne l'arborescence du cours en modules et en "
@@ -241,6 +251,58 @@ def verifier_filieres():
     return ecarts
 
 
+def minutes(hhmm):
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+
+def verifier_charge(seances=None, livrables=None, durees=None):
+    """Les écarts de la charge des jours : un temps d'atelier mal formé, une priorité absente des consignes de son
+    livrable, un jour plus chargé que ses séances sans livrable qui dise ce qui passe en premier. Les arguments
+    remplacent SEANCES, LIVRABLES et referentiel.DUREES (pour les essais)."""
+    seances = SEANCES if seances is None else seances
+    livrables = LIVRABLES if livrables is None else livrables
+    if durees is None:
+        try:
+            import referentiel
+            durees = getattr(referentiel, "DUREES", {}) or {}
+        except ImportError:
+            durees = {}
+    ecarts, jours = [], {}
+    for i, s in enumerate(seances, 1):
+        ta = s.get("temps_atelier", 0)
+        if not isinstance(ta, int) or isinstance(ta, bool) or ta < 0:
+            ecarts.append("séance %d : temps_atelier %r (des minutes : un entier positif)" % (i, ta))
+            ta = 0
+        lecture = sum(int(durees.get(str(c), durees.get(c, 0)) or 0) for c in s.get("chapitres", []))
+        horaire = HORAIRES.get(s.get("moment"))
+        dispo = minutes(horaire[1]) - minutes(horaire[0]) if horaire else 0
+        j = jours.setdefault(s.get("jour"), {"lecture": 0, "atelier": 0, "dispo": 0})
+        j["lecture"], j["atelier"], j["dispo"] = j["lecture"] + lecture, j["atelier"] + ta, j["dispo"] + dispo
+    for cle, l in livrables.items():
+        prio = l.get("priorite")
+        if prio is not None and (not isinstance(prio, str) or not prio.strip()):
+            ecarts.append("livrable %s : priorite vide" % cle)
+        elif prio and prio.strip() not in (l.get("consignes") or ""):
+            ecarts.append("livrable %s : sa priorité n'est pas reprise mot pour mot dans ses consignes" % cle)
+    for jour, j in sorted(jours.items(), key=lambda x: str(x[0])):
+        charge = j["lecture"] + j["atelier"]
+        if charge <= j["dispo"]:
+            continue
+        dus = [(cle, l) for cle, l in livrables.items() if (l.get("quand") or {}).get("jour") == jour]
+        mesure = "Jour %s : %d min de travail (lecture %d, ateliers %d) pour %d min de séances" % (
+            jour, charge, j["lecture"], j["atelier"], j["dispo"])
+        if not dus:
+            ecarts.append(mesure + " ; aucun livrable n'y est dû pour dire ce qui passe en premier : allégez le jour")
+            continue
+        sans = [cle for cle, l in dus if not (l.get("priorite") or "").strip()
+                or l["priorite"].strip() not in (l.get("consignes") or "")]
+        if sans:
+            ecarts.append(mesure + " ; dites ce qui passe en premier (priorite, reprise dans les consignes) : %s"
+                          % ", ".join(sans))
+    return ecarts
+
+
 def verifier():
     """Les écarts de cohérence du programme : une liste de messages, vide si tout va. Un programme vide (un cours qui
     vient d'être créé) n'est pas incohérent : il reste à écrire, et les pages le disent. FILIERES se contrôle à part :
@@ -303,7 +365,7 @@ def verifier():
     for cle in LIVRABLES:
         if annonces.count(cle) != 1:
             ecarts.append("livrable %s annoncé par %d séance(s) (une attendue)" % (cle, annonces.count(cle)))
-    return ecarts
+    return ecarts + verifier_charge()
 
 
 if __name__ == "__main__":

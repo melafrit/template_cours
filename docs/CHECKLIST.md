@@ -61,7 +61,7 @@ Pour **chaque** chapitre :
 - [ ] Encadré « À retenir » en fin de section/chapitre
 - [ ] Ton clair, direct, qui motive l'étudiant
 - [ ] Ancres de sections en place (cohérentes avec le sous-menu de navigation)
-- [ ] Chapitre relu (orthographe, grammaire, exactitude factuelle, cohérence avec les autres chapitres) 🔴
+- [ ] Chapitre relu en deux passes (`prompts/04_relecture_pedagogique.md`) : en expert du domaine (exactitude, sources, cohérence avec les autres chapitres), puis en étudiant débutant (clarté à la première lecture) ; orthographe et grammaire comprises 🔴
 - [ ] Longueur et densité homogènes d'un chapitre à l'autre
 - [ ] Chaque schéma a son **explication élément par élément**, pour un débutant 🔴
 - [ ] Chaque point de contrôle explique **chaque proposition** et donne deux à quatre renvois « Pour approfondir » 🔴
@@ -152,6 +152,9 @@ Pour **chaque** chapitre :
       par lui**, pied de couverture, catégorie, année)
 - [ ] **Témoin** généré (`python3 outils/generer_polycopie.py --temoin`) et **validé par
       l'auteur** avant le livret complet 🔴
+- [ ] Livret de la langue racine commencé dès l'arrêt du contenu (lecture adverse corrigée,
+      figures en place), pendant l'enregistrement des pistes ; celui d'une jumelle après
+      sa traduction
 - [ ] Livret français, puis anglais si le cours est bilingue : 0 anomalie aux contrôles
       (adresses et ancres des QR codes, règles du livret, champs, QR codes relus et
       cliquables) ; aucun schéma ni aucune image signalés absents
@@ -238,6 +241,7 @@ Pour **chaque** chapitre :
 ## Phase 11 ter · Capsules audio (Eleven v4)
 
 - [ ] Fiches de production au format exact (`prompts/14_capsules_audio.md`) : nom de fichier, script balisé, transcription
+- [ ] Aucune piste enregistrée avant la lecture adverse et ses corrections, ni avant la figure de sa section : une piste décrit sa section telle qu'elle sera publiée 🔴
 - [ ] Ton pédagogique, académique, professionnel et motivant ; « speaking slowly » pour les capsules explicatives
 - [ ] `python3 outils/verifier_elevenlabs.py` : clé, voix, Eleven v4 disponible, quota suffisant
 - [ ] Pistes de la démarche selon la couverture retenue (début de chaque section, de chaque partie du TP et de ses sections d'introduction, une par modèle), de 45 s à 3 min, au-delà de 2 min seulement si nécessaire
@@ -320,6 +324,7 @@ livrables dans l'application Livrables (`docs/GUIDE.md`, section 3 ter).
 
 ## Phase 16 · Relecture finale et déploiement
 
+- [ ] Lecture adverse de l'ensemble faite à sa place, après les évaluations et avant l'enregistrement des pistes (phase 7 du prompt paramétrable) : deux passes, expert du domaine puis étudiant débutant, par des relecteurs qui n'en ont rien écrit ; constats relus par `outils/verifier_constats.py`, tranchés par l'auteur, corrections faites 🔴
 - [ ] Relecture globale de bout en bout (parcours étudiant complet)
 - [ ] Tous les liens internes et ancres testés (aucun lien mort)
 - [ ] Tous les téléchargements testés (podcasts, slides, polycopiés, templates, CSV)

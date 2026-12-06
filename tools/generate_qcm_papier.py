@@ -19,9 +19,9 @@ Note /20 = score brut ÷ (3×N) × 20.
 
 Usage :
   python generate_qcm_papier.py [fr|en|both]
-  (défaut : both)
+  (défaut : both ; une autre valeur arrête le script avant qu'il écrive)
 """
-import os, sys, json, re
+import argparse, os, sys, json, re
 
 from docx import Document
 from docx.shared import Pt, Mm, RGBColor
@@ -608,14 +608,11 @@ def run_lang(meta, merged, lang):
 
 
 def main():
-    arg = (sys.argv[1].lower() if len(sys.argv) > 1 else 'both')
-    if arg in ('fr', 'en'):
-        langs = [arg]
-    elif arg in ('both', 'all', 'fr+en'):
-        langs = ['fr', 'en']
-    else:
-        print("Argument de langue inconnu : %r (attendu : fr | en | both). Defaut : both." % arg)
-        langs = ['fr', 'en']
+    ap = argparse.ArgumentParser(description="Génère la version papier du QCM (Word), d'après les données du site.")
+    ap.add_argument('langue', nargs='?', default='both', type=str.lower,
+                    choices=('fr', 'en', 'both', 'all', 'fr+en'), help='fr, en ou both (défaut : both)')
+    arg = ap.parse_args().langue
+    langs = [arg] if arg in ('fr', 'en') else ['fr', 'en']
 
     os.makedirs(OUT_DIR, exist_ok=True)
     meta, merged = load_data()

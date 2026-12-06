@@ -10,8 +10,11 @@
 > retenues). La couverture des pistes, leur calendrier et leur durée se tranchent au
 > cadrage, ou d'avance dans le générateur de prompt (« Ce que l'auteur a déjà tranché »).
 >
-> **Place.** Phase 9 du tronc, une fois les textes des pages stables ; l'audio anglais vient
-> avec le module 01, en phase 10.
+> **Place.** Phase 9 du tronc. Les textes sont stables une fois la lecture adverse passée et
+> ses corrections faites (phase 7), et chaque section a sa figure (module 10) avant
+> l'enregistrement de sa piste : une piste décrit sa section telle qu'elle sera publiée, et
+> une correction faite après l'enregistrement oblige à le refaire. L'audio anglais vient avec
+> le module 01, en phase 10.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du
 > cours : il commence par la section 7.
@@ -86,7 +89,8 @@ tranchés : ils ne se redemandent pas.
    suffixe de langue (sans lui, l'auditeur anglophone entend du français). Les pistes de
    la démarche ont leurs patrons de fiche dans le même guide (section de chapitre, partie
    du TP ou section d'introduction, modèle de document), numérotées à partir de 1 comme
-   tout le cours.
+   tout le cours. Les fiches s'écrivent pendant que se font les figures ; l'enregistrement
+   d'une piste attend la figure de sa section, dont la piste peut parler.
 2. **Les contrôles d'abord** : `outils/verifier_elevenlabs.py` (clé, voix, modèle v4,
    quota), puis `outils/generer_audio.py --essai` (ce qui serait généré, sans dépenser).
 3. **Le témoin** : `generer_audio.py --temoin --limite 1` produit une prise à côté, dans

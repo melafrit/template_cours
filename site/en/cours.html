@@ -7,7 +7,7 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Course contents</title>
-<meta name="description" content="Contents of the bilingual demo course “Designing an online course”: the 3 chapters and the resources (glossary, activities, quiz, workshop). FR/EN.">
+<meta name="description" content="Contents of the bilingual demo course “Designing an online course”: the 3 chapters and the resources (booklet, summary sheets, podcasts, glossary, activities, quiz, workshop). FR/EN.">
 <meta name="author" content="Mohamed EL AFRIT">
 <script>/* La filière mémorisée, posée avant l'affichage : voir assets/js/filiere.js */(function(){try{var d=document.documentElement,s=localStorage,p=location.pathname,b='',v='',q=new URLSearchParams(location.search).get('filiere');for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf('tpl-filiere|')===0&&p.indexOf(k.slice(12))===0&&k.length-12>b.length){b=k.slice(12);v=s.getItem(k)||'';}}var c=v.split('|'),f=q||c[0];if(f&&/^[a-z0-9-]+$/.test(f)){d.setAttribute('data-filiere',f);if(c[1]&&f===c[0]){d.setAttribute('data-accent-cours',d.getAttribute('data-accent')||'');d.setAttribute('data-accent',c[1]);}}}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/css/fonts.css">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/css/components.css">
 <link rel="stylesheet" href="../assets/css/interactions.css">
 <link rel="stylesheet" href="../assets/css/filieres.css">
-<!-- hreflang : les versions de la page dans chaque langue (outils/hreflang.py) -->
+<!-- hreflang : les versions de la page dans chaque langue -->
 <link rel="alternate" hreflang="fr" href="https://mohamedelafrit.com/teaching/cours_demo/cours.html">
 <link rel="alternate" hreflang="en" href="https://mohamedelafrit.com/teaching/cours_demo/en/cours.html">
 <link rel="alternate" hreflang="x-default" href="https://mohamedelafrit.com/teaching/cours_demo/cours.html">
@@ -122,43 +122,72 @@
       <h2><span>Resources</span></h2>
       <p><span>To use at any time, alongside the chapters.</span></p>
       <div class="concept-grid">
-
+        <!-- FRAGMENT:cartes-ressources -->
         <div class="concept-card">
           <div class="concept-card-header">
-            <span class="concept-card-emoji">📖</span>
-            <span class="concept-card-title"><span>Glossary</span></span>
+            <span class="concept-card-emoji" aria-hidden="true">📘</span>
+            <span class="concept-card-title"><span>Course book</span></span>
+          </div>
+          <p><span>The whole course in one A4 booklet, to download as PDF, linked to the site by its QR codes.</span></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="polycopie.html"><span>Open</span><span class="sr-only"> Course book</span> <span aria-hidden="true">→</span></a></p>
+        </div>
+        <div class="concept-card">
+          <div class="concept-card-header">
+            <span class="concept-card-emoji" aria-hidden="true">📄</span>
+            <span class="concept-card-title"><span>Summary sheets</span></span>
+          </div>
+          <p><span>One sheet per chapter, as PDF, to review the essentials.</span></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="polycopies.html"><span>Open</span><span class="sr-only"> Summary sheets</span> <span aria-hidden="true">→</span></a></p>
+        </div>
+        <div class="concept-card">
+          <div class="concept-card-header">
+            <span class="concept-card-emoji" aria-hidden="true">🎙️</span>
+            <span class="concept-card-title"><span>Podcasts</span></span>
+          </div>
+          <p><span>Each episode, its player, its slides and what to remember.</span></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="podcasts.html"><span>Open</span><span class="sr-only"> Podcasts</span> <span aria-hidden="true">→</span></a></p>
+        </div>
+        <div class="concept-card">
+          <div class="concept-card-header">
+            <span class="concept-card-emoji" aria-hidden="true">📚</span>
+            <span class="concept-card-title"><span>Bilingual glossary</span></span>
           </div>
           <p><span>The course's key terms, defined and illustrated. They also appear as tooltips inside the chapters.</span></p>
-          <p style="margin-top:.75rem"><a class="btn btn-primary" href="glossaire.html"><span>Open the glossary →</span></a></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="glossaire.html"><span>Open</span><span class="sr-only"> Bilingual glossary</span> <span aria-hidden="true">→</span></a></p>
         </div>
-
         <div class="concept-card">
           <div class="concept-card-header">
-            <span class="concept-card-emoji">🧩</span>
-            <span class="concept-card-title"><span>Activities</span></span>
+            <span class="concept-card-emoji" aria-hidden="true">🧩</span>
+            <span class="concept-card-title"><span>Interactive activities</span></span>
           </div>
           <p><span>Reusable flashcards and interactive exercises, to adapt to your own topic.</span></p>
-          <p style="margin-top:.75rem"><a class="btn btn-primary" href="activites.html"><span>Open the activities →</span></a></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="activites.html"><span>Open</span><span class="sr-only"> Interactive activities</span> <span aria-hidden="true">→</span></a></p>
         </div>
-
         <div class="concept-card">
           <div class="concept-card-header">
-            <span class="concept-card-emoji">✅</span>
-            <span class="concept-card-title"><span>Graded quiz</span></span>
+            <span class="concept-card-emoji" aria-hidden="true">📝</span>
+            <span class="concept-card-title"><span>Assessment quiz</span></span>
           </div>
           <p><span>A quiz graded by certainty level, with detailed correction and a dashboard.</span></p>
-          <p style="margin-top:.75rem"><a class="btn btn-primary" href="QCM/index.html"><span>Open the quiz →</span></a></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="QCM/index.html"><span>Open</span><span class="sr-only"> Assessment quiz</span> <span aria-hidden="true">→</span></a></p>
         </div>
-
         <div class="concept-card">
           <div class="concept-card-header">
-            <span class="concept-card-emoji">🛠️</span>
-            <span class="concept-card-title"><span>Workshop</span></span>
+            <span class="concept-card-emoji" aria-hidden="true">🧵</span>
+            <span class="concept-card-title"><span>Capstone workshop</span></span>
           </div>
           <p><span>A hands-on space to put the method into practice and build your own course, step by step.</span></p>
-          <p style="margin-top:.75rem"><a class="btn btn-primary" href="atelier.html"><span>Open the workshop →</span></a></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="atelier.html"><span>Open</span><span class="sr-only"> Capstone workshop</span> <span aria-hidden="true">→</span></a></p>
         </div>
-
+        <div class="concept-card">
+          <div class="concept-card-header">
+            <span class="concept-card-emoji" aria-hidden="true">🔒</span>
+            <span class="concept-card-title"><span>Prompt generator</span></span>
+          </div>
+          <p><span>The launch prompt for a new course, filled in with your values, behind a password.</span></p>
+          <p style="margin-top:.75rem"><a class="btn btn-primary" href="../generateur/index.html" hreflang="fr"><span>Open</span><span class="sr-only"> Prompt generator</span> <span aria-hidden="true">→</span></a></p>
+        </div>
+        <!-- /FRAGMENT:cartes-ressources -->
       </div>
     </section>
 

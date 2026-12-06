@@ -71,7 +71,7 @@ D. ÉQUITÉ DES POSITIONS DE BONNES RÉPONSES (CONTRAINTE FORTE)
 
 E. DÉBIAISAGE DES DISTRACTEURS (CONTRAINTE FORTE)
 - Les 3 distracteurs doivent être PLAUSIBLES : erreurs réelles, confusions courantes, demi-vérités. N'écris jamais d'option absurde ou manifestement hors-sujet.
-- LONGUEUR comparable : la bonne réponse ne doit JAMAIS être systématiquement la plus longue ni la plus détaillée. Égalise le nombre de mots des 4 propositions (écart max ~25 %). La bonne réponse doit être tantôt la plus courte, tantôt la plus longue, tantôt au milieu, sans corrélation avec la justesse.
+- LONGUEUR comparable, mesurée en caractères, balises ôtées : la bonne réponse reste sous 110 % de la plus longue des mauvaises (prompts/15_explications_quiz.md, « La longueur des propositions »). Elle ne doit JAMAIS être systématiquement la plus longue ni la plus détaillée : tantôt la plus courte, tantôt la plus longue, tantôt au milieu, sans corrélation avec la justesse. Quand elle dépasse, donne au distracteur la raison qu'avancerait un débutant qui se trompe, ou resserre la bonne réponse.
 - Pas d'indice grammatical : accord (genre/nombre), article (« un/une », « a/an »), ponctuation et style identiques pour les 4 options, afin qu'aucune ne « sonne » plus correcte.
 - Pas de recouvrement : les 4 options doivent être mutuellement exclusives ; pas deux options synonymes.
 - Pas de mot de l'énoncé répété uniquement dans la bonne réponse (évite l'« indice par appariement de mots »).
@@ -139,7 +139,7 @@ AUTO-VÉRIFICATION OBLIGATOIRE (à effectuer AVANT de rendre la sortie)
 Après avoir rédigé les {{NB_QUESTIONS}} questions, VÉRIFIE et corrige si besoin, puis produis un « Rapport d'équilibre » :
 
 1. Comptage des positions : nombre de bonnes réponses en A / B / C / D, et pourcentage. Confirme que l'écart respecte la règle D ; sinon, REDISTRIBUE en réordonnant des options (et mets à jour les corrections) jusqu'à conformité.
-2. Test de longueur : pour CHAQUE question, indique la longueur (en mots) des 4 options et signale tout cas où la bonne réponse serait la plus longue. Corrige les cas problématiques. Donne le pourcentage de questions où la bonne réponse est la plus longue (doit rester proche de 25 %, jamais ≥ 50 %).
+2. Test de longueur : pour CHAQUE question, indique la longueur (en caractères, balises ôtées) des 4 options, et signale tout cas où la bonne réponse dépasse 110 % de la plus longue des mauvaises, ou en est la plus longue. Corrige les premiers. Donne le pourcentage de questions où la bonne réponse est la plus longue (doit rester proche de 25 %, jamais ≥ 50 %).
 3. Vérif. d'unicité : confirme qu'aucune question n'a 0 ou ≥ 2 réponses correctes.
 4. Vérif. anti-indice : confirme l'absence de biais grammatical et de répétition de mots de l'énoncé dans la seule bonne réponse.
 5. Répartition de difficulté : compare le réalisé à {{REPARTITION_DIFFICULTE}}.

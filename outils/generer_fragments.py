@@ -34,6 +34,7 @@ Fragments connus :
   accueil-boutons       les boutons du bandeau de l'accueil    ← outils/accueil.py (BOUTONS), course-data.js,
                                                                  et outils/seances.py (FILIERES)
   cartes-chapitres      les cartes des chapitres de l'accueil  ← course-data.js, sous-titres, DUREES
+  cartes-ressources     les cartes des ressources du sommaire  ← course-data.js (COURSE.resources)
   programme             le programme, séance par séance         ← outils/seances.py (via outils/programme.py)
   echeances             les échéances et la notation            ← outils/seances.py (via outils/programme.py)
   duree-cours           la durée du cours en jours (« 2 jours ») ← outils/seances.py

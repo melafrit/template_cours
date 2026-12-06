@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-"""La page d'accueil : la pastille et les boutons de son bandeau, et les cartes de ses chapitres.
+"""La page d'accueil : la pastille et les boutons de son bandeau, et les cartes de ses chapitres ; et les cartes des
+ressources du sommaire.
 
-outils/generer_fragments.py écrit ces trois fragments dans les pages, dans la langue de chacune :
+outils/generer_fragments.py écrit ces quatre fragments dans les pages, dans la langue de chacune :
 
     <!-- FRAGMENT:accueil-pastille -->…<!-- /FRAGMENT:accueil-pastille -->
     <!-- FRAGMENT:accueil-boutons -->…<!-- /FRAGMENT:accueil-boutons -->
     <!-- FRAGMENT:cartes-chapitres -->…<!-- /FRAGMENT:cartes-chapitres -->
+    <!-- FRAGMENT:cartes-ressources -->…<!-- /FRAGMENT:cartes-ressources -->
 
 accueil-pastille   à la suite du texte de la pastille du bandeau, pour chaque filière de FILIERES (outils/seances.py),
                    son diplôme, son bloc et son module, « EADL, Bloc 1, module FM04 », dans sa mention only-<id> ;
@@ -16,6 +18,10 @@ accueil-boutons    « Commencer le chapitre 1 », vers le premier chapitre de co
 cartes-chapitres   une carte par chapitre de course-data.js : son numéro et sa durée (referentiel.DUREES), son
                    titre, le sous-titre de sa page, et son illustration si elle est déposée
                    (site/assets/media/illustrations/chapitre-<N>-carte.webp) ; l'emoji du chapitre sinon.
+cartes-ressources  une carte par ressource de COURSE.resources (course-data.js), dans l'ordre du menu : son emoji, son
+                   libellé, sa description (desc, facultative) et un bouton « Ouvrir ». Écrites à la main, les cartes
+                   du sommaire oubliaient des ressources du menu (registre d'un cours, décembre 2026) ; tirées de la
+                   même liste, elles le suivent.
 
 Les adresses vivent ici et dans outils/seances.py, jamais dans la page : un cours créé remplace BOUTONS et FILIERES,
 et la page suit. Une page jumelle (en/, ar/) mène aux jumelles qui existent, et aux pages de la langue racine sinon,
@@ -39,7 +45,7 @@ import urllib.parse
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(RACINE, "site")
-FRAGMENT = re.compile(r"^(accueil-pastille|accueil-boutons|cartes-chapitres)$")
+FRAGMENT = re.compile(r"^(accueil-pastille|accueil-boutons|cartes-chapitres|cartes-ressources)$")
 INDENT = "      "
 
 # Les boutons du bandeau, après « Commencer le chapitre 1 ».
@@ -60,15 +66,17 @@ BOUTONS = [
 # docs/LEXIQUE-ar.md ; d'ici là, une page arabe reçoit le français.
 LIBELLES = {
     "fr": {"commencer": "Commencer le chapitre %s", "fleche": "→", "onglet": " (nouvel onglet)",
-           "chapitre": "Chapitre %s", "chapitres": "Les chapitres du cours", "module": "module %s"},
+           "chapitre": "Chapitre %s", "chapitres": "Les chapitres du cours", "module": "module %s", "ouvrir": "Ouvrir"},
     "en": {"commencer": "Start chapter %s", "fleche": "→", "onglet": " (opens in a new tab)",
-           "chapitre": "Chapter %s", "chapitres": "The course chapters", "module": "module %s"},
+           "chapitre": "Chapter %s", "chapitres": "The course chapters", "module": "module %s", "ouvrir": "Open"},
 }
 
 _CHAINE = r"(?:\"((?:[^\"\\]|\\.)*)\"|'((?:[^'\\]|\\.)*)')"
 _CHAPITRE = re.compile(r"\{\s*num:\s*" + _CHAINE + r"\s*,\s*ico:\s*" + _CHAINE + r"\s*,\s*file:\s*" + _CHAINE
                        + r"\s*,\s*title:\s*\{(?P<titres>[^}]*)\}\s*\}", re.S)
 _TITRE = re.compile(r"\b(fr|en|ar)\s*:\s*" + _CHAINE)
+_RESSOURCE = re.compile(r"\{\s*ico:\s*" + _CHAINE + r"\s*,\s*href:\s*" + _CHAINE
+                        + r"\s*,\s*label:\s*\{(?P<libelles>[^}]*)\}(?:\s*,\s*desc:\s*\{(?P<descs>[^}]*)\})?\s*\}", re.S)
 
 
 def _js(double, simple):
@@ -103,6 +111,20 @@ def chapitres():
         g = m.groups()
         titres = {t.group(1): _js(t.group(2), t.group(3)) for t in _TITRE.finditer(m.group("titres"))}
         out.append((_js(g[0], g[1]), _js(g[2], g[3]), _js(g[4], g[5]), titres))
+    return out
+
+
+def ressources():
+    """[(ico, href, {langue: libellé}, {langue: description})], dans l'ordre de COURSE.resources (course-data.js)."""
+    src = io.open(os.path.join(SITE, "assets", "js", "course-data.js"), encoding="utf-8").read()
+    bloc = re.search(r"\bresources\s*:\s*\[(.*?)\n\s*\]", src, re.S)
+    corps = re.sub(r"/\*.*?\*/", "", bloc.group(1), flags=re.S) if bloc else ""
+    out = []
+    for m in _RESSOURCE.finditer(corps):
+        g = m.groups()
+        libelles = {t.group(1): _js(t.group(2), t.group(3)) for t in _TITRE.finditer(m.group("libelles"))}
+        descs = {t.group(1): _js(t.group(2), t.group(3)) for t in _TITRE.finditer(m.group("descs") or "")}
+        out.append((_js(g[0], g[1]), _js(g[2], g[3]), libelles, descs))
     return out
 
 
@@ -247,6 +269,32 @@ def cartes(langue, page, rac, durees, duree):
     return "\n" + "\n".join(INDENT + l for l in lignes) + "\n" + INDENT
 
 
+def cartes_ressources(langue, page, rac):
+    """Une carte par ressource de COURSE.resources. Une description manquante dans la langue de la page ne se
+    remplace pas par celle d'une autre langue : la carte s'en passe."""
+    indent = INDENT + "  "
+    lignes = []
+    for ico, href, libelles, descs in ressources():
+        externe = href.startswith("https://")
+        chemin, lg = (href, langue) if externe else cible(href, langue, rac)
+        nom = libelles.get(langue) or libelles.get(rac) or libelles.get("fr", "")
+        attributs = (' target="_blank" rel="noopener noreferrer"' if externe else
+                     ' hreflang="%s"' % lg if lg != langue else "")
+        lignes += ['<div class="concept-card">',
+                   '  <div class="concept-card-header">',
+                   '    <span class="concept-card-emoji" aria-hidden="true">%s</span>' % ico,
+                   '    <span class="concept-card-title"><span>%s</span></span>' % texte(nom),
+                   '  </div>']
+        if descs.get(langue):
+            lignes.append('  <p><span>%s</span></p>' % texte(descs[langue]))
+        lignes += ['  <p style="margin-top:.75rem"><a class="btn btn-primary" href="%s"%s><span>%s</span>'
+                   '<span class="sr-only"> %s%s</span> <span aria-hidden="true">%s</span></a></p>'
+                   % (html.escape(href if externe else lien(chemin, page)), attributs, libelle(langue, "ouvrir"),
+                      texte(nom), libelle(langue, "onglet") if externe else "", libelle(langue, "fleche")),
+                   '</div>']
+    return "\n" + "\n".join(indent + l for l in lignes) + "\n" + indent
+
+
 def rendre(nom, langue, page, durees=None, duree=None):
     """Le contenu du fragment nom, dans la langue, pour la page page (chemin depuis la racine du site)."""
     rac = racine()
@@ -256,4 +304,6 @@ def rendre(nom, langue, page, durees=None, duree=None):
         return boutons(langue, page, rac)
     if nom == "cartes-chapitres":
         return cartes(langue, page, rac, durees, duree)
+    if nom == "cartes-ressources":
+        return cartes_ressources(langue, page, rac)
     raise KeyError(nom)

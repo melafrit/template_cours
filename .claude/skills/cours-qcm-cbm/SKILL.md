@@ -84,8 +84,9 @@ Issu de `prompts/07_qcm_banque.md`, à respecter pour une banque équitable :
   (cible ~25 % chacune). Pas de motif prévisible (ni `A,B,C,D,A,B…`, ni longue série
   identique). Repère existant : `corrections.js` documente l'équilibre des index en tête.
 - **Distracteurs plausibles** : erreurs réelles / confusions courantes, jamais d'option
-  absurde. Longueur **comparable** entre les 4 propositions (la bonne réponse ne doit
-  pas être systématiquement la plus longue ou la plus courte).
+  absurde. Longueur **comparable**, mesurée en caractères, balises ôtées : la bonne
+  réponse reste sous 110 % de la plus longue des mauvaises, et n'est pas
+  systématiquement la plus longue ou la plus courte (`prompts/15_explications_quiz.md`).
 - **Pas de béquilles** : interdits « Toutes les réponses ci-dessus » / « Aucune des
   réponses ». Pas d'indice grammatical (accord, article, ponctuation) ni de mot de
   l'énoncé répété uniquement dans la bonne réponse.

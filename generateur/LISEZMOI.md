@@ -107,7 +107,9 @@ ou une exception décidée pour le cours), leur calendrier (avant la session, au
 durée (la règle de 45 secondes à 3 minutes, ou une fourchette plus courte). Le nombre de questions et
 le barème passent aussi dans le YAML (`qcm_papier`) ; le reste passe en prose. Le moteur au barème du QCM papier et
 la rubrique « Modèles de document » se reprennent d'un cours de référence qui les a : le gabarit ne les a pas
-encore.
+encore. Le polycopié (module 02) est coché dans les valeurs neutres depuis le 6 décembre 2026 (décision de
+l'auteur) : il ne se décoche que pour un cours sans livret, et demande le glossaire. Avec « tout le cours dans la
+langue racine » pour le Jour 1, son livret se fait dès l'arrêt du contenu, pendant l'enregistrement des pistes.
 
 ## La pédagogie et votre façon de travailler
 
@@ -118,17 +120,21 @@ cours précédents ont appris, et qu'un nouveau projet Claude Code ne sait pas e
   l'orientation pratique (théorie brève, exemple, mini-exercice corrigé, application au fil rouge), la page du fil
   rouge sans l'énoncé de l'épreuve, les modèles avec leurs guides pas à pas et leurs outils (Excel, Word), la
   rubrique « Modèles de document » (les modèles Word et Excel du TP s'y téléchargent, vierges), les schémas des
-  processus appliqués au fil rouge, le labo, les corrections à deux niveaux, la relecture adverse. Le cours général
+  processus appliqués au fil rouge, le labo, les corrections à deux niveaux, la relecture adverse (en deux passes,
+  expert du domaine puis étudiant débutant, avant l'écriture des pistes audio). Le cours général
   et la rubrique engagent la conception : les valeurs neutres les laissent décochés.
 - **La façon de travailler** : la série qui va jusqu'au bout après son témoin, les phases du tronc enchaînées sans
   demander la suite, chaque compte rendu situé dans les phases, toute question par l'outil à options cliquables, la
   question de fin d'étape écrite aussi en clair, aucun mot coupé, le débit naturel des capsules et le crédit
   ElevenLabs mesuré avant une série, la documentation de reprise tenue dès la phase 3, le registre pour le gabarit
-  et son report par un prompt, jamais par une modification faite depuis le cours. Depuis le report du
-  6 décembre 2026, deux rappels de plus, cochés dans les valeurs neutres : le prompt de reprise
+  et son report par un prompt, que la session du cours remet elle-même à une session du gabarit (l'auteur ne le
+  colle que si l'outil ne permet pas de le remettre), jamais par une modification faite depuis le cours. Depuis
+  le report du 6 décembre 2026, deux rappels de plus, cochés dans les valeurs neutres : le prompt de reprise
   (`docs/prompts/01-Prompt-de-reprise.md`, tenu à jour ; la session qui s'arrête crée la suivante et lui
   transmet ce prompt) et la signature des documents remis aux étudiants (le nom de l'auteur, celui du pied de page
-  du site, dans leur texte et leurs propriétés, sans nom d'outil de fabrication).
+  du site, dans leur texte et leurs propriétés, sans nom d'outil de fabrication). Le second report du même jour
+  (consignes M12 à M15) en coche un troisième : l'avis d'un expert du domaine du cours et d'un expert en pédagogie
+  dans chaque question, la recommandation en premier, justifiée par l'un et par l'autre.
   Trois cases valent accord durable, et remplacent la question que CLAUDE.md fait poser : l'enchaînement des phases
   du tronc sans demander la suite, le commit et le push après chaque production (pour l'autre poste), la mise en
   ligne après chaque étape publiable. Les valeurs neutres les laissent décochées.

@@ -36,17 +36,35 @@ window.COURSE = {
     { num: '3', ico: '🎬', file: '03-multimedia.html',
       title: { fr: "Créer les ressources", en: "Creating the resources", ar: "إنشاء الموارد" } }
   ],
+  /* Les ressources du menu, dans son ordre. Leurs cartes, au sommaire, en viennent aussi (fragment
+     cartes-ressources) : desc, facultative, est la phrase de la carte, dans chaque langue où une page la montre. */
   resources: [
-    { ico: '📘', href: 'polycopie.html',    label: { fr: "Polycopié", en: "Course book", ar: "المطبوعة" } },
+    { ico: '📘', href: 'polycopie.html',    label: { fr: "Polycopié", en: "Course book", ar: "المطبوعة" },
+      desc: { fr: "Tout le cours en un livret A4, à télécharger en PDF, relié au site par ses QR codes.",
+              en: "The whole course in one A4 booklet, to download as PDF, linked to the site by its QR codes." } },
     { ico: '📄', href: 'polycopies.html',
-      label: { fr: "Fiches de synthèse", en: "Summary sheets", ar: "البطاقات التلخيصية" } },
-    { ico: '🎙️', href: 'podcasts.html',     label: { fr: "Podcasts", en: "Podcasts", ar: "البودكاست" } },
-    { ico: '📚', href: 'glossaire.html',   label: { fr: "Glossaire bilingue", en: "Bilingual glossary", ar: "مسرد المصطلحات" } },
-    { ico: '🧩', href: 'activites.html',     label: { fr: "Activités interactives", en: "Interactive activities", ar: "الأنشطة التفاعلية" } },
-    { ico: '📝', href: 'QCM/index.html',     label: { fr: "QCM d'évaluation", en: "Assessment quiz", ar: "اختبار الاختيار من متعدّد" } },
-    { ico: '🧵', href: 'atelier.html',       label: { fr: "Atelier fil rouge", en: "Capstone workshop", ar: "ورشة المشروع التطبيقي" } },
+      label: { fr: "Fiches de synthèse", en: "Summary sheets", ar: "البطاقات التلخيصية" },
+      desc: { fr: "Une fiche par chapitre, en PDF, pour réviser l'essentiel.",
+              en: "One sheet per chapter, as PDF, to review the essentials." } },
+    { ico: '🎙️', href: 'podcasts.html',     label: { fr: "Podcasts", en: "Podcasts", ar: "البودكاست" },
+      desc: { fr: "Chaque épisode, son lecteur, ses diapositives et ce qu'il faut en retenir.",
+              en: "Each episode, its player, its slides and what to remember." } },
+    { ico: '📚', href: 'glossaire.html',   label: { fr: "Glossaire bilingue", en: "Bilingual glossary", ar: "مسرد المصطلحات" },
+      desc: { fr: "Les termes clés du cours, définis et illustrés. Ils apparaissent aussi en info-bulle dans les chapitres.",
+              en: "The course's key terms, defined and illustrated. They also appear as tooltips inside the chapters." } },
+    { ico: '🧩', href: 'activites.html',     label: { fr: "Activités interactives", en: "Interactive activities", ar: "الأنشطة التفاعلية" },
+      desc: { fr: "Flashcards et exercices interactifs réutilisables, à adapter à votre propre sujet.",
+              en: "Reusable flashcards and interactive exercises, to adapt to your own topic." } },
+    { ico: '📝', href: 'QCM/index.html',     label: { fr: "QCM d'évaluation", en: "Assessment quiz", ar: "اختبار الاختيار من متعدّد" },
+      desc: { fr: "Un quiz noté par degré de certitude, avec correction détaillée et tableau de bord.",
+              en: "A quiz graded by certainty level, with detailed correction and a dashboard." } },
+    { ico: '🧵', href: 'atelier.html',       label: { fr: "Atelier fil rouge", en: "Capstone workshop", ar: "ورشة المشروع التطبيقي" },
+      desc: { fr: "Un espace pratique pour mettre en œuvre la méthode et fabriquer votre propre cours, pas à pas.",
+              en: "A hands-on space to put the method into practice and build your own course, step by step." } },
     /* Une rubrique du gabarit, pas du cours : la copie publiée du générateur de prompt, dans une zone protégée par
        mot de passe (outils/publier_generateur.py). Un cours créé écrit sa propre liste. */
-    { ico: '🔒', href: 'generateur/index.html', label: { fr: "Générateur de prompt", en: "Prompt generator", ar: "مولّد الموجّهات" } }
+    { ico: '🔒', href: 'generateur/index.html', label: { fr: "Générateur de prompt", en: "Prompt generator", ar: "مولّد الموجّهات" },
+      desc: { fr: "Le prompt de lancement d'un nouveau cours, rempli de vos valeurs, derrière un mot de passe.",
+              en: "The launch prompt for a new course, filled in with your values, behind a password." } }
   ]
 };

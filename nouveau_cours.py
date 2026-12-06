@@ -131,7 +131,8 @@ BLOCS = {
 
 # Un bloc absent de cours.json est actif, sauf ceux-ci : la série de podcasts (module 03) et le polycopié (module
 # 02) ne s'ajoutent que demandés, sans quoi un cours créé avec un ancien cours.json gagnerait une page vide dans son
-# menu.
+# menu. Le polycopié est demandé par défaut depuis le 6 décembre 2026 (décision de l'auteur) : cours.exemple.json
+# écrit « livret »: true, et seul un ancien cours.json, qui n'a pas la clé, s'en passe.
 BLOCS_INACTIFS_PAR_DEFAUT = {"podcasts", "livret"}
 
 
@@ -654,8 +655,8 @@ def accueil_squelette(c, demo):
 
 <main id="contenu" class="accueil">
 
-  <!-- Le bandeau. Pour colorer un mot du titre, entourez-le de <em>. Les boutons viennent de outils/accueil.py,
-       les chiffres du référentiel (outils/referentiel.py). -->
+  <!-- Le bandeau. Pour colorer un mot du titre, entourez-le de <em>. Les boutons et les chiffres
+       viennent des données du cours (course-data.js, le référentiel), par fragments. -->
   <section class="landing-header" id="presentation" aria-labelledby="titre-accueil">
     <div class="landing-inner">
       <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span>%(pastille)s<!-- FRAGMENT:accueil-pastille --><!-- /FRAGMENT:accueil-pastille --></span></p>
@@ -1500,14 +1501,32 @@ def valider(c):
 
 # ---------------------------------------------------------------- écriture
 # Les libellés des ressources du menu, dans chaque langue (l'arabe d'après docs/LEXIQUE-ar.md).
+# Les ressources types d'un cours : (emoji, libellé fr, en, ar, description de leur carte au sommaire). La description
+# vaut pour tout cours qui a la ressource ; le cours la récrit à son goût dans course-data.js.
 RESSOURCES = {
-    "polycopie.html": ("📘", "Polycopié", "Course book", "المطبوعة"),
-    "glossaire.html": ("📚", "Glossaire bilingue", "Bilingual glossary", "مسرد المصطلحات"),
-    "QCM/index.html": ("📝", "QCM d'évaluation", "Assessment quiz", "اختبار الاختيار من متعدّد"),
-    "polycopies.html": ("📄", "Fiches de synthèse", "Summary sheets", "البطاقات التلخيصية"),
-    "podcasts.html": ("🎙️", "Podcasts", "Podcasts", "البودكاست"),
-    "activites.html": ("🧩", "Activités interactives", "Interactive activities", "الأنشطة التفاعلية"),
-    "atelier.html": ("🧵", "Atelier fil rouge", "Capstone workshop", "ورشة المشروع التطبيقي"),
+    "polycopie.html": ("📘", "Polycopié", "Course book", "المطبوعة",
+                       {"fr": "Tout le cours en un livret, à télécharger en PDF, relié au site par ses QR codes.",
+                        "en": "The whole course in one booklet, to download as PDF, linked to the site by its QR codes."}),
+    "glossaire.html": ("📚", "Glossaire bilingue", "Bilingual glossary", "مسرد المصطلحات",
+                       {"fr": "Les termes clés du cours, définis et illustrés. Ils apparaissent aussi en info-bulle dans "
+                              "les chapitres.",
+                        "en": "The course's key terms, defined and illustrated. They also appear as tooltips inside the "
+                              "chapters."}),
+    "QCM/index.html": ("📝", "QCM d'évaluation", "Assessment quiz", "اختبار الاختيار من متعدّد",
+                       {"fr": "Un quiz noté par degré de certitude, avec correction détaillée et tableau de bord.",
+                        "en": "A quiz graded by certainty level, with detailed correction and a dashboard."}),
+    "polycopies.html": ("📄", "Fiches de synthèse", "Summary sheets", "البطاقات التلخيصية",
+                        {"fr": "Une fiche par chapitre, en PDF, pour réviser l'essentiel.",
+                         "en": "One sheet per chapter, as PDF, to review the essentials."}),
+    "podcasts.html": ("🎙️", "Podcasts", "Podcasts", "البودكاست",
+                      {"fr": "Chaque épisode, son lecteur, ses diapositives et ce qu'il faut en retenir.",
+                       "en": "Each episode, its player, its slides and what to remember."}),
+    "activites.html": ("🧩", "Activités interactives", "Interactive activities", "الأنشطة التفاعلية",
+                       {"fr": "Les cartes de révision et les exercices interactifs du cours.",
+                        "en": "The course's flashcards and interactive exercises."}),
+    "atelier.html": ("🧵", "Atelier fil rouge", "Capstone workshop", "ورشة المشروع التطبيقي",
+                     {"fr": "L'atelier fil rouge : ce que vous produisez, séance après séance.",
+                      "en": "The capstone workshop: what you produce, session after session."}),
 }
 
 
@@ -1583,8 +1602,9 @@ def course_data(c):
     if b.get("atelier", True):
         res.append("atelier.html")
     for href in res:
-        ico, fr, en, ar = RESSOURCES[href]
-        lignes.append('    { ico: "%s", href: "%s", label: %s },' % (ico, href, paire({"fr": fr, "en": en, "ar": ar})))
+        ico, fr, en, ar, desc = RESSOURCES[href]
+        lignes.append('    { ico: "%s", href: "%s", label: %s,' % (ico, href, paire({"fr": fr, "en": en, "ar": ar})))
+        lignes.append('      desc: %s },' % paire(desc))
     if lignes[-1].endswith(","):
         lignes[-1] = lignes[-1][:-1]
     lignes += ["  ]", "};", ""]
@@ -1659,6 +1679,7 @@ def textes_vides(c):
       revealIndice: "Un indice qui oriente sans donner la réponse.",
       revealOptions: ["Première proposition.", "Deuxième proposition.", "Troisième proposition."],
       revealReponse: "La réponse, et surtout POURQUOI c'est celle-là.",
+      revealA: [["Section 2 de ce chapitre", "#ch1-s2"], ["Section 1 de ce chapitre", "#ch1-s1"]],
       checkTitre: "Point de contrôle",
       checkQ1: "Première question ?",
       checkO1: ["Proposition A.", "Proposition B.", "Proposition C."],
@@ -1681,8 +1702,9 @@ def textes_vides(c):
       spotIntro: "Titre du document à relire",
       spotFrags: [
         ["Une affirmation fausse.", true, "Pourquoi elle est fausse."],
-        ["Une affirmation juste.", false, ""]
+        ["Une affirmation juste.", false, "Pourquoi elle est juste (à rédiger)."]
       ],
+      spotA: [["Section 4 de ce chapitre", "#ch1-s4"], ["Section 3 de ce chapitre", "#ch1-s3"]],
       branchTitre: "Titre du cas",
       branchIntro: "La situation, en deux phrases.",
       branchSituation: "Ce qu'il faut décider.",
@@ -1692,6 +1714,7 @@ def textes_vides(c):
         ["Deuxième option.", true, "Pourquoi c'est la bonne."]
       ],
       branchLibelle: "Conséquence",
+      branchA: [["Section 5 de ce chapitre", "#ch1-s5"], ["Section 4 de ce chapitre", "#ch1-s4"]],
       schemaAlt: "Description du schéma, pour qui ne le voit pas.",
       schemaLegende: "Schéma 1 : ce qu'il montre et ce qu'il faut en retenir.",
       /* Le schéma et ses points chauds : absents, monter() s'arrêtait sur
@@ -1707,6 +1730,7 @@ def textes_vides(c):
       revealIndice: "A hint that points without giving the answer.",
       revealOptions: ["First option.", "Second option.", "Third option."],
       revealReponse: "The answer, and above all WHY it is that one.",
+      revealA: [["Section 2 of this chapter", "#ch1-s2"], ["Section 1 of this chapter", "#ch1-s1"]],
       checkTitre: "Checkpoint",
       checkQ1: "First question?",
       checkO1: ["Option A.", "Option B.", "Option C."],
@@ -1726,8 +1750,9 @@ def textes_vides(c):
       spotIntro: "Title of the document to review",
       spotFrags: [
         ["A false statement.", true, "Why it is false."],
-        ["A correct statement.", false, ""]
+        ["A correct statement.", false, "Why it is correct (to be written)."]
       ],
+      spotA: [["Section 4 of this chapter", "#ch1-s4"], ["Section 3 of this chapter", "#ch1-s3"]],
       branchTitre: "Case title",
       branchIntro: "The situation, in two sentences.",
       branchSituation: "What must be decided.",
@@ -1737,6 +1762,7 @@ def textes_vides(c):
         ["Second option.", true, "Why this is the right one."]
       ],
       branchLibelle: "Consequence",
+      branchA: [["Section 5 of this chapter", "#ch1-s5"], ["Section 4 of this chapter", "#ch1-s4"]],
       schemaAlt: "Description of the diagram, for those who cannot see it.",
       schemaLegende: "Diagram 1: what it shows and what to take from it.",
       schemaSrc: "",
@@ -1943,8 +1969,9 @@ rempli. -->
 ## Les règles propres à ce moment
 
 - Le gabarit ne se modifie pas d'ici (`CLAUDE.md`, § 2) : ce qu'il faut lui
-  reporter part dans un prompt de report (`docs/prompts/`), et les hachages de
-  ses commits se notent au registre pour le gabarit.
+  reporter part dans un prompt de report (`docs/prompts/`), que la session
+  remet elle-même à la session du gabarit liée à la sienne, ou en crée une ;
+  les hachages de ses commits se notent au registre pour le gabarit.
 - Chaque question posée à l'auteur, chaque point imprécis et chaque demande de
   changement se notent le jour même dans `docs/Registre-pour-le-gabarit.md`.
 
@@ -2292,6 +2319,13 @@ def main():
         r = subprocess.run([sys.executable, emplois], capture_output=True, text=True, encoding="utf-8")
         print("  %s" % ((r.stdout.strip().splitlines() or ["glossaire-emplois.js : non écrit"])[-1]))
 
+    # --- la liste de lecture : écrite par son générateur, d'après les pages du cours, pour que son essai à blanc
+    #     (--essai) la dise à jour dès la création ; le squelette posé plus haut n'a pas son en-tête.
+    playlist = os.path.join(sortie, "outils", "generer_playlist.py")
+    if os.path.isfile(playlist):
+        r = subprocess.run([sys.executable, playlist], capture_output=True, text=True, encoding="utf-8")
+        print("  playlist-data.js : %s" % ((r.stdout.strip().splitlines() or ["non écrit"])[-1].strip()))
+
     # --- sources et bibliographie : le mode d'emploi et la bibliographie à remplir,
     #     jamais les documents d'un autre cours, restés sous droits dans sources/
     src_dir = os.path.join(sortie, "sources")
@@ -2358,10 +2392,10 @@ publication) sont dans `CLAUDE.md`, que Claude lit à chaque ouverture.
 Chaque question qu'elle vous pose, avec votre réponse, se note dans
 `docs/Registre-pour-le-gabarit.md`, créé vide avec le cours. Le gabarit en
 tire ensuite son prochain prompt de lancement, par un prompt de report que
-Claude écrit dans `docs/prompts/` et que vous collez dans une session ouverte
-sur le gabarit (dans l'application de bureau, Claude ouvre lui-même cette
-session et lui transmet le prompt). La session du cours ne modifie jamais le
-gabarit.
+Claude écrit dans `docs/prompts/` et remet lui-même à une session ouverte sur
+le gabarit, liée à la sienne ou créée pour l'occasion. Vous ne le collez que
+si l'outil ne permet pas de le remettre. La session du cours ne modifie jamais
+le gabarit.
 
 `docs/prompts/01-Prompt-de-reprise.md`, créé à remplir avec le cours, permet de
 quitter une session qui s'alourdit pour une nouvelle, sans perdre le fil :

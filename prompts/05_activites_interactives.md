@@ -128,7 +128,10 @@ Produis l'activité prête à intégrer, en respectant le patron retenu :
   pourquoi (et renvoie à la notion / source), pas seulement « correct / incorrect ».
   Toute question à choix explique pourquoi la bonne réponse est juste et pourquoi chacune
   des autres ne l'est pas, avec deux à quatre renvois « Pour approfondir » vers l'endroit
-  exact du cours (prompts/15_explications_quiz.md).
+  exact du cours (prompts/15_explications_quiz.md). Cela vaut pour la révélation
+  (`approfondir`), le scénario (`approfondir` d'une étape, sous sa conséquence, et du
+  scénario, dans son bilan) et la chasse à l'erreur, où le `pourquoi` d'une phrase juste
+  dit pourquoi elle l'est et où `approfondir` suit le bilan.
 - QUALITÉ DES ITEMS selon le patron :
   • Assistant de décision : des questions oui/non, chacune avec sa conclusion, et une
     conclusion par défaut quand tout est non ; chaque conclusion actionnable et sourcée.

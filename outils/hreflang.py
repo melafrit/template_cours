@@ -9,7 +9,7 @@ Une page publique qui a au moins une jumelle (la page de la racine et ses traduc
 chemin) annonce toutes ses versions aux moteurs de recherche, dans son <head>, par un bloc que délimitent deux
 commentaires :
 
-    <!-- hreflang : les versions de la page dans chaque langue (outils/hreflang.py) -->
+    <!-- hreflang : les versions de la page dans chaque langue -->
     <link rel="alternate" hreflang="fr" href="https://…/cours/chapitres/01-x.html">
     <link rel="alternate" hreflang="en" href="https://…/cours/en/chapitres/01-x.html">
     <link rel="alternate" hreflang="ar" href="https://…/cours/ar/chapitres/01-x.html">
@@ -50,7 +50,9 @@ SITE = os.path.join(RACINE, "site")
 sys.path.insert(0, os.path.join(RACINE, "outils"))
 import generer_langues as GL                      # noqa: E402  la langue racine et les langues du gabarit
 
-DEBUT = "<!-- hreflang : les versions de la page dans chaque langue (outils/hreflang.py) -->"
+# Le marqueur ne nomme pas ce script : un commentaire publié ne nomme aucun script (CLAUDE.md, § 2, « Le contenu »).
+# OUVERTURE reconnaît aussi l'ancien, qui le nommait, et le remplace à la première mise à jour.
+DEBUT = "<!-- hreflang : les versions de la page dans chaque langue -->"
 FIN = "<!-- /hreflang -->"
 OUVERTURE = re.compile(r"<!-- hreflang\b[^>]*-->")
 FERMETURE = re.compile(re.escape(FIN))

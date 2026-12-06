@@ -19,6 +19,7 @@ fois la protection en ligne. Aucun cours créé ne la reçoit : nouveau_cours.py
 À relancer après toute retouche de generateur/ (après node generateur/essai_generateur.js). Décision de l'auteur du
 23 novembre 2026 : une rubrique du site pour le générateur, son accès protégé par mot de passe.
 """
+import argparse
 import os
 import sys
 
@@ -61,7 +62,9 @@ def meme_texte(a, b):
 
 
 def main():
-    essai = "--essai" in sys.argv[1:]
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--essai", action="store_true", help="n'écrit rien ; code 1 si la copie ne suit pas generateur/")
+    essai = ap.parse_args().essai
     attendus = {nom: contenu(nom) for nom in FICHIERS}
     presents = sorted(os.listdir(COPIE)) if os.path.isdir(COPIE) else []
     # Un fichier de trop serait publié tel quel avec la copie (valeurs.local.js déposé à la main, par exemple).

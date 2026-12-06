@@ -88,7 +88,8 @@ devient une décision Dnn.
 ## 4. La méthode
 
 - **QCM en ligne** : réponse unique, positions de la bonne réponse équilibrées,
-  distracteurs débiaisés (même longueur, même registre), explications complètes.
+  distracteurs débiaisés (même registre ; la bonne réponse sous 110 % de la plus longue
+  des mauvaises, en caractères, selon prompts/15_explications_quiz.md), explications complètes.
 - **QCM papier** : imprimé du QCM en ligne, il passe par le prompt 08 et le script du
   gabarit, sans nouveau script. Épreuve à banque privée, il suit le modèle CDWFS (mélange
   déterministe, audit des biais de position et de longueur, livret, corrigé commenté,

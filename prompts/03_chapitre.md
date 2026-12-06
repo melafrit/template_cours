@@ -86,6 +86,9 @@ Les autres langues viennent ensuite, page par page, une fois la racine stable (m
 > - Au moins UN exemple concret par section, rattaché au fil rouge : une situation
 >   réaliste, une décision à prendre, sa conséquence. Quand l'exemple diffère d'une filière
 >   à l'autre, une version par filière.
+> - Une convention tirée du fil rouge (une grille, des libellés, un barème propres aux cas du
+>   cours) se présente comme telle : la phrase dit d'où elle vient et ce qu'une autre
+>   organisation en ferait, pour que l'étudiant ne la prenne pas pour la règle générale.
 > - Une notion difficile se vérifie par un point de contrôle, dont chaque proposition est
 >   expliquée (pourquoi la bonne réponse est juste, pourquoi chacune des autres ne l'est
 >   pas), avec deux à quatre renvois « Pour approfondir » (prompts/15_explications_quiz.md).

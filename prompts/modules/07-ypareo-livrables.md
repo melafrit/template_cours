@@ -87,6 +87,11 @@ quitte jamais le poste.
   phrases), des grilles de 4 à 6 critères qui totalisent la note maximale et s'adossent à
   la grille officielle, des ressources par séance ; le générateur refuse d'écrire un
   classeur qui s'en écarte ;
+- un jour chargé : quand la lecture des chapitres et les ateliers d'un jour dépassent ses
+  séances (le temps d'atelier se déclare par séance, `temps_atelier`, dans
+  `outils/seances.py`), chaque version de travail due ce jour-là dit dans ses consignes ce
+  qui passe en premier. Son champ `priorite` porte cette phrase, que `outils/seances.py`
+  cherche mot pour mot dans les consignes ; sans elle, le jour est signalé ;
 - un QCM passé sur le site du cours se dépose en « Exercice / TP », rendu par son fichier
   CSV ; le type « QCM » est réservé au QCM que l'application corrige elle-même.
 

@@ -157,7 +157,7 @@ tout ce qui rend un chapitre interactif.
 | Fichier | Rôle | Lit | Persiste (localStorage) |
 |---|---|---|---|
 | **ui-labels.js** | `window.UI_LABELS` + l'accesseur `T('cle')` : **tous** les textes d'interface fabriqués en JavaScript, en français, en anglais et en arabe. Un libellé écrit en dur dans un moteur est un défaut : il ne se traduira pas. | `TPLI18N.lang()` | rien |
-| **interactions.js** | `window.RDCX` : le moteur pédagogique. Sept composants : `checkpoint` (point de contrôle ; avec `pourquoi` et `approfondir`, il explique chaque proposition écartée et propose des renvois, internes dans l'onglet, externes dans un nouvel onglet signalé aux lecteurs d'écran), `reveal` (révélation d'une réponse), `spotError` (repérage d'erreurs dans un document), `match` (appariement), `branch` (scénario à embranchements), `hotspots` (schéma à points chauds), `voice` (capsule audio). Plus `steps` (lecture par étapes) et `sommaire` (barre de sommaire collante), montés automatiquement. En fin de fichier, l'**enregistreur** garde la configuration de chaque composant (`window.RDCX_DONNEES`) ; l'adresse `?polycopie=fr` (ou `en`) la dépose dans la page, où `outils/polycopie/navigateur.py` la lit pour composer le livret (module 02). | attributs `data-step`, `data-sommaire-titre` des sections | `rdc-step-<N>` |
+| **interactions.js** | `window.RDCX` : le moteur pédagogique. Sept composants : `checkpoint` (point de contrôle ; avec `pourquoi` et `approfondir`, il explique chaque proposition écartée et propose des renvois, internes dans l'onglet, externes dans un nouvel onglet signalé aux lecteurs d'écran), `reveal` (révélation d'une réponse), `spotError` (repérage d'erreurs dans un document ; le `pourquoi` d'une phrase juste dit pourquoi elle l'est), `match` (appariement), `branch` (scénario à embranchements) ; `reveal`, `spotError` et `branch` prennent aussi des renvois `approfondir` (prompts/15_explications_quiz.md), `hotspots` (schéma à points chauds), `voice` (capsule audio). Plus `steps` (lecture par étapes) et `sommaire` (barre de sommaire collante), montés automatiquement. En fin de fichier, l'**enregistreur** garde la configuration de chaque composant (`window.RDCX_DONNEES`) ; l'adresse `?polycopie=fr` (ou `en`) la dépose dans la page, où `outils/polycopie/navigateur.py` la lit pour composer le livret (module 02). | attributs `data-step`, `data-sommaire-titre` des sections | `rdc-step-<N>` |
 | **playlist.js** | Panneau latéral rassemblant les pistes du cours, avec enchaînement automatique et tiroir sur mobile. **Filtre par langue** : une piste marquée `langue` n'apparaît que dans cette langue. | `RDC_PLAYLIST` | `rdc-playlist-ouverte` |
 | **quiz.js** | Quiz simple en cours de chapitre (distinct du QCM noté, qui vit dans `site/QCM/`). | config passée à l'appel | rien |
 
@@ -200,7 +200,7 @@ La transcription affichée est **générée** depuis la fiche de production par
 
 | Fichier | Variable globale | Forme | Consommé par |
 |---|---|---|---|
-| **course-data.js** | `window.COURSE` | `{ title, subtitle, author, license, chapters:[{num,ico,file,title}], resources:[{ico,href,label}] }` (libellés `{fr,en}`) | navigation.js, pages |
+| **course-data.js** | `window.COURSE` | `{ title, subtitle, author, license, chapters:[{num,ico,file,title}], resources:[{ico,href,label,desc?}] }` (libellés `{fr,en}`) | navigation.js, pages, outils/accueil.py (les cartes des ressources du sommaire) |
 | **nav-sections.js** ⚙️ | `window.RDC_SECTIONS` | `{ "<num>": [{ id, t:{fr,en} }] }` : une entrée par `<h2 id>` du chapitre | navigation.js (sous-menu pliable) |
 | **glossaire-data.js** | `window.GLOSSARY` | `[{ fr, en, def:{fr,en}, ex:{fr,en}, alias?:{fr:[],en:[]}, exclus?:{fr:[],en:[]} }]` | glossaire.html, glossaire-tooltip.js, outils/glossaire_emplois.py |
 | **glossaire-emplois.js** ⚙️ | `window.GLOSSARY_EMPLOIS` | `{ fr:{ "g-…": [{ p, a, page, section, n }] }, en:{…} }` : où le cours emploie chaque terme, par langue | glossaire.html (« Où en parle-t-on ? ») |
@@ -217,7 +217,9 @@ d'après les fichiers de `site/en/` ; `glossaire-emplois.js`, par
 `outils/generer_playlist.py` d'après les pages et les fichiers audio réels ;
 `media-data.js`, par `outils/generer_medias.py` d'après les médias déposés ;
 `nav-sections.js`, par `outils/generer_nav_sections.py` d'après les `<h2 id>` des
-chapitres (`nouveau_cours.py` lance ces deux derniers à la création du cours). Les corriger à la
+chapitres (`nouveau_cours.py` les écrit tous à la création du cours). Chacun dit, avec
+`--essai`, si son fichier est à jour, sans rien écrire, et refuse une option inconnue : une faute de
+frappe (`--esai`) ne le fait plus écrire pour de bon. Les corriger à la
 main donne l'illusion d'avoir résolu le problème jusqu'à la régénération
 suivante, qui écrase tout sans prévenir.
 
@@ -234,8 +236,9 @@ annoncent (MP3 mono à 64 kbit/s, PDF, diapositives WebP), à partir des dépôt
 `livret-couverture`, `livret-fiche`, `livret-auteur`) : leur source est
 `outils/polycopie/page.py`, qui lit `outils/livret.py` et l'inventaire
 `site/livret/livret.json` qu'écrit `outils/publier_polycopie.py`. L'accueil enfin
-(fragments `accueil-pastille`, `accueil-boutons` et `cartes-chapitres`) : sa
-source est `outils/accueil.py`. Les boutons du bandeau y sont déclarés
+(fragments `accueil-pastille`, `accueil-boutons` et `cartes-chapitres`), et les cartes
+des ressources du sommaire (fragment `cartes-ressources`) : leur source est
+`outils/accueil.py`. Les boutons du bandeau y sont déclarés
 (`BOUTONS` : une adresse externe s'ouvre dans un nouvel onglet, annoncé aux
 lecteurs d'écran) ; les filières qui préparent l'épreuve d'un bloc
 (`FILIERES` de `outils/seances.py`) ajoutent à la pastille leur bloc et leur
@@ -244,12 +247,18 @@ module (« EADL, Bloc 1, module FM04 »), et un bouton vers la page de leurs
 chaque carte de chapitre prend son titre dans `course-data.js`, sa durée dans
 `DUREES`, son texte dans le sous-titre de la page du chapitre, et son
 illustration dans `assets/media/illustrations/chapitre-<N>-carte.webp` si elle
-est déposée (l'emoji du chapitre sinon). Le programme du cours, enfin (fragments
+est déposée (l'emoji du chapitre sinon) ; chaque carte de ressource suit
+`COURSE.resources`, dans l'ordre du menu, avec son icône, son libellé et sa phrase
+(`desc`, facultative). Le programme du cours, enfin (fragments
 `programme`, `echeances`, `duree-cours`, `nb-seances`) : sa source est
 `outils/seances.py`, le bloc école (séances en demi-journées, travail à faire,
 livrables, échéances et notation, sans aucune date réelle), et
 `outils/programme.py` l'écrit sur l'accueil. `python3 outils/seances.py` contrôle
-sa cohérence, que `generer_fragments.py` vérifie aussi avant d'écrire ; un cours
+sa cohérence, que `generer_fragments.py` vérifie aussi avant d'écrire, et la charge
+de chaque jour : la lecture des chapitres et les temps d'atelier des séances
+(`temps_atelier`, en minutes) ne dépassent pas les séances du jour, sauf si chaque
+livrable dû ce jour-là dit ce qui passe en premier (`priorite`, reprise mot pour mot
+dans ses consignes) ; un cours
 créé part avec un programme vide, que ses pages annoncent « à rédiger ». Les dates
 réelles ne vivent que dans `outils/sessions.py` (une session : la date de chaque
 jour, la promotion, la matière), que lisent `outils/generer_cahier_de_texte.py`

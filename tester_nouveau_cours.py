@@ -6,21 +6,25 @@
 
 Aucun vrai secret n'est lu, copié ni affiché : un faux gabarit et un faux cours, dans
 un dossier temporaire, portent des secrets factices, et le module ne voit que ce faux
-gabarit (RACINE remplacée le temps des cas). Seul le contrat de travail se lit dans le
-vrai gabarit : CLAUDE.md n'a rien de secret. Chaque cas rejoue une situation réelle :
+gabarit (RACINE remplacée le temps des cas). Seuls se lisent dans le vrai gabarit
+CLAUDE.md, cours.exemple.json, l'accueil de la démonstration et outils/seances.py, qui
+n'ont rien de secret. Chaque cas rejoue une situation réelle :
 un secret que l'auteur a déposé dans le dossier du cours avant --ecraser (cours de
 décembre 2026, dont le deploiement/config.json avait été remplacé par celui du
 gabarit), un secret absent du cours, l'essai à blanc, les fichiers locaux gardés par
 --ecraser, un bloc désactivé après coup, le registre pour le gabarit, le prompt de
-reprise et les règles que le contrat de travail d'un cours reçoit du gabarit.
+reprise, les règles que le contrat de travail d'un cours reçoit du gabarit, les
+commentaires de l'accueil d'un cours créé, la charge d'un jour et le polycopié par
+défaut (décisions de l'auteur du 6 décembre 2026).
 
 Code de sortie 1 au premier écart : à lancer après toute modification des secrets,
-des fichiers locaux, du registre ou du prompt de reprise dans nouveau_cours.py, et
-de CLAUDE.md.
+des fichiers locaux, du registre, du prompt de reprise ou de l'accueil dans
+nouveau_cours.py, de CLAUDE.md, de cours.exemple.json et de outils/seances.py.
 """
 import fnmatch
 import hashlib
 import io
+import json
 import os
 import shutil
 import sys
@@ -278,6 +282,13 @@ def cas_contrat():
               "**Les pistes qui accompagnent la démarche**", "**Aucune numérotation ne commence à zéro**")
     verifier("il porte les règles du 5 décembre 2026 (session du gabarit, prompt de reprise, signature, pistes,"
              " numérotation)", all(r in contrat for r in regles), [r for r in regles if r not in contrat])
+    # Les règles du 6 décembre 2026 : la lecture adverse en deux passes (M12), l'avis des deux experts (M13), le
+    # prompt de report remis par la session du cours (M15). La dernière section du § 2 garde le contrat entier : un
+    # marqueur de passage propre au gabarit cité dans une règle en avalerait la suite.
+    regles = ("**La lecture adverse, en deux passes**", "**L'avis de deux experts dans chaque question**",
+              "remet elle-même à la session du gabarit liée à la sienne", "### Le journal du cours")
+    verifier("il porte les règles du 6 décembre 2026 (lecture adverse, avis des experts, prompt de report remis) et"
+             " le § 2 jusqu'au bout", all(r in contrat for r in regles), [r for r in regles if r not in contrat])
     verifier("mais pas la règle propre au gabarit, le traitement d'un prompt de report venu d'un cours",
              "Un prompt de report venu d'un cours" in gabarit and "Un prompt de report venu d'un cours" not in contrat)
     # Les règles citent les formes interdites entre guillemets (« Partie 0 », « – ») : une citation n'est pas un
@@ -288,6 +299,65 @@ def cas_contrat():
              not defauts, defauts)
 
 
+def cas_commentaires():
+    # Décision de l'auteur du 6 décembre 2026 : aucun commentaire publié ne nomme un script. L'accueil d'un cours créé
+    # est un squelette écrit par nouveau_cours.py, que les contrôles de la démonstration ne voient pas : son commentaire
+    # se contrôle ici.
+    print("\nLes commentaires de l'accueil d'un cours créé")
+    c = json.load(io.open(os.path.join(ICI, "cours.exemple.json"), encoding="utf-8"))
+    c = dict((k, v) for k, v in c.items() if not k.startswith("_"))
+    demo = io.open(os.path.join(ICI, "site", "index.html"), encoding="utf-8").read()
+    for langues in (["fr"], ["en", "fr"]):
+        c["langues"] = langues
+        nommes = V.commentaires_scripts(N.accueil_squelette(c, demo))
+        verifier("aucun ne nomme un script (langue racine : %s)" % langues[0], not nommes, nommes)
+
+
+def cas_charge():
+    # Registre d'un cours (décembre 2026) : un jour dont la lecture et les ateliers dépassent les séances se signale,
+    # sauf si chaque livrable dû ce jour-là dit ce qui passe en premier. Un cours créé part d'un programme vide : on y
+    # déclare deux séances d'un jour, et seulement leurs temps d'atelier, comme le ferait l'auteur.
+    print("\nLa charge d'un jour (outils/seances.py)")
+    import seances as S
+    durees = {"1": 40, "2": 35}
+    jour = [{"jour": 1, "moment": "matin", "chapitres": [1], "echeances": []},
+            {"jour": 1, "moment": "apres-midi", "chapitres": [2], "echeances": ["v1"]}]
+    livrable = {"titre": {"fr": "Version de travail"}, "type": "Dossier / Rapport", "seance": 2,
+                "quand": {"jour": 1, "heure": "17:00"}, "consignes": "Déposez la fiche telle qu'elle est."}
+    verifier("sans temps d'atelier déclaré, le contrôle se tait",
+             not S.verifier_charge(jour, {"v1": livrable}, durees))
+    charge = [dict(s, temps_atelier=180) for s in jour]
+    ecarts = S.verifier_charge(charge, {"v1": livrable}, durees)
+    verifier("un jour surchargé sans priorité est signalé, mesure à l'appui",
+             len(ecarts) == 1 and "435 min de travail" in ecarts[0] and "420 min de séances" in ecarts[0], ecarts)
+    prioritaire = dict(livrable, priorite="La fiche passe avant le plan.",
+                       consignes=livrable["consignes"] + " La fiche passe avant le plan.")
+    verifier("une priorité reprise dans les consignes du livrable dû ce jour-là le lève",
+             not S.verifier_charge(charge, {"v1": prioritaire}, durees))
+    oubliee = dict(livrable, priorite="La fiche passe avant le plan.")
+    ecarts = S.verifier_charge(charge, {"v1": oubliee}, durees)
+    verifier("une priorité absente des consignes ne le lève pas", len(ecarts) == 2, ecarts)
+    ecarts = S.verifier_charge(charge, {"v1": dict(livrable, quand={"repere": "dimanche-suivant", "heure": "23:59"})},
+                               durees)
+    verifier("sans livrable dû ce jour-là, il faut alléger le jour", len(ecarts) == 1 and "allégez" in ecarts[0], ecarts)
+    ecarts = S.verifier_charge([dict(jour[0], temps_atelier="2 h")], {}, durees)
+    verifier("un temps d'atelier qui n'est pas un nombre de minutes est refusé",
+             any("temps_atelier" in e for e in ecarts), ecarts)
+
+
+def cas_livret_par_defaut():
+    # Décision de l'auteur du 6 décembre 2026 : chaque cours a son polycopié, sauf décision contraire. Le modèle
+    # l'écrit ; un ancien cours.json, sans la clé, ne le gagne pas (sa page resterait vide dans le menu).
+    print("\nLe polycopié par défaut")
+    c = json.load(io.open(os.path.join(ICI, "cours.exemple.json"), encoding="utf-8"))
+    verifier("un cours créé avec les valeurs du modèle a le livret", N.bloc_actif(c, "livret"))
+    verifier("et le glossaire que le livret demande", N.bloc_actif(c, "glossaire"))
+    verifier("sa page est au menu du cours (COURSE.resources)", 'href: "polycopie.html"' in N.course_data(c))
+    ancien = dict(c, blocs=dict((k, v) for k, v in c["blocs"].items() if k != "livret"))
+    verifier("un ancien cours.json sans la clé « livret » ne l'a pas", not N.bloc_actif(ancien, "livret"))
+    verifier("ni sa page au menu", 'href: "polycopie.html"' not in N.course_data(ancien))
+
+
 def main():
     cas_secrets()
     cas_essai()
@@ -296,6 +366,9 @@ def main():
     cas_registre()
     cas_prompt_reprise()
     cas_contrat()
+    cas_commentaires()
+    cas_charge()
+    cas_livret_par_defaut()
     print()
     if ECARTS:
         print("%d écart(s) : %s" % (len(ECARTS), " ; ".join(ECARTS)))

@@ -2,7 +2,12 @@
 # -*- coding: utf-8 -*-
 """Dessine les deux schémas du cours de démonstration, en FR et en EN.
 
-    python3 outils/generer_schemas_demo.py
+    python3 outils/generer_schemas_demo.py           # écrit les images qui changent
+    python3 outils/generer_schemas_demo.py --essai   # n'écrit rien ; code 1 si une image changerait
+
+Un schéma validé ne se redessine pas sur un autre poste : les polices y changent le rendu
+(CLAUDE.md, § 2). --essai dit, sans rien écrire, si les images de ce poste seraient
+celles du site.
 
 POURQUOI DESSINER PLUTÔT QUE GÉNÉRER
 
@@ -31,6 +36,7 @@ FORMAT
 est issu. À cette taille, un schéma reste lisible en plein écran sans peser.
 """
 
+import argparse
 import io
 import os
 import sys
@@ -266,24 +272,39 @@ def schema_chaine(langue):
 
 
 def main():
-    if not os.path.isdir(SORTIE):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--essai", action="store_true", help="n'écrit rien ; code 1 si une image changerait")
+    essai = ap.parse_args().essai
+    if not essai and not os.path.isdir(SORTIE):
         os.makedirs(SORTIE)
     plan = [
         ("chapitre-1-schema-1-trois-decisions", schema_decisions),
         ("chapitre-3-schema-1-chaine-production", schema_chaine),
     ]
     print("\nSchémas\n-------")
+    changes = 0
     for slug, fabrique in plan:
         for langue in ("fr", "en"):
             im = fabrique(langue)
             chemin = os.path.join(SORTIE, "%s.%s.webp" % (slug, langue))
-            im.save(chemin, "WEBP", quality=82, method=6)
-            print("  %-46s %dx%d  %d Ko"
-                  % (os.path.basename(chemin), im.width, im.height,
-                     os.path.getsize(chemin) // 1024))
-    print("\n  %d fichiers dans site/assets/media/schemas/" % (len(plan) * 2))
+            tampon = io.BytesIO()
+            im.save(tampon, "WEBP", quality=82, method=6)
+            octets = tampon.getvalue()
+            actuel = open(chemin, "rb").read() if os.path.isfile(chemin) else None
+            if actuel == octets:
+                etat = "à jour"
+            else:
+                changes += 1
+                etat = ("absent" if actuel is None else "changerait") if essai else "écrit"
+                if not essai:
+                    with open(chemin, "wb") as f:
+                        f.write(octets)
+            print("  %-46s %dx%d  %d Ko  %s"
+                  % (os.path.basename(chemin), im.width, im.height, len(octets) // 1024, etat))
+    print("\n  %d fichiers dans site/assets/media/schemas/, %d %s"
+          % (len(plan) * 2, changes, "à réécrire, rien écrit" if essai else "réécrit(s)"))
     print("  Les coordonnées des points chauds se règlent dans les pages, en %.")
-    return 0
+    return 1 if (essai and changes) else 0
 
 
 if __name__ == "__main__":

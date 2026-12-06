@@ -278,8 +278,13 @@ journal. Celles qui reviennent à chaque étape :
 
 1. Questions UNE À UNE, avec l'outil de question à options cliquables (jamais une liste
    dans le texte), ta recommandation en premier. Toute question passe par cet outil,
-   validations de phase et simples demandes de poursuivre comprises. Chaque étape finit
-   par une question cliquable sur la suite ; quand le prompt de lancement en donne
+   validations de phase et simples demandes de poursuivre comprises. Chacune porte
+   l'avis d'un expert du domaine du cours et celui d'un expert en pédagogie : le
+   contexte et le problème en peu de mots, la pratique du métier, ce qui aide un
+   débutant, les conséquences de chaque proposition, puis la recommandation, justifiée
+   par l'un et par l'autre. L'essentiel tient dans la question cliquable elle-même, que
+   l'auteur voit parfois seule. Chaque étape finit par une question cliquable sur la
+   suite ; quand le prompt de lancement en donne
    l'accord durable, les phases du tronc s'enchaînent sans elle (« Méthode »). Tout en
    français : messages, documents, commits.
 2. Un paramètre rempli s'applique tel quel ; vide, il se déduit des sources ; sinon tu le
@@ -297,10 +302,15 @@ journal. Celles qui reviennent à chaque étape :
    traductions) commence par un exemple ou un témoin, validé par l'auteur.
 5. Git : dépôt {{git.depot}}, privé ; commits au SEUL nom de {{git.auteur}} (git config
    vérifié avant chaque commit), SANS ligne « Co-Authored-By » ni mention d'une IA ; git
-   add par chemins explicites. DEMANDE avant de commiter et pousser, puis, séparément,
-   avant de mettre en ligne.
-6. Secrets (section 2.3) : jamais ouverts, affichés ni demandés ; le .rgignore les cache
-   aux recherches ; tu ne t'authentifies jamais toi-même sur le site en ligne.
+   add par chemins explicites. Avant la question du commit, le compte rendu d'une série
+   de corrections sépare ce qui est appliqué, ce qui dépasse la lettre des décisions et
+   ce qui n'est pas fait, et montre en images les schémas redessinés. DEMANDE avant de
+   commiter et pousser, puis, séparément, avant de mettre en ligne.
+6. Secrets (section 2.3) : jamais ouverts, affichés ni demandés. Le .rgignore les cache
+   aux recherches, sauf à une recherche filtrée (*.json, *.py) ou bornée à un dossier :
+   celle-ci exclut nommément les secrets et les banques privées d'une épreuve, et le
+   dossier d'une banque ne se parcourt qu'en nommant ses fichiers un à un, sans joker du
+   terminal. Tu ne t'authentifies jamais toi-même sur le site en ligne.
 7. Ton : {{cours.ton}}. Aucune date fixe dans le contenu (« Jour 1 », « séance 2 »).
    Vocabulaire stable : chapitre (unité de contenu), séance (demi-journée réelle),
    livrable, version de travail, version finale ; un QCM noté est un livrable.
@@ -320,10 +330,15 @@ journal. Celles qui reviennent à chaque étape :
     Chaque question posée à l'auteur, chaque point resté imprécis et chaque changement
     qu'il demande se notent le jour même dans docs/Registre-pour-le-gabarit.md, avec la
     réponse et leur destination dans le gabarit (CLAUDE.md, § 2, « Le dialogue »). Ils y
-    passent par un prompt de report écrit dans docs/prompts/, que l'auteur colle dans une
-    session ouverte sur le gabarit : la session du cours ne modifie ni ne commite jamais
-    le gabarit. Le prompt de reprise, docs/prompts/01-Prompt-de-reprise.md, se tient à
-    jour avec l'état du travail, aux moments proposés à l'auteur au cadrage (par exemple
+    passent par un prompt de report écrit dans docs/prompts/, que la session du cours
+    remet elle-même à la session du gabarit liée à la sienne, ou à une session qu'elle
+    crée ; l'auteur ne le colle que si l'outil ne le permet pas. La session du cours ne
+    modifie ni ne commite jamais le gabarit. Une règle nouvelle de l'auteur que la
+    session ne peut pas écrire dans le CLAUDE.md du cours (le contrôle des permissions le
+    refuse parfois) vit au registre et dans le prompt de reprise, sous la rubrique « Les
+    règles propres à ce moment », jusqu'à son report. Le prompt de reprise,
+    docs/prompts/01-Prompt-de-reprise.md, se tient à jour avec l'état du travail, aux
+    moments proposés à l'auteur au cadrage (par exemple
     à chaque fin de phase et avant de quitter une session) ; la session qui s'arrête crée
     elle-même la suivante quand l'outil le permet et lui transmet ce prompt, puis dit à
     l'auteur ce qu'elle a transmis.
@@ -492,25 +507,38 @@ Phase 3   Amorçage, référentiel du cas et table de vérité des résultats de
           (docs/02). STOP.
 Phase 4   Squelette, navigation, bascules éventuelles, glossaire.
 Phase 5   Contenus en français, un chapitre à la fois (prompts/03_chapitre.md, relu avec
-          prompts/04_relecture_pedagogique.md). STOP après le premier chapitre (ton,
-          densité, explications des quiz), puis à la fin.
+          prompts/04_relecture_pedagogique.md en deux passes, expert du domaine puis
+          étudiant débutant). STOP après le premier chapitre (ton, densité, explications
+          des quiz), puis à la fin.
 Phase 6   TP et sa correction protégée ................................... module 06
 Phase 7   Évaluations, toutes expliquées. STOP ............................. module 05
+          Puis la lecture adverse de l'ensemble (chapitres, TP, correction, évaluations),
+          en deux passes, par des relecteurs qui n'en ont rien écrit
+          (prompts/04_relecture_pedagogique.md, prompts/16_consigne_sous_agent.md) :
+          leurs constats vont à l'auteur. STOP. Ses corrections passent avant l'écriture
+          des pistes audio.
 Phase 8   Compléments, puis illustrations par Codex ........................ modules 09, 10
-Phase 9   Audio : fiches, témoin, STOP, série .............................. module 04
+Phase 9   Audio : fiches écrites pendant que se font les figures, témoin, STOP, série ;
+          chaque enregistrement attend la figure de sa section ............. module 04
 Phase 10  Langues jumelles, une fois la racine stable ...................... module 01
-Phase 11  Polycopié : témoin, STOP, livret français, puis anglais .......... module 02
+Phase 11  Polycopié : témoin, STOP, livret de la langue racine dès l'arrêt du contenu
+          (pendant la phase 9), celui de chaque jumelle après la phase 10 .. module 02
 Phase 12  Podcasts et diaporamas, puis leurs QR codes dans le livret ....... module 03
 Phase 13  Yparéo et import Livrables. STOP ................................. module 07
 Phase 14  Déploiement : essai à blanc, accord, envoi, contrôle en ligne .... module 08
 Phase 15  Documentation de reprise, tenue depuis la phase 3 : relue et complétée (README,
           docs/00 à 04, guide de maintenance, prompt de reprise), DEMARRER-ICI.md retiré.
 
-Une phase dont le module est inactif se saute. L'ordre est celui qui a fonctionné sur le
-cours de référence : l'anglais traduit un français stable ; le livret reprend les pages des
-deux langues ; NotebookLM tire les podcasts du livret, dont les QR codes annoncent ensuite
-les épisodes. Une mise en ligne suit chaque étape publiable, toujours sur accord
-(module 08).
+Une phase dont le module est inactif se saute. L'ordre est celui qui a fonctionné dans les
+cours de l'auteur. La lecture adverse passe avant l'écriture des pistes, et chaque figure avant
+l'enregistrement de sa section : une piste décrit sa section telle qu'elle sera publiée, et
+une correction faite après l'enregistrement oblige à le refaire. Les scripts des pistes
+s'écrivent pendant que se font les figures. Le livret de la langue racine commence dès que
+le contenu est arrêté, figures comprises, pendant l'enregistrement des pistes, qui ne change
+pas le texte ; celui d'une jumelle attend sa traduction, qui part d'une racine stable.
+NotebookLM tire les podcasts du livret, dont les QR codes annoncent ensuite les épisodes.
+Une mise en ligne suit chaque étape publiable, toujours sur accord (module 08) ; la
+première n'attend pas le livret.
 
 Quand le prompt de lancement en donne l'accord durable, les phases s'enchaînent dans cet
 ordre sans demander par quoi continuer : seuls les STOP et les témoins attendent l'accord
@@ -519,7 +547,12 @@ La documentation de reprise (README.md, guide de maintenance, index des document
 docs/00-Lisez-moi.md) s'écrit dès la phase 3 et se tient à jour à chaque phase : un
 repreneur relance et fait évoluer le cours sans l'auteur. Le prompt de reprise
 (docs/prompts/01-Prompt-de-reprise.md) suit le travail aux moments choisis (règle 10) :
-une nouvelle session reprend avec lui seul.
+une nouvelle session reprend avec lui seul. Elle lit le suivi, constate l'état par les
+contrôles à blanc (--essai), situe le travail en quelques lignes et fait valider son plan
+par une question cliquable. Une transformation mécanique étendue (une renumérotation, par
+exemple) part chez un sous-agent (prompts/16_consigne_sous_agent.md), pendant que se
+posent les questions qui ne touchent pas ses fichiers ; les corrections qui en sortent
+attendent la fin de son travail.
 
 # CONTRÔLES AVANT CHAQUE MISE EN LIGNE
 
@@ -577,6 +610,8 @@ suivant en profite.
 | Des fins de ligne mélangées après une retouche | Le dépôt est en CRLF sous Windows (`core.autocrlf`) | Réécrire chaque fichier avec ses fins de ligne d'origine ; comparer avec `diff --strip-trailing-cr` |
 | Une espace insécable redevenue ordinaire | Un éditeur ou un copier-coller l'a remplacée sans que rien ne se voie | Dans le code, l'écrire par son échappement (`" "`), jamais en caractère |
 | Une page générée qui contredit sa source | Un générateur lancé avant celui dont il lit la sortie | Suivre l'ordre des générateurs (`CLAUDE.md`, § 4), puis leur `--essai` |
+| Un essai à blanc qui a réécrit un fichier pour de bon (décembre 2026) | Le générateur ne connaissait pas `--essai` et l'ignorait | Chaque générateur du gabarit accepte `--essai` ou refuse une option qu'il ne connaît pas ; devant un outil d'une autre origine, lire son aide avant de le lancer |
+| Un fichier généré qui contredit une page retouchée (décembre 2026) | Le générateur relit cette page (un modèle reprend le tableau d'un chapitre), et le tableau des fichiers générés ne nommait que le référentiel | Compter la page relue parmi les sources réelles du générateur (`CLAUDE.md`, § 4) et le relancer après chaque retouche de cette page |
 | Le travail dans une copie du dépôt, les secrets dans une autre | Deux copies de travail du même dépôt | Une seule copie de travail par cours |
 | Un envoi FTPS refusé (« 500 This security scheme is not implemented ») | L'hébergement mutualisé d'OVH | SFTP, par `paramiko` : c'est ce que fait le déployeur du gabarit |
 
@@ -586,6 +621,7 @@ suivant en profite.
 |---|---|---|
 | Un secret affiché dans la sortie d'un outil | Un masquage qui ne connaissait que les guillemets droits | Vérifier un secret sans l'afficher du tout, par sa longueur ou par le commit qui l'a introduit |
 | Un secret trouvé par une recherche | Un filtre de fichiers explicite (`*.json`) passe outre le `.rgignore` | Exclure les secrets nommément, ou ne pas chercher |
+| Des lignes de la banque privée d'une épreuve dans le contexte de la session ou d'un sous-agent (décembre 2026) | Une recherche filtrée sur `*.py` ou bornée à `outils/` passe outre le `.rgignore`, comme un joker du terminal sur le dossier de la banque | Exclure nommément chaque banque d'une recherche qui peut la toucher ; dans son dossier, nommer les fichiers un à un ; chaque consigne de sous-agent le rappelle (`prompts/16_consigne_sous_agent.md`) |
 | Erreur 401 d'ElevenLabs | Une clé révoquée ou mal copiée | Une nouvelle clé, déposée dans `outils/elevenlabs.json`, jamais dans la conversation |
 | L'essai de `nouveau_cours.py --ecraser` qui annonce le remplacement du `deploiement/config.json` que l'auteur avait déposé dans le dossier du cours (décembre 2026) | `nouveau_cours.py --ecraser` recopiait les secrets communs sans regarder si le cours avait déjà les siens | Le script garde désormais tout secret déjà présent, même avec `--ecraser`, et le dit (« déjà dans le cours : gardé tel quel ») ; lire cette ligne dans la sortie de l'essai, avant `--ecraser` |
 
@@ -622,6 +658,8 @@ suivant en profite.
 | Une courbe illisible sur téléphone | Un SVG réduit, aux textes minuscules | Une `viewBox` adaptée et des textes grossis par media query |
 | Deux personnages illustrés qui se ressemblent | Une référence d'image trop proche, la même tenue | Une bible des personnages distinctive, jamais de référence ressemblante |
 | Une adresse d'exemple qui mène chez quelqu'un | Un domaine inventé pour l'exemple | `example.org`, `example.com` ou `example.net`, rien d'autre |
+| Un étudiant qui ne trouve pas un menu de l'outil du TP (décembre 2026) | Un chemin de menu écrit de mémoire ou vu sur une autre version, une rubrique repliée à l'ouverture | Vérifier chaque chemin sur la version installée (à l'écran, ou dans son code et sa traduction, en le disant), nommer l'étape où l'on se perd, et lister les chemins dans le journal des essais de l'outil (module 06) |
+| Un modèle plus pauvre que la réponse attendue, ou qui reprend les identifiants d'un autre document (décembre 2026) | Le modèle et la correction écrits chacun de son côté ; un préfixe (« R1 ») déjà pris par les règles d'un autre document du dossier | Un modèle a au moins la place de la réponse de référence, sans reprendre le préfixe d'un autre document ; comparer chaque modèle à sa correction, colonne par colonne (module 06) |
 
 **L'arabe**
 

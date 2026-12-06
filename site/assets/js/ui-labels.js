@@ -136,6 +136,7 @@ window.UI_LABELS = {
     'erreurs.correct': 'Celui-ci est correct.',
     'erreurs.ailleurs': 'Cherchez ailleurs.',
     'erreurs.toutes': '🎯 Toutes les erreurs sont repérées.',
+    'erreurs.justes': 'Pourquoi les autres phrases sont justes',
 
     /* ---- appariement ---- */
     'match.consigne': 'Associez chaque élément',
@@ -377,6 +378,7 @@ window.UI_LABELS = {
     'erreurs.correct': 'This one is correct.',
     'erreurs.ailleurs': 'Look elsewhere.',
     'erreurs.toutes': '🎯 All the errors have been spotted.',
+    'erreurs.justes': 'Why the other sentences are right',
 
     /* ---- matching ---- */
     'match.consigne': 'Match each item',
@@ -621,6 +623,7 @@ window.UI_LABELS = {
     'erreurs.correct': 'هذه العبارة صحيحة.',
     'erreurs.ailleurs': 'ابحثوا في موضع آخر.',
     'erreurs.toutes': '🎯 تمّ تحديد جميع الأخطاء.',
+    'erreurs.justes': 'لماذا العبارات الأخرى صحيحة',
 
     /* ---- appariement ---- */
     'match.consigne': 'اربطوا كلّ عنصر بما يقابله',

@@ -36,9 +36,10 @@ LES FICHIERS WORD ne se publient jamais (décision de l'auteur du 23 novembre
 poste, mènerait en ligne à une page d'erreur ; il est signalé, que le fichier
 existe ou non. On propose le PDF.
 
-LES RENVOIS « POUR APPROFONDIR » des quiz sont écrits dans le JavaScript des
-pages, en paires ["libellé", "adresse"] : aucun href ne les porte. Ils sont
-contrôlés à part, fichier ET ancre : un renvoi vers le bon chapitre mais la
+LES RENVOIS « POUR APPROFONDIR » des quiz, des révélations, des scénarios et
+des chasses à l'erreur sont écrits dans le JavaScript des pages, en paires
+["libellé", "adresse"] : aucun href ne les porte. Ils sont contrôlés à part,
+fichier ET ancre : un renvoi vers le bon chapitre mais la
 mauvaise section ne se voit qu'en cliquant, et l'étudiant qui clique arrive en
 haut d'une page sans savoir où lire. Les adresses externes (https://) ont été
 ouvertes à leur ajout : elles sont comptées, pas revisitées.

@@ -1,8 +1,9 @@
 # Prompt : expliquer chaque proposition d'un quiz
 
 > **Quand l'utiliser.** Pour toute question à choix du cours : points de contrôle des
-> chapitres (`RDCX.checkpoint`), mini-quiz de fiches, QCM d'entraînement. À lancer dès
-> qu'une question est écrite, ou en lot sur des questions existantes.
+> chapitres (`RDCX.checkpoint`), révélations (`RDCX.reveal`), scénarios (`RDCX.branch`),
+> chasses à l'erreur (`RDCX.spotError`), mini-quiz de fiches, QCM d'entraînement. À lancer
+> dès qu'une question est écrite, ou en lot sur des questions existantes.
 
 ---
 
@@ -40,6 +41,28 @@ renvoi vers « le chapitre 3 » ne sert à rien : il faut la section, le schéma
   dans le gabarit, `_modele.html` dans un cours créé).
 - Dans le pied de l'explication, le moteur nomme la bonne réponse par sa lettre et marque
   « votre choix » dans la liste : rien à écrire pour cela.
+- Les autres moteurs prennent les mêmes renvois `approfondir`. La révélation les montre avec
+  la réponse. Le scénario montre ceux d'une étape sous sa conséquence, qui dit déjà pourquoi
+  le choix est bon ou risqué, et ceux du scénario dans son bilan. La chasse à l'erreur les
+  montre dans son bilan, où chaque phrase juste dit aussi, par son `pourquoi`, pourquoi elle
+  l'est : l'étudiant qui trouve les erreurs du premier coup ne clique jamais les phrases
+  justes, et il doit pouvoir lire ce qui les rend justes.
+
+## La longueur des propositions
+
+Un étudiant qui hésite choisit la proposition la plus longue et la plus détaillée, et il a
+souvent raison : la bonne réponse est celle qu'on a pris le plus de soin à écrire. La règle
+vaut pour toute question à choix, des points de contrôle au QCM papier (prompts 07 et 08) :
+
+- **La mesure** : en caractères, balises ôtées.
+- **Le seuil** : la bonne réponse reste sous 110 % de la plus longue des mauvaises.
+- **La méthode** : quand elle dépasse, un leurre reçoit la raison qu'avancerait un débutant
+  qui se trompe, pour une longueur comparable, ou la bonne réponse se resserre. Le
+  « pourquoi » de ce leurre répond alors à cette raison. Un exemple se montre d'abord à
+  l'auteur ; la série suit son accord.
+- **Une banque** (QCM d'entraînement, QCM papier) suit en plus la fréquence : la part des
+  questions où la bonne réponse est la plus longue reste proche du hasard (prompt 07,
+  « Rapport d'équilibre »).
 
 ---
 
@@ -54,8 +77,11 @@ l'explication existante, la page ou la fiche où elle se trouve).
 SOURCES : la page ou la fiche de la question, le chapitre qui enseigne la notion, et les
 documents de sources/. Tes explications doivent s'accorder avec elles et avec
 l'explication existante, sans jamais les contredire. Aucun fait, aucun chiffre nouveau :
-seulement ceux de la question ou du cours. Les interdits du cours s'appliquent :
-{{INTERDITS_DU_COURS}}.
+seulement ceux de la question ou du cours. Une explication ou une proposition n'affirme
+rien de plus que le passage qu'elle cite en renvoi ; si la question en dit plus, ou autre
+chose, signale l'écart au lieu de l'écrire. Un fait daté (la fin du support d'un produit,
+un tarif, le programme d'un éditeur) ne s'écrit que s'il figure dans le cours avec sa
+source. Les interdits du cours s'appliquent : {{INTERDITS_DU_COURS}}.
 
 POUR CHAQUE PROPOSITION ÉCARTÉE (« pourquoi ») :
 - Une phrase, deux au plus ; 50 à 330 caractères (viser 100 à 220).
@@ -81,7 +107,10 @@ d'écrire (les id des h2, h3 et figures).
 VÉRIFIE avant de rendre : chaque « pourquoi » a autant d'entrées que de propositions, la
 case de la bonne réponse est vide, les autres non ; chaque renvoi pointe un fichier et une
 ancre qui existent (python3 outils/verifier_liens.py le contrôle) ; aucune adresse
-externe nouvelle sans l'avoir ouverte.
+externe nouvelle sans l'avoir ouverte. Mesure chaque proposition en caractères, balises
+ôtées : quand la bonne réponse dépasse 110 % de la plus longue des mauvaises, propose un
+leurre qui avance la raison d'un débutant qui se trompe, ou une bonne réponse resserrée,
+sans l'appliquer.
 
 LIVRE : les données prêtes à coller, question par question, puis la liste des questions
 dont l'énoncé ou la réponse te paraît ambigu. Signale-les, ne les modifie pas.

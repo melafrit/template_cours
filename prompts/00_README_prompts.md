@@ -2,7 +2,7 @@
 
 > **Quand l'utiliser :** au tout début, avant d'écrire le moindre prompt à Claude. C'est la carte du dossier `prompts/`. Lisez-la une fois, puis revenez-y comme aiguillage entre deux étapes.
 
-Ce dossier contient **le prompt paramétrable** de création d'un cours et **ses modules**, et **seize prompts de production** qui, enchaînés dans l'ordre, permettent de fabriquer **avec Claude** un site de cours pédagogique complet, hors-ligne et (si on le veut) bilingue FR/EN, à partir du template de ce dépôt.
+Ce dossier contient **le prompt paramétrable** de création d'un cours et **ses modules**, et **dix-sept prompts de production** qui, enchaînés dans l'ordre, permettent de fabriquer **avec Claude** un site de cours pédagogique complet, hors-ligne et (si on le veut) bilingue FR/EN, à partir du template de ce dépôt.
 
 ---
 
@@ -62,7 +62,8 @@ Suivez l'ordre. Vous pouvez itérer à l'intérieur d'une phase (régénérer un
 > *On rédige le cœur du cours, chapitre par chapitre, avec le vocabulaire associé.*
 
 - **`03`** Rédaction d'un chapitre (accroche, objectifs, contenu, exemples, « à retenir »).
-- **`04`** Relecture pédagogique d'un chapitre.
+- **`04`** Relecture pédagogique en deux passes (expert du domaine, puis étudiant débutant), par un relecteur qui n'a pas écrit le passage ; elle rend des constats, que l'auteur tranche avant toute correction.
+- **`16`** Consigne type d'un sous-agent : la lecture adverse, une renumérotation, tout travail confié à un agent.
 - **`06`** Glossaire (termes, définitions, exemples → info-bulles) ; **`06b`** « Où en parle-t-on ? ».
 
 ### Phase 3 · Évaluation & activités
@@ -93,7 +94,7 @@ Suivez l'ordre. Vous pouvez itérer à l'intérieur d'une phase (régénérer un
 | **01** | `01_cadrage_maitre.md` | Cadrer le cours en interrogeant l'auteur **question par question**. | Sujet, documents de référence, réponses | **Fiche de cadrage**, plan du site, feuille de route |
 | **02** | `02_plan_syllabus.md` | Bâtir le plan complet : chapitres, sections, objectifs, progression. | Fiche de cadrage, sources | Syllabus + ancres de navigation |
 | **03** | `03_chapitre.md` | Rédiger un chapitre prêt à intégrer. | Plan, sources, n° de chapitre | Chapitre HTML, dans la langue racine |
-| **04** | `04_relecture_pedagogique.md` | Relire un chapitre : exactitude, progression, clarté, fidélité aux sources. | Chapitre, sources | Corrections et lacunes signalées |
+| **04** | `04_relecture_pedagogique.md` | Relire en deux passes, expert du domaine puis étudiant débutant. | Pages, sources, décisions du cours | Constats en JSON Lines, relus par `outils/verifier_constats.py` |
 | **05** | `05_activites_interactives.md` | Concevoir des activités adaptées au sujet. | Cadrage, chapitres, fil rouge | Activités prêtes à monter |
 | **06** | `06_glossaire.md` | Produire le glossaire et ses info-bulles. | Chapitres, cadrage | Termes, définitions, exemples |
 | **06b** | `06b_glossaire_ou_en_parle_t_on.md` | Relier chaque terme à tous les endroits qui l'emploient. | Glossaire, pages publiées | La liste « Où en parle-t-on ? » juste pour le cours : alias, sens écartés, pages exclues |
@@ -106,6 +107,7 @@ Suivez l'ordre. Vous pouvez itérer à l'intérieur d'une phase (régénérer un
 | **13** | `13_accessibilite_qa.md` | Auditer l'accessibilité et la qualité. | Site assemblé | Corrections, puis vérification au navigateur |
 | **14** | `14_capsules_audio.md` | Écrire les capsules audio pour Eleven v4. | Pages, schémas, sources | Fiche `docs/prompts/Capsules_*.md`, témoin désigné |
 | **15** | `15_explications_quiz.md` | Expliquer chaque proposition d'un quiz. | Questions, pages, ancres | `pourquoi` + `approfondir` par question |
+| **16** | `16_consigne_sous_agent.md` | Confier un travail à un sous-agent sans rien exposer. | La tâche, ses fichiers, les décisions | Une consigne écrite, puis le contrôle du travail rendu |
 
 > **Lecture du tableau :** chaque ligne consomme les sorties des lignes au-dessus d'elle. La **fiche de cadrage** (01) est l'entrée commune à presque tout.
 

@@ -58,7 +58,7 @@ Vos livrables atterrissent dans cette structure (déjà créée, vide au départ
 
 ```
 template_cours/
-├── prompts/        ← le prompt paramétrable, ses modules et les seize prompts de production
+├── prompts/        ← le prompt paramétrable, ses modules et les dix-sept prompts de production
 ├── docs/           ← ce guide + votre fiche de cadrage
 ├── site/
 │   ├── index.html              ← page d'accueil
@@ -193,12 +193,12 @@ Le pipeline se déroule en **quatre phases**. Vous pouvez itérer à l'intérieu
 - **Ce que Claude renvoie :** un **chapitre complet en HTML**, prêt à coller dans une page du template : accroche motivante, objectifs, sections avec encadrés, exemples reliés au fil rouge, termes de glossaire mis en évidence, encadré « À retenir ». Le chapitre s'écrit dans la langue racine ; ses jumelles (anglais, arabe) viennent une fois la racine stable (site miroir, module 01).
 - **Intégration :** complétez le squelette de chapitre que `nouveau_cours.py` a créé dans `site/chapitres/`, sur le modèle du chapitre vitrine `_modele.html`, et collez-y le bloc HTML. Vérifiez que les ancres de section correspondent au sous-menu de navigation. Répétez pour chaque chapitre.
 
-### `04_relecture_pedagogique.md` · Relecture & amélioration
+### `04_relecture_pedagogique.md` · Relecture en deux passes
 
-- **Quand :** après avoir rédigé un chapitre (brouillon ou version « presque finie »), ou sur un contenu existant à remettre à niveau. Sert aussi d'audit qualité avant publication.
-- **À préparer :** le texte du chapitre à relire + les `{{DOCUMENTS_DE_REFERENCE}}` pour vérifier les faits.
-- **Ce que Claude renvoie :** une relecture critique sur la clarté, la motivation, l'**exactitude des faits/dates/références**, la progression, les exemples et l'équilibre, avec des propositions d'amélioration ciblées, **avant** réécriture.
-- **Intégration :** appliquez les corrections retenues directement dans le HTML du chapitre concerné dans `site/chapitres/`. Bouclez `03` → `04` autant de fois que nécessaire jusqu'à stabilisation du chapitre.
+- **Quand :** à la fin de chaque phase de contenu (chapitres, TP, évaluations), puis pour la lecture adverse de l'ensemble, avant l'écriture des pistes audio.
+- **À préparer :** le lot de fichiers à relire, les `{{DOCUMENTS_DE_REFERENCE}}`, les décisions du cours à ne pas rouvrir et les lacunes connues de la bibliographie.
+- **Ce que Claude renvoie :** un relecteur qui n'a pas écrit les passages les lit d'abord en **expert du domaine** (cohérence, sources, faits datés, exemples et correction), puis en **étudiant débutant** (clarté, définitions, progression). Il rend des **constats** en JSON Lines (fichier, ancre, passe, type, gravité, citation exacte, constat, proposition, source) et ne réécrit rien. `outils/verifier_constats.py` retrouve chaque citation dans son fichier.
+- **Intégration :** les constats vont à l'auteur, qui tranche ; la session qui a écrit les passages applique ses décisions, puis relance les générateurs et les contrôles. Pour des sous-agents, la consigne type est `16_consigne_sous_agent.md`.
 
 ### `06_glossaire.md` · Glossaire bilingue + info-bulles
 

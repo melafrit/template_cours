@@ -528,7 +528,7 @@ window.GLOSSARY_EMPLOIS = {
    },
    {
     "a": "",
-    "n": 1,
+    "n": 2,
     "p": "cours.html",
     "page": "Sommaire du cours",
     "section": ""
@@ -722,7 +722,7 @@ window.GLOSSARY_EMPLOIS = {
    },
    {
     "a": "",
-    "n": 3,
+    "n": 2,
     "p": "cours.html",
     "page": "Sommaire du cours",
     "section": ""
