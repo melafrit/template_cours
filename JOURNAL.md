@@ -9,6 +9,151 @@
 
 ---
 
+## 6 décembre 2026 · la lecture adverse, l'avis des deux experts et le polycopié par défaut, reportés d'un cours (`662f397`)
+
+Troisième report du registre pour le gabarit d'un cours, le même jour que le précédent : les réponses Q28 à Q63 (sauf
+Q32, reportée avec `e424317`), les consignes M12 à M15 et six pièges. La session du cours a écrit le prompt de report
+et l'a remis elle-même à cette session, ouverte sur le gabarit, comme le veut désormais la consigne M15. Cette session
+n'a lu du cours que ce prompt et les cinq fichiers qu'il nommait, et n'y a rien écrit. Quinze points sont allés à
+l'auteur, un à la fois, chacun avec l'avis d'un expert du domaine et d'un expert en pédagogie ; il a retenu chaque
+fois l'option recommandée.
+
+### Le travail (`662f397`)
+
+- **La lecture adverse en deux passes (M12, Q57).** `CLAUDE.md` la pose pour tout cours : d'abord en expert du
+  domaine, pour des informations justes et à jour, puis en étudiant débutant, pour tout comprendre à la première
+  lecture, par des relecteurs qui n'ont pas écrit les passages et dont les constats reviennent à l'auteur avant toute
+  correction. Décision de l'auteur, elle devient le jalon de la phase 7 du tronc, après les évaluations : la lecture
+  de l'ensemble, un STOP, puis ses corrections, avant l'écriture des pistes. Chaque chapitre se relit aussi en deux
+  passes dès sa rédaction. `prompts/04_relecture_pedagogique.md` est réécrit sur ce modèle (bloc à copier,
+  paramètres, rubriques de l'expert et du débutant, modèles comparés à leur correction). Décision de l'auteur, son
+  livrable est un fichier de constats `.jsonl`, que relit `outils/verifier_constats.py`, nouveau : il refuse un
+  constat incomplet, une citation introuvable dans le fichier qu'elle cite, et tout fichier caché par le
+  `.rgignore`, sans l'ouvrir. Décision de l'auteur encore, `prompts/16_consigne_sous_agent.md`, nouveau, donne la
+  consigne type d'un sous-agent : cinq rubriques, les fichiers jamais ouverts nommés un à un, et deux tâches types
+  (la lecture adverse, une renumérotation). Le GUIDE, le README des prompts, la skill de création, son déroulé et
+  la CHECKLIST les reprennent.
+- **L'avis de deux experts dans chaque question (M13).** Toute question à l'auteur porte l'avis d'un expert du
+  domaine du cours et celui d'un expert en pédagogie (le contexte en peu de mots, la pratique du métier, ce qui aide
+  un débutant, les conséquences de chaque proposition), et sa recommandation, en premier, se justifie par l'un et
+  par l'autre. `CLAUDE.md`, le tronc et la skill le disent. Décision de l'auteur, le générateur en fait une case à
+  part (`avis_expert`), cochée dans les valeurs neutres.
+- **Le prompt de report remis par la session du cours (M15).** La session du cours remet elle-même son prompt de
+  report à la session du gabarit liée à la sienne, ou en crée une ; l'auteur ne le colle que si l'outil ne le permet
+  pas. `CLAUDE.md`, le tronc, la skill et le rappel « registre » du générateur le disent. Le tronc ajoute qu'une
+  règle nouvelle que la session ne peut pas écrire dans le `CLAUDE.md` du cours vit au registre et dans le prompt
+  de reprise, sous « Les règles propres à ce moment », jusqu'à son report.
+- **Le polycopié par défaut (M14, Q62).** Décision de l'auteur, le défaut s'écrit : `cours.exemple.json` active le
+  bloc « livret », avec le glossaire qu'il demande, et le générateur coche le module 02. Un ancien `cours.json`, qui
+  ne nomme pas le bloc, ne le reçoit pas (`BLOCS_INACTIFS_PAR_DEFAUT` reste), car sa page resterait vide dans le
+  menu. Décision de l'auteur, le livret de la langue racine commence dès l'arrêt du contenu, pendant
+  l'enregistrement des pistes, et celui d'une jumelle après sa traduction ; la première mise en ligne ne l'attend
+  pas. Le module 02, le tronc, la CHECKLIST, le mode d'emploi du générateur et sa rubrique « Prêt pour le Jour 1 »
+  le reprennent.
+- **L'ordre de l'audio (Q57, Q61).** Une piste s'enregistre après la lecture adverse du contenu qu'elle décrit et
+  ses corrections, et après les figures de sa section ; ses fiches s'écrivent pendant que se font les figures. Le
+  tronc, les modules 04 et 10, la CHECKLIST et le calendrier de l'audio du générateur le disent. Le module 10 sépare
+  aussi deux familles de figures : les images générées, sans texte ni chiffre, et les graphiques chiffrés, tracés
+  par un script du cours qui lit le référentiel.
+- **Aucun commentaire publié ne nomme un script.** Décision de l'auteur, la règle vaut pour tout cours créé :
+  `verifier_tirets.py` signale un commentaire HTML qui nomme un script, hors des passages propres au gabarit, et
+  `hreflang.py` écrit un marqueur qui ne le nomme plus (il reconnaît l'ancien et le remplace). Les commentaires
+  publiés qui en nommaient un (le marqueur de 33 pages, l'encadré du podcast, les pages Podcasts et Polycopié,
+  l'accueil) sont réécrits, comme celui de l'accueil d'un cours créé, que `tester_nouveau_cours.py` contrôle.
+- **La longueur des propositions (Q56).** Décision de l'auteur, la règle vaut partout : la bonne réponse reste sous
+  110 % de la plus longue des mauvaises, en caractères, balises ôtées ; au-delà, un leurre reçoit la raison
+  qu'avancerait un débutant qui se trompe, ou la bonne réponse se resserre, sur un exemple d'abord. Le prompt 15 la
+  pose, et les prompts 07, 08 et 13, le module 05 et la skill du QCM y renvoient ; l'audit de fréquence du prompt 07
+  reste.
+- **Les prompts 03 et 15 (Q40, Q45, Q52).** Décision de l'auteur, ces deux fichiers les reçoivent. Le prompt 15 dit
+  qu'une explication n'affirme rien de plus que le passage qu'elle cite en renvoi, et qu'un fait daté ne s'écrit que
+  s'il figure dans le cours avec sa source. Le prompt 03 dit qu'une convention tirée du fil rouge se présente comme
+  telle, avec ce qu'une autre organisation en ferait.
+- **Des renvois « Pour approfondir » dans trois moteurs de plus.** Décision de l'auteur, sans le classificateur de
+  `tools.js` : la révélation montre ses renvois (`approfondir`) avec la réponse, le scénario ceux d'une étape sous
+  sa conséquence et les siens dans son bilan, la chasse à l'erreur les siens dans son bilan, où chaque phrase juste
+  dit aussi pourquoi elle l'est (`erreurs.justes`, en trois langues). `verifier_liens.py` contrôle ces renvois, les
+  prompts 05 et 15 les décrivent, et le chapitre vitrine les emploie dans ses trois langues.
+- **Les cartes « Ressources » du sommaire.** Décision de l'auteur, un fragment, `cartes-ressources`, que
+  `outils/accueil.py` écrit d'après `COURSE.resources` (l'icône, le libellé et une phrase par langue, `desc`), dans
+  `cours.html` et sa jumelle. Le sommaire de la démonstration gagne les cartes du polycopié, des fiches, des
+  podcasts et du générateur de prompt, et `nouveau_cours.py` donne sa phrase à chaque ressource d'un cours créé.
+- **Les générateurs.** Décision de l'auteur, le travail se fait dans le gabarit : `generer_playlist.py` et
+  `generer_schemas_demo.py` gagnent `--essai`, et sept scripts refusent une option inconnue au lieu de l'ignorer et
+  d'écrire pour de bon (ces deux-là, `generer_medias.py`, `generer_nav_sections.py`, `publier_generateur.py`,
+  `tools/generate_qcm_papier.py` et `docs/generate_questions_oral.py`). `nouveau_cours.py` lance aussi
+  `generer_playlist.py` à la création, pour que son essai dise la liste de lecture à jour. `CLAUDE.md` (§ 4) ajoute
+  qu'une page relue par un générateur compte parmi ses sources réelles.
+- **La charge d'un jour.** Décision de l'auteur, le contrôle se fait maintenant : `outils/seances.py` accepte un
+  temps d'atelier par séance (`temps_atelier`, en minutes) et une priorité par livrable (`priorite`). Un jour dont
+  la lecture des chapitres et les ateliers dépassent les séances se signale, sauf si chaque livrable dû ce jour-là
+  reprend sa priorité mot pour mot dans ses consignes. Les modules 06 et 07 le disent, et `tester_nouveau_cours.py`
+  le rejoue.
+- **Le TP et ses modèles.** Décision de l'auteur, le journal des essais de l'outil du TP se tient dans `docs/` dès le
+  premier essai, avec la version, la date, le chemin de menu vu sur la version installée et l'étape où l'on se perd.
+  Le module 06 ajoute le temps conseillé de chaque partie, accordé au temps d'atelier, une correction qui justifie
+  chaque valeur tirée d'une grille par le libellé qu'elle applique, les règles des modèles Excel (un nombre et son
+  unité dans une colonne « Unité », un poids en pourcentage), la place de la réponse de référence, un préfixe propre
+  à chaque document, et la comparaison de chaque modèle avec sa correction, colonne par colonne, que la lecture
+  adverse refait.
+- **Les six pièges.** `CLAUDE.md`, la règle 6 du tronc et la consigne type disent qu'une recherche filtrée (`*.py`,
+  `*.json`) ou bornée à un dossier passe outre le `.rgignore` : elle exclut nommément les secrets et les banques
+  privées, et le dossier d'une banque se parcourt en nommant ses fichiers un à un. Décision de l'auteur, quatre
+  lignes rejoignent les tableaux des pièges du tronc, deux pour les générateurs (l'essai à blanc qui écrivait, la
+  page qu'un générateur relit) et deux pour le contenu (le chemin de menu de l'outil du TP, le modèle face à sa
+  correction). Une cinquième accompagne la règle du `.rgignore`, et le piège de la renumérotation va au module 06 et
+  à la consigne type.
+- **La méthode.** Le tronc reprend la façon de reprendre une session (lire le suivi, constater l'état par les essais
+  à blanc, faire valider son plan), le compte rendu d'une série de corrections (ce qui est appliqué, ce qui dépasse
+  la lettre des décisions, ce qui n'est pas fait, les schémas redessinés en images) et le sous-agent d'une
+  transformation mécanique étendue, pendant que se posent les questions qui ne touchent pas ses fichiers. « Levier »
+  rejoint les mots proscrits de `CLAUDE.md`.
+- **Au passage.** `generer_playlist.py` écrit sa sortie en UTF-8, comme les autres générateurs (voir « Vérifié »).
+  `verifier_constats.py`, relu avant le commit, contrôle aussi la casse, la lettre de lecteur et le fichier réel d'un
+  lien symbolique. `glossaire-emplois.js` suit les nouvelles cartes du sommaire, et ARCHITECTURE décrit les moteurs,
+  la phrase des ressources et l'`--essai` des générateurs.
+
+### Vérifié
+
+- Les contrôles de `CLAUDE.md` (§ 6) : `verifier_i18n.py`, `verifier_contraste.py` (cinq palettes),
+  `verifier_liens.py` (renvois des nouveaux moteurs compris) et `verifier_interdits.py` ne signalent rien ;
+  `verifier_tirets.py` lit 69 fichiers, sans tiret, numérotation à zéro ni commentaire qui nomme un script ;
+  `generer_nav_sections.py`, `generer_fragments.py` (56 fragments dans 17 pages), `glossaire_emplois.py`,
+  `generer_medias.py`, `generer_filieres.py` et `generer_playlist.py` se disent à jour ; `seances.py` et
+  `sessions.py` sont cohérents. En site miroir, `verifier_parite.py` (17 pages, aucun écart), `generer_langues.py`
+  et `hreflang.py` (33 pages) n'ont rien à faire, et `podcasts.py` ne trouve aucun défaut.
+- `python3 tester_nouveau_cours.py`, avec ses trois cas nouveaux (les commentaires de l'accueil, la charge d'un jour,
+  le polycopié par défaut), `deploiement/tester_deployer.py` et `outils/proprietes_documents.py --essai` : tous les
+  cas conformes. `node generateur/essai_generateur.js` passe ses onze cas, exigences de M12 à M15 comprises, et
+  `publier_generateur.py --essai` dit la copie à jour.
+- `outils/verifier_constats.py`, sur un fichier d'essai hors du dépôt, refuse les huit constats prévus (champ vide,
+  valeur hors liste, citation trop courte ou introuvable, chemin hors du dépôt, ligne qui n'est pas du JSON, deux
+  secrets) sans ouvrir aucun secret. Sa relecture a montré que, sous Windows, un chemin en autre casse
+  (« Docs/Acces.json ») ou précédé d'une lettre de lecteur (« C:docs/acces.json ») passait le contrôle du
+  `.rgignore`. Le défaut corrigé, un second essai refuse ces chemins piégés sans les ouvrir.
+- Une création réelle, depuis une copie du gabarit, sans secret ni `PYTHONIOENCODING` : un essai a reproduit l'échec
+  de la lecture de la sortie de `generer_playlist.py`, écrite dans l'encodage local de Windows quand
+  `nouveau_cours.py` la lit en UTF-8. Le générateur corrigé, la création aboutit : le livret est actif et sa page au
+  menu, les contrôles du cours sont verts, hors les huit durées à renseigner que signale
+  `generer_fragments.py --essai`, et la liste de lecture se dit à jour. La copie a été supprimée ensuite.
+  `nouveau_cours.py --essai` s'arrête, comme prévu, sur le dossier de sortie de `cours.json`, qui n'est pas vide.
+- Au navigateur, le chapitre vitrine (les renvois de la révélation, de la chasse à l'erreur et du scénario, le bilan
+  des phrases justes), puis à 375 px en thème sombre ; le sommaire, en français à 1280 px en thème clair et en
+  anglais à 375 px en thème sombre. Aucun débordement, console vide.
+- Les lignes ajoutées ne nomment aucun cours ni aucun chemin absolu, et n'ont aucun tiret cadratin ; le seul « – »
+  est celui que cite le commentaire de `verifier_tirets.py` dans `CLAUDE.md` (§ 6).
+- Non fait : hors du périmètre de ce report, Q64 à Q71, M16 et le septième piège, venus après ce prompt ; Q25 et
+  Q26 attendent toujours le témoin du cours. Au registre (« Ouvert »), avec l'accord de l'auteur : le classificateur
+  de `tools.js`, les renvois des chapitres 2 et 3 de la démonstration, le bilan vide d'un scénario sans conclusion,
+  le bouton du thème des pages anglaises, `generer_schemas_demo.py` dans un cours créé, l'avertissement des
+  squelettes qui nomme `nouveau_cours.py`, le libellé « Glossaire bilingue » d'un cours en français seul, le
+  contrôle des épingles, le générateur de graphiques et l'indice de longueur, à reprendre d'un cours. Les deux
+  images du chapitre 1 que `generer_schemas_demo.py --essai` dit changées sur ce poste ne sont pas redessinées : un
+  schéma validé ne se rend pas sur un autre poste sans l'accord de l'auteur. Le § 6 de `CLAUDE.md` garde ses douze
+  contrôles, et ARCHITECTURE ne décrit pas encore `verifier_constats.py` ni la consigne type.
+
+---
+
 ## 6 décembre 2026 · cinq consignes de l'auteur reportées d'un cours (`e424317`)
 
 Demande de l'auteur, le 5 décembre 2026, dans le registre pour le gabarit d'un cours (consignes M7 à M11, réponses

@@ -147,6 +147,15 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 6 décembre · la lecture adverse, l'avis des deux experts et le polycopié par défaut
+> Le troisième report du registre d'un cours (réponses Q28 à Q63 sauf Q32, consignes M12 à M15, six pièges) : la
+> lecture adverse en deux passes, jalon de la phase 7 avant l'audio, avec sa consigne de sous-agent
+> (`prompts/16_consigne_sous_agent.md`) et le contrôle de ses constats (`outils/verifier_constats.py`) ; l'avis d'un
+> expert du domaine et d'un expert en pédagogie dans chaque question ; le prompt de report que la session du cours
+> remet elle-même ; le polycopié actif par défaut ; la bonne réponse sous 110 % de la plus longue des mauvaises ;
+> des renvois « Pour approfondir » dans trois moteurs de plus ; les cartes « Ressources » du sommaire écrites par un
+> fragment ; `--essai` dans chaque générateur, et une option inconnue refusée ; le contrôle de charge des journées
+> (`662f397`). Le reste attend l'accord de l'auteur (« Ouvert », ci-dessous).
 > ### 🆕 6 décembre · cinq consignes reportées d'un cours
 > Le registre d'un cours a demandé cinq règles, que le gabarit porte désormais : le gabarit se modifie dans sa
 > propre session, par un prompt de report ; le prompt de reprise, que `nouveau_cours.py` crée à remplir ; les
@@ -354,6 +363,27 @@ Les lots, dans l'ordre validé :
 
 ## 🛠️ Ouvert — dans le gabarit
 
+**Le report du 6 décembre 2026, suite** (`662f397`, réponses Q28 à Q63 sauf Q32, consignes M12 à M15 et six
+pièges du registre d'un cours) : ses règles sont dans le gabarit, et ses leçons pour des pièces déjà ouvertes
+s'inscrivent plus bas, à leur place. Restent, relevés en chemin, chacun avec l'accord de l'auteur :
+
+- **Le classificateur de `tools.js`** n'a toujours qu'un champ `why`, sans renvois « Pour approfondir » : la
+  révélation, le scénario et la chasse à l'erreur en ont reçu (`approfondir`), lui non, sur décision de l'auteur
+  (relevé du lot 7, plus bas).
+- **Les chapitres 2 et 3 de la démonstration** : la chasse à l'erreur du chapitre 2, la révélation et le scénario du
+  chapitre 3 n'ont pas encore leurs renvois « Pour approfondir », que la règle demande depuis le 6 décembre ; seule la
+  vitrine (chapitre 1, et sa jumelle anglaise) les porte.
+- **Le bloc final d'un scénario** (`RDCX.branch`) affiche un encadré vide quand le scénario n'a ni `conclusion` ni
+  `approfondir` à son niveau, comme celui du chapitre 1 de la démonstration.
+- **Le bouton du thème des pages anglaises** porte `aria-label="Thème"` dans les douze pages de `site/en/`, et
+  aucun script ne le traduit : un lecteur d'écran l'annonce en français.
+- **`outils/generer_schemas_demo.py` part dans chaque cours créé** : lancé sans `--essai`, il y dessinerait les
+  schémas de la démonstration dans `site/assets/media/schemas/`.
+- **Les squelettes de chapitres** d'un cours créé disent, dans leur texte visible, qu'ils viennent de
+  `nouveau_cours.py` (`AVERTISSEMENT_SQUELETTE`), alors qu'une page publiée ne nomme aucun script.
+- **« Glossaire bilingue »**, le libellé que `nouveau_cours.py` donne à la carte et au menu du glossaire, reste tel
+  quel dans un cours en français seul : juste si son glossaire garde les termes anglais, à changer sinon.
+
 **Le report du 6 décembre 2026** (`e424317`, consignes M7 à M11 et réponses Q20 à Q27 du registre d'un cours) : les
 cinq règles sont dans le gabarit. Restent, chacun avec l'accord de l'auteur :
 
@@ -387,7 +417,13 @@ l'accord de l'auteur :
   deux générateurs (l'entraînement, la correction publique à deux niveaux). Le moteur du gabarit note en CBM.
 - **La rubrique « Modèles de document »**, que le module 06 annonce comme une reprise : la page du menu, la
   génération des modèles vierges d'après le référentiel, leur envoi par le déployeur (`MODELES_PUBLIES`) et
-  l'exception de `verifier_liens.py` pour leur dossier.
+  l'exception de `verifier_liens.py` pour leur dossier. Le report du 6 décembre (`662f397`) y ajoute deux
+  leçons. Le générateur des modèles écrit toute donnée chiffrée comme un nombre, l'unité dans une colonne « Unité »
+  ou dans le format de la cellule, et un contrôle refuse un modèle Excel dont une cellule de données mêle un
+  chiffre et son unité, où une formule rendrait #VALEUR! (Q53 ; dans le cours, `generer_modeles.py`,
+  `avec_unite()` et `controle_nombres()`) ; les identifiants d'un modèle ne reprennent pas le préfixe d'un autre
+  document du dossier (des risques numérotés 1, 2, 3, et non R1 comme les règles). Un contrôle compare chaque
+  modèle à la correction qui lui répond, colonne par colonne (Q59, Q63), dont le module 06 pose déjà la règle.
 - **Le QCM papier** : son moteur (ordre des questions, lettre des bonnes réponses, note), ses documents Word, son
   audit des biais et le contrôle des banques entre elles vivent dans des cours ; `tools/generate_qcm_papier.py` et
   des documents du gabarit renvoient encore aux fichiers du QCM en ligne. La rédaction des questions par lots (un
@@ -400,19 +436,33 @@ l'accord de l'auteur :
   interdit tombe par hasard : un cours a cessé de lire ces blocs, ne compte plus un nombre collé à une lettre ni la
   tranche d'un nombre plus grand, et tolère le reste occurrence par occurrence (`TOLERES`). Les termes que les
   chapitres ajoutent au glossaire (trois au plus par chapitre, un pluriel ou un sigle écrit dans `GLOSSARY_CURATED`
-  et rattaché par `GLOSSARY_ALIASES`) n'ont pas de règle dans le tronc.
+  et rattaché par `GLOSSARY_ALIASES`) n'ont pas de règle dans le tronc. Le report du 6 décembre (`662f397`) y
+  ajoute trois leçons. `verifier_composants.py` tient la règle de la longueur (Q56) : dans chaque question à choix
+  d'un chapitre, lue telle que la page l'appelle, chaque étape d'un scénario comprise, la bonne réponse reste sous
+  110 % de la plus longue des mauvaises, en caractères, balises retirées (`ECART_MAX`, `longueur()`, `appels_de()`,
+  `equilibre()`) ; les prompts 07, 08, 13 et 15, le module 05 et la skill du QCM la demandent déjà. `typo_fr.py`
+  doit lire à travers les commentaires des fragments, car l'espace ordinaire entre la fin d'un fragment et un « % »
+  (`<!-- /FRAGMENT:… --> %`) lui échappait. Un contrôle signalerait deux épingles d'un schéma plus proches que leur
+  diamètre à 375 px (2,25 rem sous 768 px, `interactions.css`), où le schéma réduit rapproche leurs centres.
 - **Un modèle de guide de maintenance** dans chaque cours créé : le tronc le demande dès la phase 3, sans modèle.
 - **Les pages et les styles** : l'étiquette des exemples, peu contrastée sur le bandeau (`components.css`) ; les
   squelettes de chapitres, qui portent tous les identifiants `ch1-sN` ; le schéma publié en WebP et son PNG de
   travail hors de `site/` (`generer_schemas.py`) ; une enveloppe accessible pour les tableaux qu'écrivent les
-  fragments ; la grille d'un livrable écrite par un fragment tiré de `seances.py`.
+  fragments ; la grille d'un livrable écrite par un fragment tiré de `seances.py`. S'y ajoute un générateur de
+  graphiques chiffrés sur le modèle de `generer_schemas.py`, qui trace les données du référentiel (Q60 ; le
+  module 10 distingue désormais les deux familles de figures). Il attend le cadrage des figures du cours qui l'a
+  demandé (report du 6 décembre, `662f397`).
 - **Le contraste des éléments du gabarit**, mesuré au navigateur sous le seuil AA dans les deux thèmes : le menu
   latéral, le pied de page, les boutons des cartes de révision, les titres des encadrés « astuce », « info » et
   « attention », les libellés « Précédent » et « Suivant », les libellés discrets des composants.
   `verifier_contraste.py` ne mesure que les palettes.
 - **Les pages hors menu qui arrivent dans chaque cours** : `chapitres/_modele.html`, `activites.html`,
   `polycopies.html` (qui demande des PDF absents, en 404) et `QCM/` (sans espaces insécables) ; leur sort se tranche
-  à la création. **Les fichiers que la création laisse** : `DEMARRER-ICI.md`, dépassé, et
+  à la création. Réponse d'un cours (Q53, 6 décembre) : les pages de démonstration qu'il n'a pas choisies
+  (`activites.html`, `polycopies.html`) quittent son dépôt, et la vitrine `chapitres/_modele.html` y reste pour la
+  maintenance, exclue de l'envoi par `deploiement/destination.json`. La leçon pour la création : ne garder que les
+  pages choisies, et exclure la vitrine de l'envoi d'emblée. **Les fichiers que la création laisse** :
+  `DEMARRER-ICI.md`, dépassé, et
   `docs/generate_questions_oral.py` avec `docs/Questions_oral.xlsx`.
 - **La licence** : `LICENSE-CONTENT.md` dit CC BY 4.0 quand le pied des pages annonce CC BY-NC-SA 4.0 ; un champ
   « Licence du contenu » au générateur, et la licence d'un cas tiré d'un kit d'école.
@@ -465,7 +515,10 @@ l'accord de l'auteur :
     `verifier_liens.py` et `verifier_contraste.py`.
 - **Le schéma 1 du chapitre 1** (`chapitre-1-schema-1-trois-decisions`, WebP français et anglais) affiche encore un
   tiret dans son sous-titre. Sa source est corrigée (`generer_schemas_demo.py`, `69f3230`) ; l'image reste à
-  régénérer là où elle a été validée, ou à faire revalider par l'auteur.
+  régénérer là où elle a été validée, ou à faire revalider par l'auteur. Le 6 décembre, `--essai`, nouveau, le
+  confirme sans rien écrire : les deux images du schéma 1 « changeraient », et celles du chapitre 3 sortent
+  identiques à l'octet près. Ce poste rend donc comme celui de leur validation, et la régénération peut s'y faire,
+  avec l'accord de l'auteur.
 - **Les MP3 des podcasts publiés** gardent l'ancien titre de série dans leur tag « album » (avec un tiret) jusqu'à
   leur prochaine génération par `generer_podcasts.py` (`69f3230`).
 - ✅ **`docs/generate_questions_oral.py`** : sa feuille « Mode d'emploi », venue d'un autre cours, est générique
@@ -582,12 +635,15 @@ Pour le site :
   `filiere.css`) ; tant que l'apprenant n'a pas choisi, les deux versions s'affichent.
 - **L'indice de longueur dans les chapitres** : les contrôles du gabarit le mesurent dans les banques de QCM, pas dans
   les points de contrôle ni dans les scénarios (`RDCX.checkpoint`, `RDCX.branch`) ; le cours de veille le fait
-  (`generer_correction_qcm.py`, `indice_chapitres`, sa décision D42).
+  (`generer_correction_qcm.py`, `indice_chapitres`, sa décision D42). Depuis le 6 décembre (`662f397`), la
+  règle est écrite pour toute question à choix (la bonne réponse sous 110 % de la plus longue des mauvaises, en
+  caractères, prompt 15) ; le contrôle reste à reprendre, du cours de veille ou d'un autre cours (« Ouvert », les
+  contrôles valables pour tout cours).
 - **Les illustrations** : un emplacement réservé tant que l'image n'est pas produite (`.illu`, « Illustration à
   venir », cours de veille) ; des cartes de chapitre illustrées (cours d'avant-projet).
 - **Un bouton « Copier »** sous les prompts donnés à l'apprenant (`copier.js`, cours de veille).
-- **`generer_playlist.py --essai`**, et des titres sans `&nbsp;` dans la liste de lecture. Constaté le 21 novembre :
-  appelé avec `--essai`, l'outil réécrit sa liste, faute de connaître l'option.
+- **Des titres sans `&nbsp;` dans la liste de lecture.** ✅ `generer_playlist.py --essai` est fait le 6 décembre
+  (`662f397`) : appelé ainsi, l'outil n'écrit plus rien, et il refuse une option inconnue.
 - **La page du glossaire** du cours de veille (`glossaire-page.js`, `glossaire.css`) et ses sections dans le menu de
   gauche (`data-menu-sections`).
 - **Les durées de lecture calculées** (D54, `165f574`) : `outils/durees_lecture.py` compte les mots des
@@ -668,8 +724,8 @@ anglais, rendue `<span lang="fr">` (`qcm/qcm_commun.py`).
   (CLAUDE.md, § 2).
 - **Cours de veille technologique** (`C:\projets\Cours\Cours_CDWFS_ASRC_Veille_Techno`) : sa liste « Remontées pour le
   gabarit » (`TODO.md`) peut se mettre à jour — dix de ses treize remontées sont dans le gabarit ; restent la bascule
-  de filière, `generer_playlist.py --essai` et l'indice de longueur, candidats ci-dessus. Dans son dépôt, avec
-  l'accord de l'auteur.
+  de filière, les titres sans `&nbsp;` de la liste de lecture (son `--essai` est fait le 6 décembre) et l'indice de
+  longueur, candidats ci-dessus. Dans son dépôt, avec l'accord de l'auteur.
 - **Cours UML · C4 · BPMN · EPC** (`C:\projets\Cours\Cours_UML_C4_EPC_BPMN`, en blocs `data-tr`) : le libellé du
   bouton ♿ (`site/assets/js/accessibility.js`, ligne 69 : correctif `299c203`) ; les sous-titres de ses pages
   activités, atelier, sommaire, glossaire, fiches et de son chapitre 3, écrasés par celui du cours à sa création
