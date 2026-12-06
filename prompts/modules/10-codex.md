@@ -5,7 +5,7 @@
 >
 > **Paramètres.** `modules.complements.illustrations` : `actif`, et `outil: "Codex"`.
 >
-> **Place.** Phase 7 du tronc, avec les compléments (module 09), une fois en place les pages
+> **Place.** Phase 8 du tronc, avec les compléments (module 09), une fois en place les pages
 > qui appellent les images : chaque page réserve l'emplacement au nom exact du fichier
 > attendu, et une image déposée à ce nom apparaît sans toucher au code.
 >

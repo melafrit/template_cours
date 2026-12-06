@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Vérifie que rien de ce qui se publie ne porte de tiret cadratin (CLAUDE.md, § 2, « Le contenu »).
+"""Vérifie que rien de ce qui se publie ne porte de tiret cadratin ni de numérotation à zéro (CLAUDE.md, § 2,
+« Le contenu »).
 
     python3 outils/verifier_tirets.py              # code 1 s'il en reste
     python3 outils/verifier_tirets.py --tous       # chaque extrait, pas seulement les premiers de chaque fichier
@@ -16,6 +17,13 @@ les commentaires HTML, JavaScript et CSS. Le signe moins (−) et le tiret demi-
 Repris, en générique, du cours d'étude d'avant-projet (EADL et ERIS), où l'auteur a demandé le 3 novembre 2026 de ne
 plus voir « les tirets cadratins et les autres caractéristiques de textes générés par IA » ; les autres marques
 (phrases-chocs sans verbe, antithèses réflexes, triades par habitude…) ne se mesurent pas : elles se relisent.
+
+Le même texte se lit aussi pour la consigne de l'auteur du 5 décembre 2026 (« il ne faut jamais commencer les
+numérotations par zéro (0) ; il faut toujours commencer par 1 ») : une partie, une étape, une séance, un jour, un
+chapitre, une phase ou une section numérotés 0 (« Partie 0 », « Étape zéro », « step 0 »), une ancre ou un nom de
+fichier qui le portent (« partie-0 »), une liste ordonnée qui part de zéro (`<ol start="0">`) ou un élément qui
+s'ouvre sur « 0. ». Une échelle du domaine (un niveau 0 de maturité) n'est pas une numérotation du cours : elle n'est
+pas cherchée.
 """
 import argparse
 import glob
@@ -27,6 +35,17 @@ import sys
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRETS = {"elevenlabs.json", "config.json", "acces.json", "acces-zones.json", "known_hosts"}
 TIRET = re.compile(r"—|&mdash;|&#8212;|&#x2014;|(?<=\s)–(?=\s)")
+
+# Les numérotations à zéro : un mot qui numérote le cours suivi de 0 ou de « zéro » (sauf un nombre décimal), le même
+# mot collé à 0 dans une ancre ou un nom de fichier, une liste ordonnée qui part de zéro, un élément qui s'ouvre sur
+# « 0. » ou « 0) ».
+MOTS_NUMEROTES = ("parties?", "[ée]tapes?", "s[ée]ances?", "jours?", "chapitres?", "phases?", "sections?",
+                  "exercices?", "activit[ée]s?", "ateliers?", "[ée]pisodes?", "capsules?", "le[çc]ons?", "semaines?",
+                  "parts?", "steps?", "sessions?", "days?", "chapters?", "exercises?", "activit(?:y|ies)",
+                  "workshops?", "episodes?", "lessons?", "weeks?")
+ZERO = re.compile(r"\b(?:%s)\s+(?:0|z[ée]ro)\b(?![.,]\d)|\b(?:%s)[-_]0(?![\d.,])"
+                  r"|<ol\b[^>]*\bstart\s*=\s*[\"']?0[\"'\s>]|(?:^|>)\s*[\"'`]?0[.)]\s+\S"
+                  % ("|".join(MOTS_NUMEROTES), "|".join(MOTS_NUMEROTES)), re.I | re.M)
 
 for flux in (sys.stdout, sys.stderr):
     try:
@@ -128,21 +147,26 @@ def main():
     fichiers = sorted(f for motif in ("**/*.html", "**/*.js", "**/*.css")
                       for f in glob.glob(os.path.join(args.dossier, motif), recursive=True)
                       if os.path.basename(f) not in SECRETS)
-    total, touches = 0, 0
+    total, touches, zeros, touches_zero = 0, 0, 0, 0
     for f in fichiers:
         with io.open(f, encoding="utf-8", errors="replace") as fh:
             texte = lisible(f, fh.read())
-        trouves = list(TIRET.finditer(texte))
-        if not trouves:
-            continue
-        total += len(trouves)
-        touches += 1
-        print("%s : %d" % (os.path.relpath(f, RACINE).replace(os.sep, "/"), len(trouves)))
-        for m in trouves if args.tous else trouves[:3]:
-            extrait = re.sub(r"\s+", " ", texte[max(0, m.start() - 50):m.end() + 40]).strip()
-            print("    …%s…" % extrait)
-    print("%d fichier(s) lus, %d tiret(s) dans %d fichier(s)." % (len(fichiers), total, touches))
-    return 1 if total else 0
+        nom = os.path.relpath(f, RACINE).replace(os.sep, "/")
+        for motif, genre in ((TIRET, "tiret(s)"), (ZERO, "numérotation(s) à zéro")):
+            trouves = list(motif.finditer(texte))
+            if not trouves:
+                continue
+            if motif is TIRET:
+                total, touches = total + len(trouves), touches + 1
+            else:
+                zeros, touches_zero = zeros + len(trouves), touches_zero + 1
+            print("%s : %d %s" % (nom, len(trouves), genre))
+            for m in trouves if args.tous else trouves[:3]:
+                extrait = re.sub(r"\s+", " ", texte[max(0, m.start() - 50):m.end() + 40]).strip()
+                print("    …%s…" % extrait)
+    print("%d fichier(s) lus, %d tiret(s) dans %d fichier(s), %d numérotation(s) à zéro dans %d fichier(s)."
+          % (len(fichiers), total, touches, zeros, touches_zero))
+    return 1 if total or zeros else 0
 
 
 if __name__ == "__main__":

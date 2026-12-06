@@ -101,7 +101,10 @@ cadrage », un choix garde la question, comme avant.
 
 Les modules en tranchent d'autres : le format du QCM papier (questions, propositions, une seule bonne réponse,
 durée, moment, barème de certitude, note sur 20), sa répartition entre les chapitres et le moteur du QCM
-d'entraînement (évaluations), l'outil du TP et son installation par chaque étudiant (TP). Le nombre de questions et
+d'entraînement (évaluations), l'outil du TP et son installation par chaque étudiant (TP), et, avec le module audio,
+les pistes qui accompagnent la démarche (report du 6 décembre 2026) : leur couverture (la règle de `CLAUDE.md`,
+ou une exception décidée pour le cours), leur calendrier (avant la session, au fil des jours, après) et leur
+durée (la règle de 45 secondes à 3 minutes, ou une fourchette plus courte). Le nombre de questions et
 le barème passent aussi dans le YAML (`qcm_papier`) ; le reste passe en prose. Le moteur au barème du QCM papier et
 la rubrique « Modèles de document » se reprennent d'un cours de référence qui les a : le gabarit ne les a pas
 encore.
@@ -120,7 +123,12 @@ cours précédents ont appris, et qu'un nouveau projet Claude Code ne sait pas e
 - **La façon de travailler** : la série qui va jusqu'au bout après son témoin, les phases du tronc enchaînées sans
   demander la suite, chaque compte rendu situé dans les phases, toute question par l'outil à options cliquables, la
   question de fin d'étape écrite aussi en clair, aucun mot coupé, le débit naturel des capsules et le crédit
-  ElevenLabs mesuré avant une série, la documentation de reprise tenue dès la phase 2, le registre pour le gabarit.
+  ElevenLabs mesuré avant une série, la documentation de reprise tenue dès la phase 3, le registre pour le gabarit
+  et son report par un prompt, jamais par une modification faite depuis le cours. Depuis le report du
+  6 décembre 2026, deux rappels de plus, cochés dans les valeurs neutres : le prompt de reprise
+  (`docs/prompts/01-Prompt-de-reprise.md`, tenu à jour ; la session qui s'arrête crée la suivante et lui
+  transmet ce prompt) et la signature des documents remis aux étudiants (le nom de l'auteur, celui du pied de page
+  du site, dans leur texte et leurs propriétés, sans nom d'outil de fabrication).
   Trois cases valent accord durable, et remplacent la question que CLAUDE.md fait poser : l'enchaînement des phases
   du tronc sans demander la suite, le commit et le push après chaque production (pour l'autre poste), la mise en
   ligne après chaque étape publiable. Les valeurs neutres les laissent décochées.
@@ -160,7 +168,7 @@ part pas dans le YAML.
 
 ## Ce que la page ne fait pas
 
-Elle ne crée pas le cours et n'écrit pas `cours.json` : c'est Claude qui le fait, à l'étape zéro du tronc, après le
+Elle ne crée pas le cours et n'écrit pas `cours.json` : c'est Claude qui le fait, à l'amorçage du tronc, après le
 cadrage. Elle ne remplit pas les livrables : ils se construisent au cadrage, d'après les documents ; un champ libre
 permet d'en noter ce qui est déjà connu.
 

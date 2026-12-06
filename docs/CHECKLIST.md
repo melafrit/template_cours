@@ -10,7 +10,7 @@
 
 ---
 
-## Phase 0 · Cadrage validé
+## Phase 1 · Cadrage validé
 
 - [ ] Sujet du cours défini et formulé en une phrase claire : `{{SUJET_DU_COURS}}` 🔴
 - [ ] Public cible identifié (profil, prérequis, attentes) : `{{PUBLIC_CIBLE}}`
@@ -33,7 +33,7 @@
 
 ---
 
-## Phase 1 · Plan du cours
+## Phase 2 · Plan du cours
 
 - [ ] Plan détaillé chapitre par chapitre généré à partir des documents de référence
 - [ ] Progression pédagogique vérifiée (du simple au complexe, prérequis respectés)
@@ -49,7 +49,7 @@
 
 ---
 
-## Phase 2 · Rédaction des chapitres
+## Phase 3 · Rédaction des chapitres
 
 Pour **chaque** chapitre :
 
@@ -74,7 +74,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 3 · Glossaire et info-bulles
+## Phase 4 · Glossaire et info-bulles
 
 - [ ] Glossaire bilingue constitué (terme + définition + exemple, FR/EN)
 - [ ] Termes définis sans circularité, alignés sur les sources de référence
@@ -85,7 +85,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 4 · QCM d'évaluation (CBM)
+## Phase 5 · QCM d'évaluation (CBM)
 
 - [ ] Banque de questions rédigée, à réponse **unique**
 - [ ] Notation CBM en place : certitude Élevée +3/−3, Moyenne +2/−2, Faible +1/0
@@ -105,7 +105,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 5 · Flashcards de révision
+## Phase 6 · Flashcards de révision
 
 - [ ] Jeu de flashcards recto/verso par chapitre
 - [ ] Bascule « su / à revoir » fonctionnelle
@@ -114,7 +114,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 6 · Activités interactives
+## Phase 7 · Activités interactives
 
 - [ ] Patron(s) choisi(s) **selon le sujet** parmi : assistant de décision pas à pas, quiz-classificateur à feedback, calculateur/simulateur, checklist à score, fiches-résumés
 - [ ] Logique métier de l'activité vérifiée (résultats justes, cas limites gérés)
@@ -124,7 +124,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 7 · Atelier « fil rouge »
+## Phase 8 · Atelier « fil rouge »
 
 - [ ] Scénario continu (`{{FIL_ROUGE}}`) décliné sur l'ensemble des chapitres
 - [ ] Livrables attendus définis à chaque étape
@@ -134,17 +134,19 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 8 · Polycopiés de synthèse
+## Phase 9 · Polycopiés de synthèse
 
 - [ ] Polycopié par chapitre généré en **DOCX** (python-docx), dans `tools/out/`, jamais publié
 - [ ] Polycopié par chapitre généré en **PDF** (fpdf2)
 - [ ] Mise en page relue (titres, listes, tableaux, sauts de page)
 - [ ] Contenu fidèle aux chapitres (pas de divergence)
 - [ ] Mentions d'auteur et de licence présentes dans les documents
+- [ ] Propriétés des documents signées par l'auteur (auteur, dernier modificateur,
+      description), aucune ne nomme un outil de fabrication (`outils/proprietes_documents.py`)
 
 ---
 
-## Phase 8 bis · Le polycopié (bloc `livret`, module 02)
+## Phase 9 bis · Le polycopié (bloc `livret`, module 02)
 
 - [ ] Fiche du livret remplie : `outils/livret.py` (présentation de l'auteur **validée
       par lui**, pied de couverture, catégorie, année)
@@ -164,7 +166,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 9 · QCM papier imprimable (DOCX)
+## Phase 10 · QCM papier imprimable (DOCX)
 
 - [ ] Page de garde présente
 - [ ] Consignes claires
@@ -174,10 +176,11 @@ Pour **chaque** chapitre :
 - [ ] Corrigé formateur joint
 - [ ] Cohérence avec la banque de questions du QCM en ligne vérifiée
 - [ ] Rendu d'impression testé (pas de question coupée entre deux pages)
+- [ ] Propriétés du document signées par l'auteur, sans nom d'outil de fabrication
 
 ---
 
-## Phase 10 · Médias et intégration NotebookLM
+## Phase 11 · Médias et intégration NotebookLM
 
 - [ ] Fiche de cours (DOCX) préparée pour NotebookLM
 - [ ] Prompts de génération prêts (infographie / slides / podcast par chapitre)
@@ -193,7 +196,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 10 bis · Les vérificateurs
+## Phase 11 bis · Les vérificateurs
 
 - [ ] `python3 outils/verifier_i18n.py` passe : clés appariées, blocs `data-tr`
       équilibrés, titres cohérents entre le menu et les pages
@@ -203,8 +206,9 @@ Pour **chaque** chapitre :
       « Pour approfondir » compris (fichier et ancre)
 - [ ] `python3 outils/verifier_interdits.py` ne trouve aucun interdit hors de sa
       place : sujet du TP, chiffres d'une épreuve (`outils/interdits.py`)
-- [ ] `python3 outils/verifier_tirets.py` ne trouve aucun tiret cadratin dans ce
-      qui se publie (pages, scripts, libellés) ; les autres marques se relisent
+- [ ] `python3 outils/verifier_tirets.py` ne trouve ni tiret cadratin ni numérotation
+      à zéro dans ce qui se publie (pages, scripts, libellés) ; les autres marques se
+      relisent
 - [ ] `python3 outils/generer_fragments.py --essai` n'a rien à faire : chaque
       chiffre des pages suit le référentiel (`outils/referentiel.py`), aucune
       valeur ne manque
@@ -231,18 +235,19 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 10 ter · Capsules audio (Eleven v4)
+## Phase 11 ter · Capsules audio (Eleven v4)
 
 - [ ] Fiches de production au format exact (`prompts/14_capsules_audio.md`) : nom de fichier, script balisé, transcription
 - [ ] Ton pédagogique, académique, professionnel et motivant ; « speaking slowly » pour les capsules explicatives
 - [ ] `python3 outils/verifier_elevenlabs.py` : clé, voix, Eleven v4 disponible, quota suffisant
-- [ ] **Témoin** généré (`--temoin`) et **écouté par l'auteur** sur la page avant toute série 🔴
+- [ ] Pistes de la démarche selon la couverture retenue (début de chaque section, de chaque partie du TP et de ses sections d'introduction, une par modèle), de 45 s à 3 min, au-delà de 2 min seulement si nécessaire
+- [ ] **Témoin** généré (`--temoin`) et **écouté par l'auteur** sur la page avant toute série, en plusieurs versions quand un réglage reste à trancher (accent, pauses) 🔴
 - [ ] Sortie du générateur : modèle `eleven_v4`, accent « strong Parisian French accent » sur les pistes françaises
 - [ ] Aucune prise en quarantaine laissée sans décision ; transcriptions synchronisées ; playlist régénérée
 
 ---
 
-## Phase 11 · Accessibilité
+## Phase 12 · Accessibilité
 
 - [ ] Panneau de réglages présent et **persistant**
 - [ ] Taille du texte ajustable (A+ / A−)
@@ -255,7 +260,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 12 · Responsive et compatibilité
+## Phase 13 · Responsive et compatibilité
 
 - [ ] Affichage testé sur mobile, tablette et bureau
 - [ ] Navigation latérale et sous-menu pliable utilisables sur petit écran
@@ -266,7 +271,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 13 · Cohérence bilingue (si FR + EN)
+## Phase 14 · Cohérence bilingue (si FR + EN)
 
 - [ ] Bascule de langue 🌐 fonctionnelle sur **toutes** les pages 🔴
 - [ ] Blocs FR/EN présents et appariés partout (pages, navigation, QCM, ateliers, glossaire)
@@ -277,7 +282,7 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 14 · Licences et attribution
+## Phase 15 · Licences et attribution
 
 - [ ] Licence du **code** = MIT, fichier `LICENSE` présent 🔴
 - [ ] Licence du **contenu et des prompts** = CC BY 4.0, mention présente 🔴
@@ -288,10 +293,10 @@ Pour **chaque** chapitre :
 
 ---
 
-## Phase 14 bis · L'école (module 07)
+## Phase 15 bis · L'école (module 07)
 
 Pour un cours donné dans une école qui tient ses séances dans Yparéo et recueille les
-livrables dans l'application Livrables (`docs/GUIDE.md`, section 2 ter).
+livrables dans l'application Livrables (`docs/GUIDE.md`, section 3 ter).
 
 - [ ] `python3 outils/seances.py` finit sur « cohérent » : chaque chapitre placé une
       fois, chaque échéance après sa séance, chaque grille au total de sa note maximale
@@ -313,7 +318,7 @@ livrables dans l'application Livrables (`docs/GUIDE.md`, section 2 ter).
 
 ---
 
-## Phase 15 · Relecture finale et déploiement
+## Phase 16 · Relecture finale et déploiement
 
 - [ ] Relecture globale de bout en bout (parcours étudiant complet)
 - [ ] Tous les liens internes et ancres testés (aucun lien mort)
@@ -327,6 +332,8 @@ livrables dans l'application Livrables (`docs/GUIDE.md`, section 2 ter).
 - [ ] Déployé, **après un second accord de l'auteur**, et URL de production vérifiée 🔴
 - [ ] Vérification post-déploiement : site accessible, médias chargés, bascule de langue OK
 - [ ] Checklist archivée avec le cours comme preuve de qualité
+- [ ] Prompt de reprise à jour (`docs/prompts/01-Prompt-de-reprise.md`) : état exact,
+      première action
 
 > ✅ **Jalon final :** parcours étudiant complet rejoué sur l'environnement de production, sans erreur bloquante.
 

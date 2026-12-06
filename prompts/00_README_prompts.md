@@ -6,9 +6,9 @@ Ce dossier contient **le prompt paramétrable** de création d'un cours et **ses
 
 ---
 
-## 0. Le point d'entrée : le prompt paramétrable et ses modules
+## 1. Le point d'entrée : le prompt paramétrable et ses modules
 
-**[`PROMPT-Cours-parametrable.md`](PROMPT-Cours-parametrable.md)** est le tronc commun. Il réunit un bloc de paramètres (le cours, les filières, le fil rouge, les livrables, les modules, l'écosystème, Git) et la méthode : règles de conduite, étape zéro depuis ce template, conventions, **quinze phases avec leurs jalons STOP**, contrôles avant mise en ligne, définition de « terminé ».
+**[`PROMPT-Cours-parametrable.md`](PROMPT-Cours-parametrable.md)** est le tronc commun. Il réunit un bloc de paramètres (le cours, les filières, le fil rouge, les livrables, les modules, l'écosystème, Git) et la méthode : règles de conduite, amorçage depuis ce template, conventions, **quinze phases avec leurs jalons STOP**, contrôles avant mise en ligne, définition de « terminé ».
 
 **Le prompt de lancement** se fabrique dans le gabarit, avec la page `generateur/index.html` : elle remplit ce bloc
 de paramètres de vos valeurs habituelles et renvoie au tronc et aux modules actifs par leur chemin.
@@ -32,7 +32,7 @@ C'est le tronc que suit la skill `creer-cours-template` quand on demande à Clau
 
 ---
 
-## 1. Philosophie
+## 2. Philosophie
 
 **On ne génère pas un cours en un seul prompt.** Un cours de qualité (exact, progressif, motivant, accessible, évalué) se construit **étape par étape**, chaque étape s'appuyant sur la précédente.
 
@@ -48,7 +48,7 @@ Cinq principes gouvernent toute la bibliothèque :
 
 ---
 
-## 2. Le pipeline recommandé (4 phases)
+## 3. Le pipeline recommandé (4 phases)
 
 Suivez l'ordre. Vous pouvez itérer à l'intérieur d'une phase (régénérer un chapitre, retoucher un QCM), mais ne sautez pas une phase en avant sans avoir validé la précédente.
 
@@ -84,7 +84,7 @@ Suivez l'ordre. Vous pouvez itérer à l'intérieur d'une phase (régénérer un
 
 ---
 
-## 3. Tableau récapitulatif
+## 4. Tableau récapitulatif
 
 | N° | Fichier | Objectif | Entrées | Sorties |
 |----|---------|----------|---------|---------|
@@ -111,7 +111,7 @@ Suivez l'ordre. Vous pouvez itérer à l'intérieur d'une phase (régénérer un
 
 ---
 
-## 4. Placeholders communs
+## 5. Placeholders communs
 
 Tous les prompts utilisent la notation `{{NOM_DU_PLACEHOLDER}}`. Remplissez-les une fois (idéalement dans la fiche de cadrage produite par `01`, ou dans le bloc de paramètres du prompt paramétrable), puis réutilisez les mêmes valeurs partout.
 
@@ -132,7 +132,7 @@ Tous les prompts utilisent la notation `{{NOM_DU_PLACEHOLDER}}`. Remplissez-les 
 
 ---
 
-## 5. Démarrage rapide
+## 6. Démarrage rapide
 
 1. Ouvrez **`PROMPT-Cours-parametrable.md`**, remplissez le bloc de paramètres, modules compris (laissez vide ce que vous ne savez pas), et demandez à Claude de **créer le cours** depuis le template.
 2. Claude amorce le cours (`nouveau_cours.py`), vous fait déposer vos sources, puis pose ses questions **une à une**.

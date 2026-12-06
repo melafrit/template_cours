@@ -8,7 +8,7 @@
 > mode de travail, la notation, l'outil du TP et son installation par chacun, et la
 > rubrique « Modèles de document ».
 >
-> **Place.** Phase 5 du tronc, après les contenus : le cours enseigne la méthode, le TP
+> **Place.** Phase 6 du tronc, après les contenus : le cours enseigne la méthode, le TP
 > l'applique à un autre objet.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du
@@ -25,7 +25,10 @@
 - [si le prompt de lancement la demande] **La rubrique « Modèles de document »** : une page
   du menu qui liste chaque modèle de document que le cours fait remplir, avec son usage et
   des liens vers les endroits du cours et du TP qui en parlent. Les modèles Word et Excel
-  du TP s'y téléchargent, vierges.
+  du TP s'y téléchargent, vierges. La page les présente comme semblables aux documents
+  professionnels utilisés en entreprise, tirés de l'expérience de l'auteur et adaptés pour
+  des raisons pédagogiques, jamais comme produits par un script (`CLAUDE.md`, § 2,
+  « Le contenu ») ; avec le module audio, une piste par modèle, juste avant son bouton.
 
 ---
 
@@ -73,18 +76,27 @@ chaque point en devient une décision Dnn.
    nombres, cherchés aussi en toutes lettres pour les scripts audio, et motifs), avec, dans
    `PERMIS`, la page du TP et le dossier de la correction ; `outils/verifier_interdits.py`
    les cherche partout ailleurs.
-2. **La page du TP** : énoncé, étapes, attendus, modèles adaptés au cas.
+2. **La page du TP** : énoncé, parties et étapes numérotées à partir de 1 (titres,
+   ancres, noms des modèles et des pistes), attendus, modèles adaptés au cas. Avec le
+   module audio, une piste au début de chaque partie et de chaque section d'introduction
+   (`prompts/14_capsules_audio.md`).
 3. **La correction** : réponses, corrigé commenté, barème adossé à la grille officielle.
 4. **La protection d'abord** : `deploiement/proteger_zones.py` pose la protection en ligne
    **avant** le premier envoi de la correction ; le déployeur retient les fichiers d'une
    zone tant qu'elle n'est pas protégée.
 5. **Les modèles à télécharger**, quand la rubrique « Modèles de document » est demandée :
    les modèles Word et Excel du TP se génèrent vierges, sans réponse ni formule qui calcule
-   un résultat, et sans champ Nom ni Prénom (anonymat des copies, `CLAUDE.md`, § 6). Leur
+   un résultat, et sans champ Nom ni Prénom (anonymat des copies, `CLAUDE.md`, § 7). Leur
    mise en ligne est une exception à la règle « Aucun fichier Word en ligne » de
    `CLAUDE.md`, que l'auteur a faite le 5 décembre 2026 : elle s'écrit dans le `CLAUDE.md`
    du cours, § 2, « La publication », avec le seul dossier qu'elle couvre
    (`site/atelier/modeles/`), et le déployeur comme `verifier_liens.py` la connaissent.
+   Chaque modèle est signé par l'auteur (`CLAUDE.md`, § 2, « Le contenu ») : sa page de
+   garde (Word) ou sa feuille « Lisez-moi » (Excel) et ses propriétés (auteur, dernier
+   modificateur, description) portent son nom, sous la forme du pied de page du site.
+   Aucune propriété ne nomme un outil de fabrication : `outils/proprietes_documents.py`
+   les signe (`signer()` avant l'enregistrement, `assainir()` après) et refuse le fichier
+   qui en nommerait un ; `python3 outils/proprietes_documents.py` relit les modèles écrits.
 6. **Les installations** de l'outil du TP : quand rien n'est demandé avant le Jour 1, elles
    se font en séance, au début du TP, avec le temps qu'elles prennent dans le programme.
    La page du TP en donne la procédure pas à pas, et l'auteur est prévenu du risque d'un
@@ -106,6 +118,11 @@ chaque point en devient une décision Dnn.
   Livrables attend des fichiers Word et Excel, alors que `CLAUDE.md` interdit tout fichier
   Word en ligne : sans l'exception des modèles du TP (section 4), les étudiants n'ont pas
   leurs modèles de travail.
+- **Un modèle présenté comme produit par un script**, ou dont les propriétés nomment la
+  bibliothèque qui l'a écrit (« python-docx », « openpyxl ») : l'étudiant y lit un
+  document fabriqué, là où l'auteur lui donne l'outil d'un professionnel.
+- **Une numérotation qui part de zéro** (« Partie 0 ») : renuméroter après coup touche
+  les ancres, les noms des modèles, les pistes et les générateurs. Tout commence à 1.
 
 ---
 
@@ -114,7 +131,8 @@ chaque point en devient une décision Dnn.
 `verifier_interdits.py` sans écart ; aucun lien public vers la correction ; la zone
 répond 401 sans identifiant, en ligne, avant que son contenu parte ; l'auteur confirme
 l'accès avec les identifiants. Avec la rubrique « Modèles de document », chaque modèle s'y
-télécharge, vierge, et `verifier_liens.py` ne signale aucun autre fichier Word.
+télécharge, vierge et signé (propriétés relues), et `verifier_liens.py` ne signale aucun
+autre fichier Word. `verifier_tirets.py` ne trouve aucune numérotation à zéro.
 
 **Terminé** quand le TP est en ligne, sa correction protégée et vérifiée en 401, et que les
 décisions, l'état d'avancement et `TODO.md` sont à jour.

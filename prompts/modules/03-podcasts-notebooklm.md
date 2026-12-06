@@ -6,7 +6,7 @@
 > **Paramètres.** `modules.podcasts` : `actif`, `episodes` (0 = à proposer), `diaporamas` ;
 > dans `cours.json`, le bloc `podcasts` (à `false` par défaut) amène la page et ses outils.
 >
-> **Place.** Phase 11 du tronc : après le livret, que NotebookLM prend pour source ; les QR
+> **Place.** Phase 12 du tronc : après le livret, que NotebookLM prend pour source ; les QR
 > codes des épisodes entrent ensuite dans le livret (module 02).
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du

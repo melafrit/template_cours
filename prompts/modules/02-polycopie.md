@@ -7,7 +7,7 @@
 > est actif. Dans `cours.json`, le bloc « livret » amène la chaîne et la page (inactif par
 > défaut ; il demande le bloc « glossaire »).
 >
-> **Place.** Phase 10 du tronc : après les contenus, les évaluations, les compléments et la
+> **Place.** Phase 11 du tronc : après les contenus, les évaluations, les compléments et la
 > version anglaise ; avant les podcasts, que NotebookLM tire du livret et dont les QR codes
 > s'y ajoutent ensuite.
 >

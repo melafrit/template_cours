@@ -31,6 +31,11 @@
    l'entraînement. Rempli, un choix remplace dans le prompt la question ou le point à trancher qu'il règle, et passe
    sous « Ce que l'auteur a déjà tranché » ; vide, la question reste, comme avant.
 
+   Le report du 6 décembre 2026 (consignes M7 à M11 de ce registre) ajoute deux rappels de la façon de travailler, le
+   prompt de reprise et la signature des documents remis aux étudiants, et trois choix de l'audio : la couverture des
+   pistes qui accompagnent la démarche, leur calendrier et leur durée. Les phases du tronc se comptent désormais de 1
+   à 15, et son étape zéro s'appelle l'amorçage : aucune numérotation ne commence à zéro.
+
    construirePrompt() et verifications() sont des fonctions pures : node peut les tester sans navigateur.
    ================================================================= */
 (function (racine) {
@@ -90,8 +95,9 @@
 
   // Sa façon de travailler, que les mémoires d'un projet gardaient et qu'un nouveau projet ignore. Une préférence
   // liée à un module ne vaut que s'il est actif. Quatre du 5 décembre 2026 (situer, question_outil, reprise,
-  // registre) rappellent des règles que le tronc et CLAUDE.md portent désormais. La cinquième (phases) est un
-  // accord durable, comme synchroniser et mise_en_ligne : elle remplace une question que CLAUDE.md fait poser.
+  // registre) rappellent des règles que le tronc et CLAUDE.md portent désormais, comme les deux du report du
+  // 6 décembre (prompt_reprise, signature). La cinquième du 5 décembre (phases) est un accord durable, comme
+  // synchroniser et mise_en_ligne : elle remplace une question que CLAUDE.md fait poser.
   var PREFERENCES = [
     { cle: 'enchainer', texte: 'Une série (chapitres, capsules, pages, traductions) commence par un témoin validé, ' +
       'puis va jusqu\'au bout sans question entre ses éléments, avec un seul compte rendu et une seule question à ' +
@@ -102,8 +108,8 @@
       'tranche à la phase qui l\'attend. C\'est un accord durable de l\'auteur, qui remplace entre deux phases ' +
       'la question de fin d\'étape que CLAUDE.md fait poser.' },
     { cle: 'situer', texte: 'Chaque compte rendu situe le travail dans les phases du tronc (la phase faite, celle ' +
-      'en cours, la suivante), dès la phase 0, et docs/02-Etat-d-avancement.md en tient la liste dès sa création, à ' +
-      'l\'étape zéro.' },
+      'en cours, la suivante), dès la phase 1, et docs/02-Etat-d-avancement.md en tient la liste dès sa création, à ' +
+      'l\'amorçage.' },
     { cle: 'synchroniser', texte: 'L\'auteur travaille sur deux postes. Après chaque production (page, outil, ' +
       'livret, audio, registre), commite à son seul nom et pousse sur le dépôt privé, sans attendre la fin de la ' +
       'série, et dis que c\'est poussé. C\'est un accord durable de l\'auteur, qui remplace pour ce dépôt privé la ' +
@@ -121,16 +127,30 @@
     { cle: 'mot_coupe', texte: 'Aucun mot coupé en fin de ligne, dans le livret comme dans les documents. Ni ' +
       'césure (Word, CSS) ni mot composé coupé (trait d\'union insécable U+2011 dans le livret), et chaque PDF se ' +
       'contrôle.' },
+    { cle: 'signature', texte: 'Les documents remis aux étudiants (modèles, fiches, livret, QCM papier) sont signés ' +
+      'du nom de cours.auteur, celui du pied de page du site : leur texte et leurs propriétés (auteur, dernier ' +
+      'modificateur, description) portent ce nom. Les modèles se présentent en outre comme semblables aux ' +
+      'documents professionnels utilisés en entreprise, tirés de l\'expérience de l\'auteur et adaptés pour des ' +
+      'raisons pédagogiques. Rien de publié ne dit qu\'un script les produit, et aucune propriété ne nomme un outil ' +
+      'de fabrication (règle de CLAUDE.md, outils/proprietes_documents.py).' },
     { cle: 'debit_audio', module: 'audio', texte: 'Les capsules gardent le débit naturel d\'Eleven v4, sans ' +
       'ralentissement après coup (choix de l\'auteur, après l\'écoute d\'un témoin en trois versions). Avant une ' +
       'série, mesure le crédit ElevenLabs restant sans rien afficher de la configuration.' },
     { cle: 'reprise', texte: 'La documentation de reprise (README.md, guide de maintenance, index des documents dans ' +
-      'docs/00-Lisez-moi.md) s\'écrit dès la phase 2 et se tient à jour à chaque phase : un repreneur relance et ' +
+      'docs/00-Lisez-moi.md) s\'écrit dès la phase 3 et se tient à jour à chaque phase : un repreneur relance et ' +
       'fait évoluer le cours sans l\'auteur.' },
+    { cle: 'prompt_reprise', texte: 'Le prompt de reprise, règle de CLAUDE.md. docs/prompts/01-Prompt-de-reprise.md, ' +
+      'que nouveau_cours.py crée à remplir, se remplit dès l\'amorçage et se tient à jour avec l\'état du travail, ' +
+      'aux moments convenus au cadrage. Il renvoie aux documents de suivi sans les recopier, ne répète pas ' +
+      'CLAUDE.md, et donne l\'état exact du travail et la première action. La session qui s\'arrête crée elle-même ' +
+      'la suivante quand l\'outil le permet, lui transmet ce prompt, puis dit à l\'auteur ce qu\'elle a transmis.' },
     { cle: 'registre', texte: 'Le registre pour le gabarit, règle de CLAUDE.md. Chaque question posée à l\'auteur, ' +
       'chaque point resté imprécis et chaque changement qu\'il demande se notent le jour même dans ' +
-      'docs/Registre-pour-le-gabarit.md, avec la réponse et leur destination dans le gabarit ; ceux des phases 0 ' +
-      'et 1 s\'y reportent dès sa création, à l\'étape zéro.' }
+      'docs/Registre-pour-le-gabarit.md, avec la réponse et leur destination dans le gabarit ; ceux des phases 1 ' +
+      'et 2 s\'y reportent dès sa création, à l\'amorçage. Ils passent au gabarit par un prompt de report écrit ' +
+      'dans docs/prompts/, que l\'auteur colle dans une session ouverte sur le gabarit : la session du cours ne ' +
+      'modifie ni ne commite jamais le gabarit. Quand l\'outil le permet, elle crée elle-même cette session, lui ' +
+      'transmet le prompt et dit à l\'auteur ce qu\'elle a transmis.' }
   ];
 
   // Ce que l'auteur tranche d'avance, au lieu de se le faire demander au cadrage (registre d'un cours, 5 décembre
@@ -140,8 +160,8 @@
     pret_jour1: {
       jour1: 'Ce qui doit être prêt pour le Jour 1 : le Jour 1 complet ; les jours suivants se préparent ensuite.',
       langue_racine: 'Ce qui doit être prêt pour le Jour 1 : tout le cours dans la langue racine (chapitres, TP, ' +
-        'modèles, outils et QCM de tous les jours), en ligne dès le Jour 1. Les capsules, le polycopié et les ' +
-        'traductions suivent, après la session.',
+        'modèles, outils et QCM de tous les jours), en ligne dès le Jour 1. Le polycopié et les traductions suivent, ' +
+        'après la session.',
       minimum: 'Ce qui doit être prêt pour le Jour 1 : le strict nécessaire du Jour 1.'
     },
     avant_jour1: {
@@ -190,6 +210,32 @@
         'temps. Ce moteur, que le gabarit n\'a pas encore (le sien note en CBM), se reprend d\'un cours de ' +
         'référence qui l\'a (module 05).',
       cbm_gabarit: 'Le QCM d\'entraînement garde le moteur du gabarit, noté en CBM.'
+    },
+    // L'audio (report du 6 décembre 2026) : la couverture des pistes qui accompagnent la démarche, leur calendrier et
+    // leur durée. La règle de CLAUDE.md est la première valeur de la couverture et de la durée ; une autre valeur est
+    // une exception que l'auteur décide pour ce cours.
+    couverture: {
+      demarche: 'La couverture de l\'audio : la règle de CLAUDE.md. Une piste au début de chaque section de ' +
+        'chapitre, de chaque partie du TP et de chacune de ses sections d\'introduction, et une par modèle de ' +
+        'document, juste avant son bouton de téléchargement.',
+      sans_modeles: 'La couverture de l\'audio : une piste au début de chaque section de chapitre, de chaque partie ' +
+        'du TP et de chacune de ses sections d\'introduction, sans piste de modèle. C\'est une exception à la règle ' +
+        'de CLAUDE.md, décidée par l\'auteur pour ce cours.',
+      ouvertures: 'La couverture de l\'audio : une capsule d\'ouverture par chapitre et par partie du TP, sans piste ' +
+        'de section ni de modèle. C\'est une exception à la règle de CLAUDE.md, décidée par l\'auteur pour ce cours.'
+    },
+    calendrier: {
+      avant: 'Le calendrier de l\'audio : toutes les pistes avant la session. Le témoin d\'abord, puis la série ' +
+        'entière, avant le Jour 1.',
+      au_fil: 'Le calendrier de l\'audio : le témoin d\'abord, puis les pistes au fil des jours, chacune prête avant ' +
+        'le jour qui l\'emploie.',
+      apres: 'Le calendrier de l\'audio : après la session, une fois les textes des pages stables.'
+    },
+    duree_pistes: {
+      regle: 'La durée des pistes : la règle de CLAUDE.md. Chacune se dose selon le contenu, de 45 secondes à ' +
+        '3 minutes, et ne dépasse 2 minutes que si c\'est nécessaire, dans une cohérence d\'ensemble.',
+      une_a_deux: 'La durée des pistes : de 1 à 2 minutes, et de 45 secondes à 1 minute pour une piste de modèle.',
+      courtes: 'La durée des pistes : de 45 secondes à 1 minute 15, pour des pistes brèves.'
     }
   };
 
@@ -224,8 +270,8 @@
       pedagogie: { general: false, pratique: true, page_fil_rouge: true, modeles: true, modeles_document: false,
                    schemas: true, labo: true, explications: true, relecture: true },
       preferences: { enchainer: true, phases: false, situer: true, synchroniser: false, mise_en_ligne: false,
-                     question_outil: true, question_repetee: true, mot_coupe: true, debit_audio: true,
-                     reprise: true, registre: true }
+                     question_outil: true, question_repetee: true, mot_coupe: true, signature: true,
+                     debit_audio: true, reprise: true, prompt_reprise: true, registre: true }
     }
   };
 
@@ -375,7 +421,7 @@
     var m = {
       polycopie: { actif: false },
       podcasts: { actif: false, episodes: 0, diaporamas: true },
-      audio: { actif: true, capsules: '' },
+      audio: { actif: true, capsules: '', couverture: '', calendrier: '', duree_pistes: '' },
       evaluations: { qcm_en_ligne: true, qcm_papier: false, qcm_entrainement: true, correction_publique: true,
                      points_de_controle: true,
                      papier: { questions: 0, propositions: 4, reponse_unique: false, duree: 0, moment: '',
@@ -798,6 +844,12 @@
       l.push(q.join(' '));
     }
     if (ev.qcm_entrainement.actif) choix('moteur_entrainement', (m.evaluations || {}).moteur_entrainement);
+    if (p.modules.audio.actif) {
+      var au = m.audio || {};
+      choix('couverture', au.couverture);
+      choix('calendrier', au.calendrier);
+      choix('duree_pistes', au.duree_pistes);
+    }
 
     if (valeur(t.sources)) {
       l.push('Les sources, quand aucun ouvrage n\'est fourni : ' + valeur(t.sources) + '. Chaque affirmation du cours ' +
@@ -861,7 +913,7 @@
       L.push('     sont pas des documents : ignore-les.');
       L.push('   - Lis tous les documents, en profondeur, avant la moindre question de cadrage. Les ouvrages se');
       L.push('     reformulent et se citent, sans jamais en reproduire le texte ni les figures.');
-      L.push('   - À l\'étape zéro, écris cours.json dans le gabarit, avec « sortie » sur ce dossier, puis lance à la');
+      L.push('   - À l\'amorçage, écris cours.json dans le gabarit, avec « sortie » sur ce dossier, puis lance à la');
       L.push('     racine du gabarit python3 nouveau_cours.py --essai --ecraser, et enfin --ecraser : les documents');
       L.push('     et deploiement/config.json restent en place.');
       L.push('   - Aussitôt après, avant git init et avant toute recherche, ajoute ' + docs + '/ au .gitignore et au');
@@ -932,7 +984,7 @@
     if (deja.length) {
       L.push('');
       L.push(etape() + 'Ce que l\'auteur a déjà tranché, à ne pas lui redemander. Chaque point devient une décision');
-      L.push('   Dnn dès la phase 0 :');
+      L.push('   Dnn dès la phase 1 :');
       deja.forEach(function (x) { puce(L, x); });
     }
 
@@ -940,7 +992,7 @@
     if (pedagogie.length) {
       L.push('');
       L.push(etape() + 'La pédagogie que veut l\'auteur, pour chaque chapitre. Elle entre dans la note de conception');
-      L.push('   (phase 1), chaque choix en décision Dnn :');
+      L.push('   (phase 2), chaque choix en décision Dnn :');
       pedagogie.forEach(function (x) { puce(L, x.texte); });
     }
 
@@ -961,7 +1013,7 @@
     L.push(yaml(p));
     L.push('~~~');
     L.push('');
-    L.push('Commence par la phase 0 : ce qui est fourni, ce que tu déduis, ce qui reste ouvert, puis les questions');
+    L.push('Commence par la phase 1 : ce qui est fourni, ce que tu déduis, ce qui reste ouvert, puis les questions');
     L.push('une à une, avec l\'outil de question à options cliquables.');
     return L.join('\n');
   }

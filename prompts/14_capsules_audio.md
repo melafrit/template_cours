@@ -5,7 +5,9 @@
 > (décision de l'auteur du 21 novembre 2026), présentation d'un schéma, d'une fiche,
 > d'un TP, « ce qui est attendu ». Le prompt produit une **fiche de production** au
 > format que lit `outils/generer_audio.py` ; la génération, elle, se lance ensuite,
-> témoin d'abord.
+> témoin d'abord. Il couvre aussi les pistes qui accompagnent la démarche (consigne de
+> l'auteur du 5 décembre 2026) : le début de chaque partie du TP et de ses sections
+> d'introduction, et une piste par modèle de document.
 
 ---
 
@@ -82,6 +84,133 @@ Le même texte, sans les balises, avec l'orthographe d'affichage.
 
 ---
 
+## Les pistes qui accompagnent la démarche
+
+La règle de `CLAUDE.md` (§ 2, « L'audio ») : une piste au début de chaque section de
+chapitre, de chaque partie du TP et de chacune de ses sections d'introduction, et une par
+modèle de document, juste avant son bouton de téléchargement. Elle vaut pour toutes les
+pistes françaises du site.
+
+- **Le ton** : celui d'un professeur qui accompagne, sobre et engageant. La piste dit ce
+  que l'étudiant va faire, comment s'y prendre et ce qu'il saura faire ensuite ; elle ne
+  lit pas la page.
+- **Les pauses** : réalistes et pédagogiques, après une consigne, avant une notion
+  nouvelle, avant la phrase à retenir. Elles se posent par la ponctuation et les
+  paragraphes, ou par des silences ajoutés au montage ; le choix se fait à l'oreille.
+- **La durée** : dosée selon le contenu, de 45 secondes à 3 minutes, au-delà de 2 minutes
+  seulement si c'est nécessaire, dans une cohérence d'ensemble entre les pistes (une piste
+  de modèle, qui rappelle à quoi il sert, reste courte).
+- **Les noms** : fixés avant l'enregistrement et numérotés à partir de 1, comme tout le
+  cours, par exemple `chapitre-1-section-2-fr.mp3`, `tp-partie-1-fr.mp3`,
+  `tp-contexte-fr.mp3`, `modele-<nom>-fr.mp3`.
+- **Le témoin en plusieurs versions** : quand un réglage reste à trancher (l'accent, la
+  façon de poser les pauses), une version par combinaison, sur le même texte. Deux accents
+  et deux façons de poser les pauses donnent quatre versions ; l'auteur choisit à
+  l'oreille, et le choix devient une décision Dnn. Une version d'accent se produit avec
+  `--accent` ; une version aux silences de montage se prépare à part, sur une copie de la
+  prise, sans dépasser le silence que le contrôle tolère.
+- **La transcription** de ces pistes se reporte sous leur lecteur depuis la fiche, qui
+  reste la source unique : `outils/synchroniser_capsules.py` ne reporte que les
+  ouvertures de chapitre et l'accueil.
+
+Les trois patrons, aux marqueurs exacts que lisent les outils. Une section de chapitre :
+
+````markdown
+## Chapitre 1, section 2 · <titre de la section>
+
+**Emplacement.** Chapitre 1, en tête de la section 2, conteneur `voix-ch1-s2`.
+
+- **Nom exact du fichier :** `chapitre-1-section-2-fr.mp3`
+- **Emplacement exact :** `site/assets/media/voix/chapitre-1-section-2-fr.mp3`
+- **Durée visée :** ≈ 1 min 15 (… mots parlés)
+
+- [ ] Témoin écouté et validé par l'auteur
+- [ ] Piste générée, contrôlée et déposée
+
+**▶️ Script ElevenLabs**
+
+```
+[warm, engaged] Ce que la section va vous apprendre, et pourquoi maintenant…
+
+[measured, speaking slowly] Comment la parcourir : ce que vous allez lire, dans quel ordre.
+
+[encouraging] Ce que vous saurez faire ensuite, et le lien avec le TP.
+```
+
+**📄 Transcription affichée sur la page**
+
+```
+Le même texte, sans les balises, avec l'orthographe d'affichage.
+```
+````
+
+Une partie du TP, ou une de ses sections d'introduction (`tp-contexte-fr.mp3`…) :
+
+````markdown
+## TP, partie 1 · <titre de la partie>
+
+**Emplacement.** Page du TP, en tête de la partie 1, conteneur `voix-tp-partie-1`.
+
+- **Nom exact du fichier :** `tp-partie-1-fr.mp3`
+- **Emplacement exact :** `site/assets/media/voix/tp-partie-1-fr.mp3`
+- **Durée visée :** ≈ 1 min 30 (… mots parlés)
+
+- [ ] Témoin écouté et validé par l'auteur
+- [ ] Piste générée, contrôlée et déposée
+
+**▶️ Script ElevenLabs**
+
+```
+[confident, warm] Ce que cette partie vous fait produire, et pour qui…
+
+[measured, speaking slowly] Les étapes, dans l'ordre, et le document à ouvrir.
+
+[serious, measured] Le piège le plus fréquent.
+
+[encouraging] Ce qui est attendu à la fin de la partie.
+```
+
+**📄 Transcription affichée sur la page**
+
+```
+Le même texte, sans les balises, avec l'orthographe d'affichage.
+```
+````
+
+Un modèle de document, juste avant son bouton de téléchargement :
+
+````markdown
+## Modèle · <nom du modèle>
+
+**Emplacement.** Page des modèles de document, avant le bouton du modèle, conteneur
+`voix-modele-<nom>`.
+
+- **Nom exact du fichier :** `modele-<nom>-fr.mp3`
+- **Emplacement exact :** `site/assets/media/voix/modele-<nom>-fr.mp3`
+- **Durée visée :** ≈ 50 s (… mots parlés)
+
+- [ ] Témoin écouté et validé par l'auteur
+- [ ] Piste générée, contrôlée et déposée
+
+**▶️ Script ElevenLabs**
+
+```
+[warm, engaged] À quoi sert ce modèle, et à quel moment du TP il s'ouvre.
+
+[measured] Comment le remplir, rubrique après rubrique…
+
+[encouraging] Où le cours en parle, pour aller plus loin.
+```
+
+**📄 Transcription affichée sur la page**
+
+```
+Le même texte, sans les balises, avec l'orthographe d'affichage.
+```
+````
+
+---
+
 ## PROMPT À COPIER
 
 ```
@@ -113,6 +242,12 @@ LE PLAN D'UNE CAPSULE EXPLICATIVE (schéma, notion, fiche) :
 Une capsule d'ouverture de chapitre, plus courte, situe : ce que le chapitre permet de
 faire, pourquoi maintenant, comment il s'articule avec le TP.
 
+UNE PISTE QUI ACCOMPAGNE LA DÉMARCHE (section, partie du TP, modèle) : parle comme un
+professeur qui accompagne, de façon sobre et engageante. Dis ce que l'étudiant va faire,
+comment s'y prendre et ce qu'il saura faire ensuite, sans lire la page. Place des pauses
+réalistes et pédagogiques, après une consigne et avant une notion nouvelle. Une piste de
+modèle rappelle à quoi il sert et quand l'ouvrir.
+
 LA MISE EN VOIX (Eleven v4) :
 - Une balise de jeu en anglais au début de chaque paragraphe, courte et professionnelle :
   [confident, warm], [measured], [thoughtful], [engaged], [curious], [serious, measured],
@@ -133,6 +268,8 @@ LA MISE EN VOIX (Eleven v4) :
   « 4 000 »).
 
 LA LONGUEUR : {{DUREE_VISEE}}, à inscrire dans la ligne « Durée visée » de chaque capsule.
+Pour une piste qui accompagne la démarche, de 45 secondes à 3 minutes, au-delà de
+2 minutes seulement si c'est nécessaire, dans une cohérence d'ensemble.
 Compte les mots parlés, balises exclues : environ 160 à 175 mots par minute en v4 avec
 « speaking slowly », 175 à 190 sans.
 

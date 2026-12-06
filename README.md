@@ -118,13 +118,13 @@ Deux voies, selon ce que vous voulez faire.
 
 ### Voie A — Créer un nouveau cours
 
-**0. Le plus court : le prompt paramétrable.** Remplissez le bloc de paramètres de
+**1. Le plus court : le prompt paramétrable.** Remplissez le bloc de paramètres de
 [`prompts/PROMPT-Cours-parametrable.md`](prompts/PROMPT-Cours-parametrable.md) — ce
 que vous ignorez reste vide — et demandez à Claude de **créer le cours** depuis ce
 template. Il fait lui-même les étapes ci-dessous, en vous posant ses questions une
 à une, et s'arrête à chaque jalon.
 
-**1. Amorcer la mécanique.**
+**2. Amorcer la mécanique.**
 
 ```bash
 cp cours.exemple.json cours.json     # puis remplissez-le : titre, palette, chapitres, publication…
@@ -138,16 +138,16 @@ publication du cours, et recopie vos secrets en local. **Il ne rédige aucun
 contenu** — c'est voulu : un script qui inventerait des chapitres produirait un
 cours générique.
 
-**2. Déposer vos sources.** Référentiel, supports existants, articles, normes vont
+**3. Déposer vos sources.** Référentiel, supports existants, articles, normes vont
 dans `sources/`. Ce dossier est **exclu du dépôt** — ces documents ne vous
 appartiennent pas et l'historique Git ne s'efface pas. Complétez
 `sources/bibliographie.md` au fur et à mesure.
 
-**3. Cadrer avec Claude.** Ouvrez le dossier du nouveau cours avec Claude Code et
+**4. Cadrer avec Claude.** Ouvrez le dossier du nouveau cours avec Claude Code et
 demandez-lui de **créer le cours**. Il lit vos sources, puis pose ses questions
 **une à une**, et ne rédige rien avant que vous ayez validé le cadrage.
 
-**4. Écrire les chapitres.** Le chapitre vitrine est conservé sous
+**5. Écrire les chapitres.** Le chapitre vitrine est conservé sous
 `site/chapitres/_modele.html` : c'est le seul endroit où tous les composants sont
 appelés pour de vrai. Copiez depuis là.
 
@@ -299,11 +299,11 @@ Two paths, depending on what you want to do.
 
 ### Path A — Generate a new course with Claude
 
-0. **Shortest route:** fill in the parameter block of [`prompts/PROMPT-Cours-parametrable.md`](prompts/PROMPT-Cours-parametrable.md) and ask Claude to **create the course** from this template. It runs `nouveau_cours.py`, asks its questions one at a time and stops at each milestone. The steps below are the manual equivalent.
-1. Open the **`prompts/`** folder and start with prompt **`01`** (course framing).
-2. Fill in the **placeholders** in `{{ }}` — e.g. `{{SUJET_DU_COURS}}`, `{{PUBLIC_CIBLE}}`, `{{NIVEAU}}`, `{{DUREE}}`, `{{LANGUES}}`, `{{DOCUMENTS_DE_REFERENCE}}`, `{{FIL_ROUGE}}`, `{{NB_CHAPITRES}}`, `{{AUTEUR}}`, `{{LICENCE}}`, `{{CONTRAINTES}}`.
-3. Paste the prompt into Claude, **provide your reference documents**, then **run the following prompts in order** (chapters, quiz, glossary, workshops, exports…).
-4. Drop the generated files into `site/` and **check the result in the browser** (see Path B).
+1. **Shortest route:** fill in the parameter block of [`prompts/PROMPT-Cours-parametrable.md`](prompts/PROMPT-Cours-parametrable.md) and ask Claude to **create the course** from this template. It runs `nouveau_cours.py`, asks its questions one at a time and stops at each milestone. The steps below are the manual equivalent.
+2. Open the **`prompts/`** folder and start with prompt **`01`** (course framing).
+3. Fill in the **placeholders** in `{{ }}` — e.g. `{{SUJET_DU_COURS}}`, `{{PUBLIC_CIBLE}}`, `{{NIVEAU}}`, `{{DUREE}}`, `{{LANGUES}}`, `{{DOCUMENTS_DE_REFERENCE}}`, `{{FIL_ROUGE}}`, `{{NB_CHAPITRES}}`, `{{AUTEUR}}`, `{{LICENCE}}`, `{{CONTRAINTES}}`.
+4. Paste the prompt into Claude, **provide your reference documents**, then **run the following prompts in order** (chapters, quiz, glossary, workshops, exports…).
+5. Drop the generated files into `site/` and **check the result in the browser** (see Path B).
 
 > 🎯 Each prompt states *when to use it*, its placeholders, the block to copy and some tips. Follow the numbered order.
 

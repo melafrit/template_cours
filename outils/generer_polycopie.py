@@ -51,6 +51,7 @@ from polycopie import controles as C  # noqa: E402
 from polycopie import gabarit as G  # noqa: E402
 from polycopie import images, lecture, pages, qr, rendu  # noqa: E402
 from polycopie.sources import ADRESSE, RACINE, SITE, TRAVAIL, Langue  # noqa: E402
+import proprietes_documents as P  # noqa: E402
 
 
 def nom_de_fichier(titre):
@@ -170,7 +171,9 @@ def main():
     os.makedirs(os.path.dirname(base), exist_ok=True)
     docx, pdf = base + ".docx", base + ".pdf"
     doc.save(docx)
-    print(f"Word écrit : {os.path.relpath(docx, RACINE)}")
+    P.assainir(docx)            # aucune propriété ne nomme un outil : le fichier est refusé sinon
+    print(f"Word écrit : {os.path.relpath(docx, RACINE)} ; propriétés signées par {langue.L['auteur']}, aucun outil "
+          "nommé")
 
     # Les règles du livret, dans le texte du Word : aucune adresse imprimée hors des mentions, aucune réponse.
     reponses = [x for p in lues.values() for x in C.reponses_des_activites(p.activites)]

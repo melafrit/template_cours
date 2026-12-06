@@ -10,9 +10,9 @@ Double licence du dépôt : **MIT** pour le code, **CC BY 4.0** pour le contenu 
 
 ---
 
-## 0. Avant de commencer
+## 1. Avant de commencer
 
-### 0.1 Le principe fondamental
+### 1.1 Le principe fondamental
 
 **On ne génère pas un cours en un seul prompt.** Un cours exact, progressif, motivant, évalué et accessible se construit **étape par étape**, chaque étape consommant la sortie de la précédente. Quatre règles gouvernent tout le dépôt :
 
@@ -25,14 +25,14 @@ Double licence du dépôt : **MIT** pour le code, **CC BY 4.0** pour le contenu 
 
 > **Avec Claude Code :** ce dépôt embarque des *skills* (`.claude/skills/`) qui appliquent **automatiquement** les conventions du template. Ouvrez le dépôt dans Claude Code et demandez simplement « **créer un cours** » : l'orchestrateur `creer-cours-template` prend le relais (cadrage question par question, pipeline en 4 phases), et les skills de domaine (bilinguisme, QCM CBM, glossaire/flashcards/activités, supports imprimables) s'activent au besoin. Voir [`.claude/skills/README.md`](../.claude/skills/README.md).
 
-### 0.2 Ce qu'il faut réunir une bonne fois
+### 1.2 Ce qu'il faut réunir une bonne fois
 
 Avant le premier prompt, rassemblez :
 
 - **Vos documents de référence** (`{{DOCUMENTS_DE_REFERENCE}}`) : textes de loi, supports existants, rapports, normes, articles. C'est la **source de vérité** ; sans eux, l'exigence d'exactitude ne peut pas jouer et Claude risque de combler les vides. Joignez-les réellement à la conversation (fichiers, copier-coller, liens).
 - **Une idée de** sujet, public, niveau, durée, langues (français seul **ou** français + anglais) et fil rouge. Ces éléments peuvent rester « à définir avec toi » : `01` vous aidera à les trancher.
 
-### 0.3 Les placeholders
+### 1.3 Les placeholders
 
 Tous les prompts utilisent la notation `{{NOM_DU_PLACEHOLDER}}`. Remplissez-les **une fois** (idéalement dans la fiche de cadrage produite par `01`), puis réutilisez les mêmes valeurs partout :
 
@@ -52,7 +52,7 @@ Tous les prompts utilisent la notation `{{NOM_DU_PLACEHOLDER}}`. Remplissez-les 
 
 > **Astuce :** conservez votre fiche de cadrage dans le dépôt (par ex. `docs/cadrage.md`). Elle devient la mémoire du projet : quand un prompt réclame `{{FIL_ROUGE}}` ou `{{NB_CHAPITRES}}`, vous copiez la valeur depuis la fiche au lieu de la réinventer.
 
-### 0.4 L'arborescence cible
+### 1.4 L'arborescence cible
 
 Vos livrables atterrissent dans cette structure (déjà créée, vide au départ) :
 
@@ -81,7 +81,7 @@ template_cours/
 
 ---
 
-## 0 bis. Amorcer la mécanique avant d'écrire
+## 1 bis. Amorcer la mécanique avant d'écrire
 
 **Le plus simple** : dans le gabarit, la page `generateur/index.html`, ouverte d'un double clic, fabrique le prompt
 de lancement à coller dans Claude Code. Il renvoie au tronc et aux modules actifs par leur chemin, et donne le bloc
@@ -120,7 +120,7 @@ sont appelés pour de vrai. **On copie depuis là.**
 Vos documents de référence vont dans `sources/`, hors dépôt. C'est eux que
 Claude lit avant de poser la moindre question.
 
-## 1. La boucle « questions une à une » du prompt maître
+## 2. La boucle « questions une à une » du prompt maître
 
 Le prompt maître `01_cadrage_maitre.md`, que le prompt paramétrable appelle à sa phase de cadrage, mène un **dialogue cadré** : il pose ses questions une à une et n'avance qu'avec vos réponses.
 
@@ -147,7 +147,7 @@ Le prompt maître `01_cadrage_maitre.md`, que le prompt paramétrable appelle à
 
 ---
 
-## 2. Les quatre phases de production
+## 3. Les quatre phases de production
 
 Le pipeline se déroule en **quatre phases**. Vous pouvez itérer à l'intérieur d'une phase (régénérer un chapitre, retoucher un QCM) sans tout reprendre, mais **ne sautez pas une phase en avant** sans avoir validé la précédente.
 
@@ -170,7 +170,7 @@ Le pipeline se déroule en **quatre phases**. Vous pouvez itérer à l'intérieu
 
 - **Quand :** tout au début, avant tout autre prompt.
 - **À préparer :** vos `{{DOCUMENTS_DE_REFERENCE}}` (joints à la conversation) et au moins le `{{SUJET_DU_COURS}}`. Le reste peut rester « à définir avec toi ».
-- **Ce que Claude renvoie :** la boucle décrite en section 1 → analyse documentaire, cadrage question par question, validation, puis **fiche de cadrage + plan du site + feuille de route**.
+- **Ce que Claude renvoie :** la boucle décrite en section 2 → analyse documentaire, cadrage question par question, validation, puis **fiche de cadrage + plan du site + feuille de route**.
 - **Intégration :** enregistrez la **fiche de cadrage** dans `docs/cadrage.md` et le **plan du site** comme référence d'arborescence. Ces deux documents alimentent tous les prompts suivants. Rien à coller dans le site à ce stade : on cadre, on ne code pas.
 
 ### `02_plan_syllabus.md` · Plan & syllabus détaillé
@@ -294,11 +294,11 @@ Le pipeline se déroule en **quatre phases**. Vous pouvez itérer à l'intérieu
 - **Quand :** à la toute fin, une fois toutes les pages, le QCM, les ateliers, le glossaire et les médias en place. À relancer après chaque correction majeure et juste avant publication.
 - **À préparer :** le site assemblé (toutes les pages et tous les médias).
 - **Ce que Claude renvoie :** une **passe d'audit complète puis de correction** : accessibilité (WCAG / RGAA), responsive mobile, **cohérence bilingue FR/EN**, validité des liens, **intégrité du QCM**, vérification des médias. Vérifie aussi le panneau de réglages d'accessibilité (taille du texte A+/A−, police « lecture adaptée » Atkinson Hyperlegible, lien « aller au contenu », respect de `prefers-reduced-motion`, persistance).
-- **Intégration :** appliquez les correctifs proposés dans les fichiers du site, puis **revérifiez au navigateur** (section 3).
+- **Intégration :** appliquez les correctifs proposés dans les fichiers du site, puis **revérifiez au navigateur** (section 4).
 
 ---
 
-## 2 bis. Le moteur pédagogique à votre disposition
+## 3 bis. Le moteur pédagogique à votre disposition
 
 Un chapitre n'est pas qu'un texte. `interactions.js` expose `window.RDCX` :
 
@@ -317,7 +317,7 @@ Un chapitre n'est pas qu'un texte. `interactions.js` expose `window.RDCX` :
 Choisissez selon l'intention, pas selon la nouveauté : un `checkpoint` après
 une notion difficile vaut mieux qu'un `branch` plaqué là où rien ne se décide.
 
-## 2 ter. L'école : le programme, le cahier de texte et le classeur Livrables
+## 3 ter. L'école : le programme, le cahier de texte et le classeur Livrables
 
 *Pour un cours donné dans une école qui tient ses séances dans Yparéo et recueille les livrables dans l'application Livrables (module 07, `prompts/modules/07-ypareo-livrables.md`). On y vient une fois les chapitres, l'atelier et les évaluations arrêtés.*
 
@@ -342,7 +342,7 @@ une notion difficile vaut mieux qu'un `branch` plaqué là où rien ne se décid
 
 **L'import.** L'auteur relit l'aperçu avant de confirmer : un premier import annonce des créations, un réimport des mises à jour seulement. L'import ne supprime jamais rien, et le titre d'un livrable sert de clé. Un titre changé crée donc un livrable de plus, à retirer à la main.
 
-## 3. La vérification au navigateur (incontournable)
+## 4. La vérification au navigateur (incontournable)
 
 Aucun livrable n'est « terminé » tant que vous ne l'avez pas **ouvert dans un navigateur** et essayé. Le site est statique et hors-ligne : ouvrez `site/index.html` directement, ou servez le dossier en local. À chaque intégration, contrôlez :
 
@@ -359,7 +359,7 @@ Aucun livrable n'est « terminé » tant que vous ne l'avez pas **ouvert dans un
 
 ---
 
-## 4. Récapitulatif du pipeline
+## 5. Récapitulatif du pipeline
 
 ```
 Phase 1 · Cadrage & architecture

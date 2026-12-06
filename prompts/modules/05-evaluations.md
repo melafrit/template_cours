@@ -8,7 +8,7 @@
 > lancement peut trancher en prose le format du QCM papier, sa répartition entre les
 > chapitres et le moteur de l'entraînement.
 >
-> **Place.** Phase 6 du tronc, après les contenus et le TP.
+> **Place.** Phase 7 du tronc, après les contenus et le TP.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du
 > cours : il commence par la section 7.

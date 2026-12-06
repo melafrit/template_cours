@@ -78,22 +78,22 @@ STRUCTURE EXACTE DU DOCUMENT À PRODUIRE
 
 # Fiche de cours pour NotebookLM · {{SUJET_DU_COURS}}
 
-## 0. Notice d'utilisation (1/2 page)
+## 1. Notice d'utilisation (1/2 page)
 - Indique : auteur {{AUTEUR}}, licence {{LICENCE}}, public {{PUBLIC_CIBLE}}, niveau {{NIVEAU}}, durée {{DUREE}}.
 - Phrase d'usage : « Ce document est conçu comme source unique pour NotebookLM afin de générer podcasts, slides et infographies par chapitre. »
 - Avertissement : la fiche est un condensé fidèle des documents de référence ; en cas de doute, se reporter aux sources originales.
 
-## 1. Vue d'ensemble du cours (1 page max)
+## 2. Vue d'ensemble du cours (1 page max)
 - Résumé du cours en un paragraphe.
 - 3 à 6 OBJECTIFS PÉDAGOGIQUES GÉNÉRAUX (verbes d'action : comprendre, savoir faire, être capable de…).
 - Présentation du FIL ROUGE {{FIL_ROUGE}} : le contexte, les personnages/acteurs, l'enjeu, et comment il reviendra dans chaque chapitre.
 - Carte mentale TEXTUELLE du cours : énumère les {{NB_CHAPITRES}} chapitres et, pour chacun, la promesse en une phrase (« À la fin de ce chapitre, l'apprenant saura… »).
 
-## 2. Glossaire transversal
+## 3. Glossaire transversal
 - Reprends/consolide {{GLOSSAIRE}}. Pour chaque terme : définition courte (1 phrase) + 1 exemple bref ancré dans le sujet ou le fil rouge.
 - Classe par ordre alphabétique. C'est la référence terminologique commune à tout le document.
 
-## 3 → (2 + {{NB_CHAPITRES}}). UN BLOC PAR CHAPITRE
+## 4 → (3 + {{NB_CHAPITRES}}). UN BLOC PAR CHAPITRE
 Pour CHAQUE chapitre du {{PLAN_DU_COURS}}, produis EXACTEMENT cette structure, avec les mêmes intitulés de sous-titres :
 
 ### Chapitre N · [Titre]

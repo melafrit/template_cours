@@ -71,8 +71,35 @@ défaut de l'outil.
   avec la réponse et leur destination dans le gabarit (champ du générateur,
   tronc, module, `CLAUDE.md`, outil). Ils passent ensuite dans le gabarit et
   son générateur de prompt, pour que le prochain prompt de lancement porte déjà
-  la réponse. Le gabarit est un dépôt public : ce report attend l'accord de
-  l'auteur.
+  la réponse, par un prompt de report et jamais par une modification faite
+  depuis le cours. Le gabarit est un dépôt public : ce report attend l'accord
+  de l'auteur.
+- **Le gabarit se modifie dans sa propre session** (consigne de l'auteur du
+  5 décembre 2026) : la session d'un cours ne modifie ni ne commite jamais le
+  dossier du gabarit. Elle écrit dans `docs/prompts/` un prompt de report
+  optimisé et détaillé, qui nomme les seuls fichiers du cours à lire, et
+  l'auteur le colle dans une session ouverte sur le gabarit, où le report se
+  fait. Quand l'outil le permet (l'application de bureau), la session du cours
+  crée elle-même celle du gabarit et lui transmet le prompt, puis dit à
+  l'auteur ce qu'elle a transmis.
+- **Le prompt de reprise** (consigne de l'auteur du 5 décembre 2026) : dans un
+  cours, `docs/prompts/01-Prompt-de-reprise.md` (créé à remplir par
+  `nouveau_cours.py`) permet de quitter une session qui s'alourdit pour une
+  nouvelle, sans perdre le fil ni gaspiller de jetons. Il renvoie aux documents
+  de suivi au lieu de les recopier, ne répète pas ce `CLAUDE.md`, et donne
+  l'état exact du travail et la première action. Il se tient à jour avec l'état
+  du travail. La session qui s'arrête crée elle-même la suivante quand l'outil
+  le permet et lui transmet ce prompt, puis dit à l'auteur ce qu'elle a
+  transmis ; sinon, l'auteur le colle.
+<!-- gabarit:debut -->
+- **Un prompt de report venu d'un cours** se traite dans une session ouverte
+  sur le gabarit. Cette session ouvre les seuls fichiers du cours que le prompt
+  nomme, sans les modifier, et n'écrit rien dans le cours ; le `CLAUDE.md` du
+  gabarit prime sur le prompt. Elle note le report, daté, avec sa source (le
+  registre du cours et ses numéros), dans `JOURNAL.md` et `TODO.md`, commite et
+  pousse avec l'accord de l'auteur, puis donne les hachages de ses commits, que
+  la session du cours inscrit dans son registre.
+<!-- gabarit:fin -->
 
 ### Git
 
@@ -142,6 +169,22 @@ défaut de l'outil.
   n'est pas X, c'est Y »), ni triades par habitude, ni mots gonflés
   (« crucial », « véritable », « au cœur de » ; *delve*, *leverage*).
   `outils/verifier_tirets.py` compte les tirets ; le reste se relit.
+- **Les modèles remis aux étudiants sont signés par l'auteur** (consigne de
+  l'auteur du 5 décembre 2026) : leur texte (page de garde, feuille
+  « Lisez-moi ») et leurs propriétés (auteur, dernier modificateur,
+  description) portent son nom, sous la forme du pied de page du site, et les
+  présentent comme semblables aux documents professionnels utilisés en
+  entreprise, tirés de son expérience et adaptés pour des raisons
+  pédagogiques. Ni la page qui les propose ni les documents ne disent qu'un
+  script les produit, et aucune propriété ne nomme un outil de fabrication.
+  Les outils du gabarit qui écrivent un Word ou un Excel remis aux étudiants
+  (livret, QCM papier, fiches de synthèse) en signent les propriétés et
+  refusent un fichier qui nommerait un outil (`outils/proprietes_documents.py`).
+- **Aucune numérotation ne commence à zéro** (consigne de l'auteur du
+  5 décembre 2026) : parties et étapes d'un TP, sections, séances, listes et
+  phases commencent à 1, dans tout ce qui se publie comme dans les documents
+  du gabarit. `outils/verifier_tirets.py` signale « Partie 0 », « Étape 0 » et
+  toute liste numérotée qui commence à zéro dans ce qui se publie.
 - **Une faute de français** relevée en chemin n'est jamais corrigée en
   silence : elle est proposée à l'auteur, puis corrigée dans un commit séparé,
   et dans l'autre langue si la même erreur s'y trouve.
@@ -169,8 +212,21 @@ défaut de l'outil.
   Une capsule explicative définit la notion, lit l'exemple élément par élément,
   relie aux autres pièces, finit par le piège et la phrase à retenir, avec
   « speaking slowly » dans ses balises.
-- **Un témoin d'abord**, écouté par l'auteur ; la série ensuite. Voir
-  `prompts/14_capsules_audio.md`.
+- **Un témoin d'abord**, écouté par l'auteur ; la série ensuite. Quand un
+  réglage reste à trancher (l'accent, la façon de poser les pauses), le témoin
+  se fait en plusieurs versions, une par combinaison (deux accents et deux
+  façons de poser les pauses donnent quatre versions), et l'auteur choisit à
+  l'oreille. Voir `prompts/14_capsules_audio.md`.
+- **Les pistes qui accompagnent la démarche** (consigne de l'auteur du
+  5 décembre 2026) : une piste au début de chaque section de chapitre, de
+  chaque partie du TP et de chacune de ses sections d'introduction, et une par
+  modèle de document, juste avant son bouton de téléchargement. Elles parlent
+  comme un professeur, de façon sobre et engageante, avec des pauses réalistes
+  et pédagogiques. Leur durée se dose selon le contenu, de 45 secondes à
+  3 minutes, et ne dépasse 2 minutes que si c'est nécessaire, dans une
+  cohérence d'ensemble. La règle vaut pour toutes les pistes françaises du
+  site ; le moment de les produire (avant la session, au fil des jours, après)
+  se choisit au cadrage.
 - **Un texte enregistré ne change jamais sans réenregistrer sa piste** : un
   écart entre une piste et sa page se note au registre (`TODO.md`) jusqu'au
   réenregistrement. Seule exception, décidée par l'auteur le 5 novembre 2026 :
@@ -385,7 +441,7 @@ python3 outils/verifier_contraste.py  # palettes lisibles en clair ET en sombre,
 python3 outils/verifier_liens.py      # href, src et renvois « Pour approfondir » qui ne mènent nulle part
 python3 outils/generer_nav_sections.py --essai  # le menu suit-il les <h2 id> des chapitres ?
 python3 outils/verifier_interdits.py  # aucun interdit du cours hors de sa place (outils/interdits.py)
-python3 outils/verifier_tirets.py     # ni tiret cadratin ni « – » entre espaces dans ce qui se publie
+python3 outils/verifier_tirets.py     # ni tiret cadratin, ni « – » entre espaces, ni numérotation à zéro dans ce qui se publie
 python3 outils/generer_fragments.py --essai  # chaque chiffre des pages suit le référentiel
 python3 outils/seances.py              # le programme est cohérent (chapitres placés, livrables, échéances)
 python3 outils/sessions.py             # les dates des sessions couvrent les jours du programme
@@ -417,7 +473,9 @@ que de recharger : certains navigateurs gardent le script en cache malgré
 l'en-tête.
 
 Après toute modification du déployeur : `python3 deploiement/tester_deployer.py`
-(hors ligne, faux serveur).
+(hors ligne, faux serveur). Après toute retouche d'un outil qui écrit un Word ou
+un Excel remis aux étudiants : `python3 outils/proprietes_documents.py --essai`,
+puis le même outil sur les fichiers écrits (leurs propriétés seules sont lues).
 
 <!-- gabarit:debut -->
 Ces contrôles mesurent ce qui est mesurable : des clés, des contrastes, des
@@ -430,8 +488,8 @@ python3 nouveau_cours.py --essai      # dit ce qu'il ferait, n'écrit rien
 ```
 
 Après toute modification du moteur ou du générateur, déroulez
-`docs/RECETTE.md` en entier. Son troisième test est le seul qui dise ce que
-l'utilisateur recevra réellement. Après toute retouche du générateur de prompt :
+`docs/RECETTE.md` en entier. Son troisième test, générer un cours vide (§ 4), est
+le seul qui dise ce que l'utilisateur recevra réellement. Après toute retouche du générateur de prompt :
 `node generateur/essai_generateur.js`, puis `python3 outils/publier_generateur.py` (sa copie publiée ; `--essai` dit
 si elle suit).
 

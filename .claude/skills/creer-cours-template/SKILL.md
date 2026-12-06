@@ -7,7 +7,7 @@ description: Orchestre la création d'un cours en ligne complet à partir du tem
 
 Skill **orchestrateur** : point d'entrée pour fabriquer, avec ce dépôt, un **site de cours
 complet, pédagogique, hors-ligne et statique** (HTML/CSS/JS vanilla, aucun framework). La
-méthode complète (paramètres, règles, étape zéro, phases et jalons) est dans
+méthode complète (paramètres, règles, amorçage, phases et jalons) est dans
 **`prompts/PROMPT-Cours-parametrable.md`**, le tronc commun ; chaque option (bilingue,
 polycopié, podcasts NotebookLM, audio, évaluations, TP, Yparéo et Livrables, déploiement,
 compléments) a son **module** dans `prompts/modules/`, lu avant sa phase s'il est actif.
@@ -39,16 +39,20 @@ Elles sont détaillées dans `CLAUDE.md` (§ 2). L'essentiel :
   **Liens externes** dans un nouvel onglet, vérifiés avant ajout.
 - **Audio** : Eleven v4, accent parisien marqué, ton pédagogique et posé, **témoin
   d'abord** (`prompts/14_capsules_audio.md`).
+- **Le gabarit se modifie dans sa propre session** : un cours ne le modifie ni ne le
+  commite jamais ; ce qu'il lui reporte part dans un prompt de report (`docs/prompts/`).
+- **Le prompt de reprise** (`docs/prompts/01-Prompt-de-reprise.md`) se tient à jour ; la
+  session qui s'arrête crée la suivante, lui transmet ce prompt et dit ce qu'elle a transmis.
 
 ## Déroulé
 
-### 1. Les paramètres · Phase 0
+### 1. Les paramètres · Phase 1
 
 Lire le bloc de paramètres fourni (section 3 du prompt paramétrable). Pour chaque
 paramètre vide qui ne se déduit pas des sources, **une question à la fois**. Récapituler
 ce qui est fourni, déduit et encore ouvert. **STOP.**
 
-### 2. Les sources et la conception · Phase 1
+### 2. Les sources et la conception · Phase 2
 
 - **Les documents de référence** : ceux que l'auteur fournit (un dossier préparé, comme
   `Doc_Reference/`, ou le `sources/` d'un cours déjà créé). Ils ne sont jamais versionnés
@@ -60,7 +64,7 @@ ce qui est fourni, déduit et encore ouvert. **STOP.**
 - Proposer la conception (section « Concevoir le cours » du prompt paramétrable), présenter
   un récapitulatif et attendre un « oui » clair. **STOP.**
 
-### 3. L'amorçage mécanique · étape zéro (Phase 2)
+### 3. L'amorçage mécanique (Phase 3)
 
 ```
 cp cours.exemple.json cours.json      # Claude le remplit d'après les paramètres
@@ -76,9 +80,9 @@ chapitres, les outils et le déployeur ; il écrit `CLAUDE.md` et
 Vérifier dans sa sortie : secrets « copiés en local, ignorés par Git », destination au nom
 du cours, chapitre vitrine conservé (`site/chapitres/_modele.html`). Puis initialiser le
 dépôt Git du cours (privé), et le journal : `docs/01-Decisions-de-conception.md`,
-`docs/02-Etat-d-avancement.md`.
+`docs/02-Etat-d-avancement.md`, avec le prompt de reprise que le script a créé à remplir.
 
-### 4. La production · Phases 2 à 14
+### 4. La production · Phases 3 à 15
 
 Suivre les phases du prompt paramétrable, avec leurs jalons : référentiel du cas,
 squelette, chapitres (STOP après le premier), TP et correction protégée, évaluations

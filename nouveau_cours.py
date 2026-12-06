@@ -69,10 +69,12 @@ COPIER = ["site", "outils", "prompts", "docs", ".claude", "deploiement", "tools"
 # suivent à part, octet pour octet et sans être ouverts (SECRETS_LOCAUX).
 REGENERABLES = ("__pycache__", "*.pyc", "_tmp*", "out", "manifeste.json.tmp")
 # Ce qui appartient au cours et que le template ne fournit jamais : --ecraser le laisse en place (garder_locaux). Le
-# registre pour le gabarit (REGISTRE) en fait partie : versionné avec le cours, il n'est tenu que par lui.
+# registre pour le gabarit (REGISTRE) en fait partie : versionné avec le cours, il n'est tenu que par lui. De même les
+# prompts du cours, numérotés dans docs/prompts/ (le prompt de lancement, le prompt de reprise PROMPT_REPRISE, les
+# prompts de report au gabarit) : un dossier déjà préparé les garde, même avec --ecraser.
 LOCAUX = ("elevenlabs.json", "*.config.json", "config.json", "manifeste.json", "known_hosts", "destination.json",
           "quarantaine", "acces.json", "acces-zones.json", "Cahier_de_texte*.docx", "Cahier_de_texte*.txt",
-          "Import_Livrables*", "settings.local.json", "Registre-pour-le-gabarit.md")
+          "Import_Livrables*", "settings.local.json", "Registre-pour-le-gabarit.md", "[0-9][0-9]-Prompt-de-*.md")
 NE_PAS_COPIER = shutil.ignore_patterns(*(REGENERABLES + LOCAUX))
 
 # Les secrets qui servent à tous les cours de l'auteur (la clé ElevenLabs et sa
@@ -93,6 +95,10 @@ RACINES_HEBERGEMENT = ("/", "/www", "/htdocs", "/public_html")
 # Le registre pour le gabarit (CLAUDE.md, § 2, « Le dialogue ») : chaque question posée à l'auteur, sa réponse et sa
 # destination dans le gabarit, pour que le prompt de lancement suivant la porte déjà. Créé vide, jamais remplacé.
 REGISTRE = "docs/Registre-pour-le-gabarit.md"
+
+# Le prompt de reprise (CLAUDE.md, § 2, « Le dialogue ») : un modèle à remplir, créé avec le cours, jamais remplacé.
+# Une nouvelle session reprend le travail à partir de lui, sans relire tout le suivi.
+PROMPT_REPRISE = "docs/prompts/01-Prompt-de-reprise.md"
 
 # Les passages du CLAUDE.md propres au template, retirés du contrat d'un cours créé.
 BLOC_GABARIT = re.compile(r"\n?<!-- gabarit:debut -->.*?<!-- gabarit:fin -->\n?", re.S)
@@ -1153,8 +1159,9 @@ def purger_demo(sortie, c):
             ecrire(glo, neuf)
             remplaces += 1
 
-    # les fiches de capsules du cours de demonstration (ses chapitres, son accueil) n'ont rien a faire ici
-    for nom in ("Capsules_du_cours_demo.md", "Capsules_accueil.md"):
+    # les fiches de capsules du cours de demonstration (ses chapitres, son accueil, en français et en anglais) n'ont
+    # rien a faire ici : synchroniser_capsules.py reporterait leurs transcriptions dans les pages du cours
+    for nom in ("Capsules_du_cours_demo.md", "Capsules_accueil.md", "Capsules_accueil_en.md"):
         fiche = os.path.join(sortie, "docs", "prompts", nom)
         if os.path.isfile(fiche):
             os.remove(fiche)
@@ -1889,6 +1896,76 @@ portera ainsi ces réponses, et Claude ne les redemandera plus. La règle est da
 """ % texte(c["titre"], racine(c))
 
 
+def prompt_reprise_vide(c):
+    """Le prompt de reprise d'un cours qui commence (PROMPT_REPRISE) : un modèle à remplir dès l'amorçage, puis à
+    tenir à jour. La règle qui le fait tenir est dans CLAUDE.md, § 2, « Le dialogue »."""
+    return """# Prompt de reprise · cours « %s »
+
+Le prompt d'une nouvelle session Claude Code ouverte sur le dossier de ce cours.
+La session qui s'arrête le met à jour, crée elle-même la suivante quand l'outil
+le permet et le lui transmet, puis dit à l'auteur ce qu'elle a transmis ; sinon,
+l'auteur le colle. Le `CLAUDE.md` du cours se charge d'office : ce prompt ne le
+répète pas. Il renvoie aux documents de suivi au lieu de les recopier, et dit où
+en est le travail et par quoi reprendre (`CLAUDE.md`, § 2, « Le dialogue »).
+
+<!-- Modèle écrit à la création du cours. Il se remplit dès l'amorçage et se
+tient à jour aux moments convenus avec l'auteur (par exemple à chaque fin de
+phase et avant de quitter une session). Chaque rubrique reste courte : le détail
+vit dans les documents de suivi. Ce commentaire s'efface une fois le prompt
+rempli. -->
+
+## Le cours
+
+- Ce qui le définit en quelques lignes (module, filières, jours de la session,
+  ce qui doit être prêt et quand), avec les décisions Dnn qui le fixent.
+
+## Lire d'abord, par lectures ciblées
+
+1. `TODO.md` : les rubriques en cours.
+2. `docs/02-Etat-d-avancement.md` : la section la plus récente.
+3. `docs/01-Decisions-de-conception.md` : les décisions utiles au travail en
+   cours, trouvées par une recherche.
+4. Au besoin, le guide de maintenance et `docs/Registre-pour-le-gabarit.md`.
+
+## Où en est le travail
+
+- Les phases du tronc faites, celle en cours (ce qui en est fait, ce qui reste)
+  et la suivante.
+
+## Le plan, dans l'ordre
+
+1. …
+
+## Ce que l'auteur doit trancher
+
+- Les points ouverts, chacun posé par une question cliquable, une à la fois.
+
+## Les règles propres à ce moment
+
+- Le gabarit ne se modifie pas d'ici (`CLAUDE.md`, § 2) : ce qu'il faut lui
+  reporter part dans un prompt de report (`docs/prompts/`), et les hachages de
+  ses commits se notent au registre pour le gabarit.
+- Chaque question posée à l'auteur, chaque point imprécis et chaque demande de
+  changement se notent le jour même dans `docs/Registre-pour-le-gabarit.md`.
+
+## Économiser les jetons
+
+- Chercher avant de lire : l'outil de recherche avec numéros de ligne, puis une
+  lecture ciblée.
+- Confier les relectures et les séries à des sous-agents, avec une consigne
+  complète, et n'en garder que la conclusion.
+- Des messages courts : ce qui a été fait, ce qui ne l'a pas été, puis une
+  question.
+
+## La première action
+
+Lis les documents de suivi ci-dessus par lectures ciblées, puis lance les
+contrôles à blanc qui disent l'état du travail. Situe-le en quelques lignes
+(phase faite, en cours, suivante) et demande à l'auteur, par une question
+cliquable, de valider la suite.
+""" % texte(c["titre"], racine(c))
+
+
 def promouvoir_jumelles(site, langue):
     """Un cours dont la langue racine n'est pas celle de la démonstration (le français) part de ses jumelles : chaque
     page <langue>/X.html prend la place de X.html, ses chemins remontés d'un cran (outils/miroir.py, remonter). Une
@@ -1911,6 +1988,16 @@ def ecrire(chemin, contenu):
     if d and not os.path.isdir(d):
         os.makedirs(d)
     io.open(chemin, "w", encoding="utf-8", newline="\n").write(contenu)
+
+
+def ecrire_si_absent(sortie, rel, contenu):
+    """Écrit rel (chemin relatif à la sortie) s'il n'existe pas encore. Un fichier que le cours tient déjà (le registre
+    pour le gabarit, le prompt de reprise) reste tel quel, avec ou sans --ecraser : il n'est même pas ouvert. [écrit ?]"""
+    chemin = os.path.join(sortie, *rel.split("/"))
+    if os.path.isfile(chemin):
+        return False
+    ecrire(chemin, contenu)
+    return True
 
 
 # ---------------------------------------------------------------- programme
@@ -1982,6 +2069,8 @@ def main():
             print("      %-26s %s" % (rel, quoi))
         print("\n  %s : %s" % (REGISTRE, "gardé tel quel" if os.path.isfile(os.path.join(sortie, *REGISTRE.split("/")))
                                      else "serait écrit, vide"))
+        print("  %s : %s" % (PROMPT_REPRISE, "gardé tel quel" if os.path.isfile(
+            os.path.join(sortie, *PROMPT_REPRISE.split("/"))) else "serait écrit, à remplir"))
         print("\n  Simulation : rien n'a été écrit.")
         return 0
 
@@ -2036,12 +2125,18 @@ def main():
     print("  CLAUDE.md écrit : les exigences de l'auteur s'appliquent à ce cours")
 
     # --- le registre pour le gabarit (CLAUDE.md, § 2) : créé vide ; celui que le cours tient déjà reste en place
-    registre = os.path.join(sortie, *REGISTRE.split("/"))
-    if os.path.isfile(registre):
-        print("  %s gardé tel quel : le cours le tient déjà" % REGISTRE)
-    else:
-        ecrire(registre, registre_vide(c))
+    if ecrire_si_absent(sortie, REGISTRE, registre_vide(c)):
         print("  %s écrit, vide : chaque question posée à l'auteur s'y note le jour même" % REGISTRE)
+    else:
+        print("  %s gardé tel quel : le cours le tient déjà" % REGISTRE)
+
+    # --- le prompt de reprise (CLAUDE.md, § 2) : un modèle à remplir ; celui que le cours tient déjà reste en place.
+    #     Le dossier docs/prompts/ ne garde rien du gabarit : purger_demo, plus bas, en retire les fiches de capsules
+    #     de la démonstration.
+    if ecrire_si_absent(sortie, PROMPT_REPRISE, prompt_reprise_vide(c)):
+        print("  %s écrit, à remplir : une nouvelle session reprend le travail à partir de lui" % PROMPT_REPRISE)
+    else:
+        print("  %s gardé tel quel : le cours le tient déjà" % PROMPT_REPRISE)
 
     # --- blocs désactivés. Un fichier local que --ecraser a gardé (secret, carnet d'envoi) reste en place : retirer le
     #     dossier de son bloc le supprimait (deploiement/config.json d'un cours qui désactive la publication).
@@ -2224,7 +2319,10 @@ def main():
     print("  3. Ouvrez le dossier avec Claude Code et demandez « créer le cours » :")
     print("     la skill suit prompts/PROMPT-Cours-parametrable.md et ses modules,")
     print("     lit vos sources et vous pose ses questions de cadrage, une à une.")
-    print("  4. Pour voir le site : python3 demarrer.py")
+    print("  4. Le prompt de reprise, %s, se remplit dès" % PROMPT_REPRISE)
+    print("     l'amorçage et se tient à jour : une nouvelle session reprend le travail")
+    print("     à partir de lui.")
+    print("  5. Pour voir le site : python3 demarrer.py")
     return 0
 
 
@@ -2258,8 +2356,17 @@ d'invention. Les autres exigences (dialogue, Git, secrets, audio, quiz,
 publication) sont dans `CLAUDE.md`, que Claude lit à chaque ouverture.
 
 Chaque question qu'elle vous pose, avec votre réponse, se note dans
-`docs/Registre-pour-le-gabarit.md`, créé vide avec le cours : le gabarit en
-tire ensuite son prochain prompt de lancement.
+`docs/Registre-pour-le-gabarit.md`, créé vide avec le cours. Le gabarit en
+tire ensuite son prochain prompt de lancement, par un prompt de report que
+Claude écrit dans `docs/prompts/` et que vous collez dans une session ouverte
+sur le gabarit (dans l'application de bureau, Claude ouvre lui-même cette
+session et lui transmet le prompt). La session du cours ne modifie jamais le
+gabarit.
+
+`docs/prompts/01-Prompt-de-reprise.md`, créé à remplir avec le cours, permet de
+quitter une session qui s'alourdit pour une nouvelle, sans perdre le fil :
+Claude le remplit dès l'amorçage et le tient à jour, et la nouvelle session
+reprend le travail à partir de lui.
 
 ## 2 bis. Secrets et publication
 

@@ -157,7 +157,7 @@
       <label>Prêt pour le Jour 1<select data-champ="cadrage.pret_jour1">
         <option value="">à demander au cadrage</option>
         <option value="jour1">le Jour 1 complet</option>
-        <option value="langue_racine">tout le cours dans la langue racine, le reste après la session</option>
+        <option value="langue_racine">tout le cours dans la langue racine, polycopié et traductions après la session</option>
         <option value="minimum">le strict nécessaire du Jour 1</option></select></label>
       <label>Travail demandé avant le Jour 1<select data-champ="cadrage.avant_jour1">
         <option value="">à demander au cadrage</option>
@@ -184,8 +184,8 @@
       </div>
       <label>Sources quand aucun ouvrage n'est fourni<textarea data-champ="cadrage.sources"></textarea></label>
       <label class="case"><input type="checkbox" data-champ="cadrage.plus_tard"> Promotion, matière et page des épreuves données plus tard (le prompt ne les demande pas)</label>
-      <p class="note">Le format du QCM papier, sa répartition, le moteur de l'entraînement et l'outil du TP se
-         tranchent dans « Les modules ».</p>
+      <p class="note">Le format du QCM papier, sa répartition, le moteur de l'entraînement, l'outil du TP et les pistes
+         audio (couverture, calendrier, durée) se tranchent dans « Les modules ».</p>
     </details>
 
     <details open>
@@ -216,15 +216,34 @@
       <label class="case"><input type="checkbox" data-champ="preferences.question_outil"> Toute question par l'outil à options cliquables, validations de phase comprises</label>
       <label class="case"><input type="checkbox" data-champ="preferences.question_repetee"> La question de fin d'étape aussi écrite en clair dans le message</label>
       <label class="case"><input type="checkbox" data-champ="preferences.mot_coupe"> Aucun mot coupé en fin de ligne, dans le livret et les documents</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.signature"> Documents remis aux étudiants signés par l'auteur (texte et propriétés), sans nom d'outil</label>
       <label class="case"><input type="checkbox" data-champ="preferences.debit_audio"> Capsules au débit naturel, crédit ElevenLabs mesuré avant chaque série</label>
-      <label class="case"><input type="checkbox" data-champ="preferences.reprise"> Documentation de reprise (README, guide de maintenance, index) tenue dès la phase 2</label>
-      <label class="case"><input type="checkbox" data-champ="preferences.registre"> Registre pour le gabarit : chaque question posée, chaque point imprécis, chaque changement demandé</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.reprise"> Documentation de reprise (README, guide de maintenance, index) tenue dès la phase 3</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.prompt_reprise"> Prompt de reprise tenu à jour ; la session qui s'arrête crée la suivante et lui transmet ce prompt</label>
+      <label class="case"><input type="checkbox" data-champ="preferences.registre"> Registre pour le gabarit : chaque question posée, chaque point imprécis, chaque changement demandé, reportés par un prompt de report</label>
     </details>
 
     <details>
       <summary>Les modules</summary>
       <label class="case"><input type="checkbox" data-champ="modules.audio.actif"> Audio : capsules à la voix de l'auteur (module 04)</label>
       <label>Capsules prévues, séparées par des virgules<input type="text" data-champ="modules.audio.capsules"></label>
+      <label>Couverture des pistes qui accompagnent la démarche<select data-champ="modules.audio.couverture">
+        <option value="">à demander au cadrage</option>
+        <option value="demarche">sections, parties du TP et leurs introductions, modèles (règle de CLAUDE.md)</option>
+        <option value="sans_modeles">sections, parties du TP et leurs introductions, sans les modèles</option>
+        <option value="ouvertures">une ouverture par chapitre et par partie du TP</option></select></label>
+      <div class="deux">
+        <label>Calendrier de l'audio<select data-champ="modules.audio.calendrier">
+          <option value="">à demander au cadrage</option>
+          <option value="avant">toutes les pistes avant la session</option>
+          <option value="au_fil">au fil des jours, chacune avant le jour qui l'emploie</option>
+          <option value="apres">après la session</option></select></label>
+        <label>Durée des pistes<select data-champ="modules.audio.duree_pistes">
+          <option value="">à demander au cadrage</option>
+          <option value="regle">de 45 s à 3 min, au-delà de 2 min si nécessaire (règle de CLAUDE.md)</option>
+          <option value="une_a_deux">de 1 à 2 min, de 45 s à 1 min pour un modèle</option>
+          <option value="courtes">de 45 s à 1 min 15</option></select></label>
+      </div>
       <fieldset><legend>Évaluations (module 05)</legend>
         <label class="case"><input type="checkbox" data-champ="modules.evaluations.qcm_en_ligne"> QCM en ligne noté</label>
         <label class="case"><input type="checkbox" data-champ="modules.evaluations.qcm_papier"> QCM papier</label>

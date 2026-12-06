@@ -13,7 +13,7 @@ qui vous dise ce que vous recevrez réellement en démarrant un nouveau cours.
 
 ---
 
-## 0. Lancer
+## 1. Lancer
 
 Depuis le Finder, **double-cliquez `demarrer.command`** : le bit exécutable est
 enregistré dans Git, il n'y a pas de `chmod` à faire. En ligne de commande :
@@ -32,7 +32,7 @@ tous les autres clients, sans le moindre message.
 
 ---
 
-## 1. Le site de démonstration · à l'œil
+## 2. Le site de démonstration · à l'œil
 
 Le site parle de lui-même : son sujet est « concevoir un cours en ligne ».
 C'est voulu. Vous lisez le mode d'emploi en testant le contenant.
@@ -75,7 +75,7 @@ du chapitre.
 
 ---
 
-## 2. Les vérificateurs · automatique, trente secondes
+## 3. Les vérificateurs · automatique, trente secondes
 
     python3 outils/verifier_i18n.py
 
@@ -110,7 +110,18 @@ Les secrets et les fichiers locaux d'un cours face à `nouveau_cours.py`, rejou�
 dans un dossier temporaire avec des secrets factices : un secret que le cours a
 déjà n'est jamais remplacé, même avec `--ecraser`, et le bilan le dit ; un bloc
 désactivé laisse les fichiers locaux en place ; le registre pour le gabarit naît
-vide, et `--ecraser` le garde. Aucun vrai secret n'est lu. Doit finir sur
+vide, et `--ecraser` le garde ; le prompt de reprise naît à remplir, et ni
+`--ecraser` ni une nouvelle création ne remplacent celui que le cours a rempli ;
+le `CLAUDE.md` du cours porte les règles de l'auteur sans celles propres au
+gabarit. Aucun vrai secret n'est lu. Doit finir sur
+**« Tous les cas sont conformes »**.
+
+    python3 outils/proprietes_documents.py --essai
+
+La signature des Word et des Excel remis aux étudiants (livret, QCM papier, fiches
+de synthèse), rejouée dans un dossier temporaire : laissées d'office, leurs
+propriétés nomment la bibliothèque qui les écrit, et le fichier est refusé ;
+signées, elles portent le nom de l'auteur, sans nom d'application. Doit finir sur
 **« Tous les cas sont conformes »**.
 
     python3 outils/generer_audio.py --essai --force
@@ -128,7 +139,7 @@ de sa voix `voix_id_ar`), et le rappel du témoin avant toute série.
 
 ---
 
-## 3. Générer un cours vide · le test qui compte 🔴
+## 4. Générer un cours vide · le test qui compte 🔴
 
 Tous les défauts sérieux de ce dépôt se sont logés ici : un cours créé héritait
 des médias de la démonstration, de sa prose, de ses liens. Rien de tout cela ne
@@ -153,7 +164,8 @@ la sortie doit annoncer :**
     langues-data.js : aucune page traduite pour l'instant
     CLAUDE.md écrit : les exigences de l'auteur s'appliquent à ce cours
     docs/Registre-pour-le-gabarit.md écrit, vide : chaque question posée à l'auteur s'y note le jour même
-    contenu de démonstration retiré : 21 média(s), 13 fichier(s) remis à l'état de squelette
+    docs/prompts/01-Prompt-de-reprise.md écrit, à remplir : une nouvelle session reprend le travail à partir de lui
+    contenu de démonstration retiré : 22 média(s), 13 fichier(s) remis à l'état de squelette
     bloc école : 2 bouton(s), 0 filière(s) avec épreuves, 1 session(s)
     14 page(s) renommée(s) au nom du cours
     5 fichier(s) recousu(s) sur les chapitres déclarés
@@ -166,16 +178,17 @@ la sortie doit annoncer :**
 Les chiffres des recousages et des cartes suivent le nombre de chapitres
 déclarés : une carte par chapitre, et un recousage par chapitre plus les deux
 pages qui les citent (sommaire, chapitre vitrine). L'accueil, lui, naît avec ses
-liens. Les 21 médias (dont les deux fiches de capsules de la démonstration) et les
+liens. Les 22 médias (dont les trois fiches de capsules de la démonstration) et les
 13 squelettes (dont l'accueil, ses boutons, son programme et ses sessions,
 l'atelier et les activités, vidés de leur démonstration), eux, ne bougent pas.
 La ligne de `filieres.css` suit les filières de `cours.json` : « à jour » avec
 celles du modèle (ce sont celles de la démonstration), « écrit » avec d'autres.
 Une seule filière, ou aucune, ne donne pas de bascule.
 Les deux dernières lignes disent « absent du template » si vos secrets n'y sont
-pas : c'est le cas d'un dépôt fraîchement cloné (§ 4). Sur un cours qui a déjà
+pas : c'est le cas d'un dépôt fraîchement cloné (§ 5). Sur un cours qui a déjà
 les siens (régénéré avec `--ecraser`), elles disent « déjà dans le cours : gardé
-tel quel, non remplacé », et le registre est « gardé tel quel ».
+tel quel, non remplacé », et le registre comme le prompt de reprise sont
+« gardé tel quel ».
 
 Puis, sur le cours produit :
 
@@ -194,6 +207,11 @@ Et, pour les secrets, sans les ouvrir :
 - [ ] Le cours a son registre pour le gabarit, `docs/Registre-pour-le-gabarit.md`,
       avec ses sections et sans aucune entrée, et son `CLAUDE.md` en porte la
       règle (`grep -c "Registre-pour-le-gabarit" CLAUDE.md` rend au moins 1).
+- [ ] Le cours a son prompt de reprise, `docs/prompts/01-Prompt-de-reprise.md`,
+      modèle à remplir, et c'est le seul fichier de `docs/prompts/` : aucune
+      fiche de capsules de la démonstration n'y reste. Son `CLAUDE.md` porte la
+      règle du prompt de reprise et celle du gabarit modifié dans sa propre
+      session, sans celle qui traite un prompt de report (propre au gabarit).
 - [ ] `python3 tester_nouveau_cours.py` finit sur « Tous les cas sont
       conformes » : un secret que le cours a déjà n'est jamais remplacé. 🔴
 - [ ] `deploiement/destination.json` porte le slug du cours et le répertoire de
@@ -264,7 +282,7 @@ Il ne doit rien retourner. « générateur de prompt » attrape la rubrique prop
 (`site/generateur/` et son entrée de menu). La dernière forme, `hreflang=.x-default`, attrape un bloc
 `hreflang` resté de la démonstration, qui annoncerait ses adresses.
 
-### 3 bis. Le même cours, en anglais
+### 4 bis. Le même cours, en anglais
 
 Un cours dont la langue racine est l'anglais part des jumelles anglaises de
 la démonstration, remontées à la racine (`miroir.remonter`). Mettez
@@ -284,7 +302,7 @@ régénérez (`--ecraser`), puis :
 
 ---
 
-## 4. Deux pièges à connaître
+## 5. Deux pièges à connaître
 
 **Le cache du navigateur.** Le serveur envoie `no-store`, et malgré ça un
 navigateur peut servir un vieux fichier JavaScript, même dans un onglet neuf.

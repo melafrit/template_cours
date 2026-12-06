@@ -9,7 +9,7 @@
 > plus d'une langue. L'arabe ne peut pas encore être la racine : la démonstration n'a pas
 > toutes ses pages en arabe.
 >
-> **Place.** Phase 9 du tronc, une fois la racine stable : contenus, évaluations, compléments
+> **Place.** Phase 10 du tronc, une fois la racine stable : contenus, évaluations, compléments
 > et audio validés. Les langues se traduisent l'une après l'autre, chacune par lots.
 >
 > **Seul.** Sur un cours qui existe dans sa langue racine, donnez ce fichier à Claude dans le

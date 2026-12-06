@@ -74,12 +74,12 @@ CONTEXTE
 - Explications du corrigé, à vérifier sur : {{DOCUMENTS_DE_REFERENCE}}
 - Contraintes : {{CONTRAINTES}}
 
-0. LE BON CHEMIN
+1. LE BON CHEMIN
 Si ce QCM papier est l'épreuve notée et que sa banque ne se publie pas, arrête-toi et dis-le à l'auteur :
 ce prompt imprime la banque publiée du QCM en ligne. L'épreuve à banque privée suit le module 05
 (prompts/modules/05-evaluations.md).
 
-1. LE CONTRÔLE DE LA BANQUE, avant toute génération
+2. LE CONTRÔLE DE LA BANQUE, avant toute génération
 Analyse la banque EN DÉTAIL. Ne réécris aucun énoncé, ne change ni une proposition ni une bonne réponse,
 n'invente aucune question. Signale, sans corriger en silence :
 - le nombre de questions, comparé à {{NB_QUESTIONS}} ;
@@ -93,18 +93,18 @@ n'invente aucune question. Signale, sans corriger en silence :
 Présente un court rapport (compte par lettre, anomalies). Un problème bloquant se tranche avec l'auteur,
 une question à la fois ; sinon, poursuis.
 
-2. LES CONSIGNES IMPRIMÉES
+3. LES CONSIGNES IMPRIMÉES
 Compare les consignes, le barème et la licence que la fonction labels() du script imprime avec
 {{REGLES_EPREUVE}}. Signale tout écart (ressources admises, durée) et propose la retouche ; ne modifie le
 script qu'avec l'accord de l'auteur.
 
-3. LA GÉNÉRATION
+4. LA GÉNÉRATION
   python -m pip install python-docx        (s'il manque)
   python tools/generate_qcm_papier.py {{LANGUES}}
 Le script écrit dans tools/out/, ignoré par Git, et affiche « OK <fichier> <taille> o » pour chaque fichier.
 Relance-le après toute retouche de la banque : un DOCX ne se corrige jamais à la main.
 
-4. LA RELECTURE AVANT IMPRESSION, checklist à rendre remplie
+5. LA RELECTURE AVANT IMPRESSION, checklist à rendre remplie
   [ ] Le nombre de questions imprimées est {{NB_QUESTIONS}}.
   [ ] La grille a autant de lignes que de questions, numérotées sans trou.
   [ ] Le barème affiché est Élevée +3/−3 · Moyenne +2/−2 · Faible +1/0, et la formule /20 est juste.

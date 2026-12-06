@@ -5,7 +5,7 @@
 > **Paramètres.** `modules.deploiement` : `actif`, `url`, `repertoire_distant`,
 > `zones_protegees`, `site_protege`.
 >
-> **Place.** Phase 13 du tronc pour la première mise en ligne ; ensuite, après chaque étape
+> **Place.** Phase 14 du tronc pour la première mise en ligne ; ensuite, après chaque étape
 > publiable, toujours sur un accord distinct de celui du commit.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du

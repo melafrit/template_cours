@@ -80,7 +80,7 @@ entrer.
 | Ressource | Emplacement |
 |---|---|
 | Gabarit technique (moteur, outils, déploiement, ce document et ses modules) | `{{ecosysteme.gabarit_technique}}` |
-| Cours de référence (ce que le gabarit n'a pas encore, voir l'étape zéro) | `{{ecosysteme.cours_de_reference}}` |
+| Cours de référence (ce que le gabarit n'a pas encore, voir l'amorçage) | `{{ecosysteme.cours_de_reference}}` |
 | Format d'import de l'application Livrables | `{{ecosysteme.doc_import_app}}` |
 | Épreuves réelles et cadrage des QCM | `{{ecosysteme.epreuves_reelles}}` |
 
@@ -123,8 +123,10 @@ Livrables (promotions créées), Yparéo.
 | Le cahier de texte (module 07) | `docs/Cahier_de_texte*.txt` et `.docx` | Un bloc par séance ; la version avec identifiants reste sur le poste |
 | L'import Livrables (module 07) | `docs/Import_Livrables_<session>.xlsx` et ses réglages | Accepté par l'aperçu sans refus ni doublon ; réglages faits à la main |
 | La mise en ligne (module 08) | `deploiement/` | Essai à blanc comparé à git ; pages publiques en 200, zones protégées en 401 |
-| La reprise | `README.md`, `docs/00` à `02`, le guide de maintenance, `TODO.md` | Tenue dès la phase 2 et à jour à chaque phase ; un repreneur relance et fait évoluer le cours sans l'auteur |
-| Le registre pour le gabarit | `docs/Registre-pour-le-gabarit.md` | Chaque question posée à l'auteur, chaque point resté imprécis et chaque changement demandé, notés le jour même avec leur destination dans le gabarit |
+| La reprise | `README.md`, `docs/00` à `02`, le guide de maintenance, `TODO.md` | Tenue dès la phase 3 et à jour à chaque phase ; un repreneur relance et fait évoluer le cours sans l'auteur |
+| Le prompt de reprise | `docs/prompts/01-Prompt-de-reprise.md` | Tenu à jour aux moments choisis avec l'auteur ; il renvoie aux documents de suivi sans les recopier, ne répète pas `CLAUDE.md`, donne l'état exact du travail et la première action ; une nouvelle session reprend avec lui seul |
+| Le registre pour le gabarit | `docs/Registre-pour-le-gabarit.md` | Chaque question posée à l'auteur, chaque point resté imprécis et chaque changement demandé, notés le jour même avec leur destination dans le gabarit, puis reportés par un prompt de report |
+| Les prompts de report au gabarit | `docs/prompts/` | Un par report, détaillé ; il nomme les seuls fichiers du cours à lire ; chaque report fait se note au registre avec les hachages des commits du gabarit |
 
 ---
 
@@ -139,7 +141,7 @@ page, ni entrée de menu, ni générateur.
 cours:
   titre: ""                     # ex. « Conception d'architectures logicielles »
   slug: ""                      # identifiant court, sans accent : nom du dossier, destination.json, carnet distant
-  auteur: ""                    # nom imprimé : pieds de page, polycopié, crédits des podcasts
+  auteur: ""                    # nom imprimé et signé : pieds de page, polycopié, podcasts, documents remis
   code_module: ""               # ex. FM01
   bloc: ""                      # ex. « Bloc 2 · Concevoir une solution »
   annee: ""                     # ex. 2026-2027
@@ -282,7 +284,7 @@ journal. Celles qui reviennent à chaque étape :
    français : messages, documents, commits.
 2. Un paramètre rempli s'applique tel quel ; vide, il se déduit des sources ; sinon tu le
    demandes. Ce que le prompt de lancement donne pour déjà tranché ne se redemande pas :
-   chaque point en devient une décision Dnn dès la phase 0.
+   chaque point en devient une décision Dnn dès la phase 1.
 3. Sources : lis TOUS les documents de sources/ avant d'écrire du contenu ; n'invente
    aucune règle d'examen, compétence, critère, seuil, fait ou chiffre ; cite tes sources ;
    signale les lacunes ; ne reproduis jamais le texte ni les figures d'un ouvrage. Sans
@@ -314,17 +316,26 @@ journal. Celles qui reviennent à chaque étape :
     décision Dnn (question, retenu, pourquoi) dans docs/01-Decisions-de-conception.md ;
     ce que l'auteur garde pour plus tard dans TODO.md. Dès sa création, docs/02 tient la
     liste des phases du tronc retenues pour ce cours, et chaque compte rendu, dès la
-    phase 0, situe le travail parmi elles (la phase faite, celle en cours, la suivante).
+    phase 1, situe le travail parmi elles (la phase faite, celle en cours, la suivante).
     Chaque question posée à l'auteur, chaque point resté imprécis et chaque changement
     qu'il demande se notent le jour même dans docs/Registre-pour-le-gabarit.md, avec la
-    réponse et leur destination dans le gabarit (CLAUDE.md, § 2, « Le dialogue »).
+    réponse et leur destination dans le gabarit (CLAUDE.md, § 2, « Le dialogue »). Ils y
+    passent par un prompt de report écrit dans docs/prompts/, que l'auteur colle dans une
+    session ouverte sur le gabarit : la session du cours ne modifie ni ne commite jamais
+    le gabarit. Le prompt de reprise, docs/prompts/01-Prompt-de-reprise.md, se tient à
+    jour avec l'état du travail, aux moments proposés à l'auteur au cadrage (par exemple
+    à chaque fin de phase et avant de quitter une session) ; la session qui s'arrête crée
+    elle-même la suivante quand l'outil le permet et lui transmet ce prompt, puis dit à
+    l'auteur ce qu'elle a transmis.
 11. Ni tirets cadratins ni marques de texte généré, en français comme en anglais, titres
-    compris (CLAUDE.md, § 2, « Le contenu ») : outils/verifier_tirets.py sans écart.
+    compris ; aucune numérotation ne commence à zéro (parties et étapes d'un TP,
+    sections, séances, listes), tout commence à 1 (CLAUDE.md, § 2, « Le contenu ») :
+    outils/verifier_tirets.py sans écart.
 12. Avant chaque chaîne de production, relis les pièges déjà rencontrés et leur parade
-    (section 6 de ce document). Un piège nouveau s'y ajoute, dans le tronc du gabarit, sur
-    accord de l'auteur.
+    (section 6 de ce document). Un piège nouveau se note au registre pour le gabarit, qui
+    le reporte dans ce tronc par un prompt de report (règle 10), sur accord de l'auteur.
 
-# ÉTAPE ZÉRO : PARTIR DU TEMPLATE
+# L'AMORÇAGE : PARTIR DU TEMPLATE
 
 1. Écris cours.json d'après les paramètres : les langues (la racine d'abord, puis les
    jumelles à venir, par exemple ["fr", "en"]), les filières (avec leur bloc, leur module
@@ -333,15 +344,16 @@ journal. Celles qui reviennent à chaque étape :
    réelles). Lance python3 nouveau_cours.py --essai, montre le résultat, puis crée le
    cours (dossier à part, jamais dans le template). Vérifie dans la sortie : secrets
    recopiés (ou gardés, si le dossier les avait déjà) et ignorés par Git, .rgignore
-   présent, registre pour le gabarit écrit, destination.json au nom de
-   {{cours.slug}}, CLAUDE.md présent, menu des sections régénéré, bloc école écrit
+   présent, registre pour le gabarit et prompt de reprise écrits, destination.json
+   au nom de {{cours.slug}}, CLAUDE.md présent, menu des sections régénéré, bloc école écrit
    (boutons de l'accueil, épreuves des filières, sessions ; le script signale une session
    restée sur l'exemple). Initialise le dépôt Git ; crée README.md, docs/00-Lisez-moi.md
    (l'index des documents), docs/01-Decisions-de-conception.md,
    docs/02-Etat-d-avancement.md (avec la liste des phases du tronc retenues), un guide de
    maintenance dans docs/ et TODO.md. Reporte aussitôt dans
-   docs/Registre-pour-le-gabarit.md, que le script a créé vide, les questions des phases 0
-   et 1 et leurs réponses.
+   docs/Registre-pour-le-gabarit.md, que le script a créé vide, les questions des phases 1
+   et 2 et leurs réponses, puis remplis docs/prompts/01-Prompt-de-reprise.md, que le
+   script a créé à remplir (règle 10).
 2. Le moteur du template couvre : navigation et menu des sections généré, site miroir à
    plusieurs langues (bouton des langues qui garde la position de lecture, jumelles,
    liens, hreflang, parité, voir docs/I18N.md) et blocs data-tr en secours, bascule de
@@ -412,7 +424,7 @@ ce template, sauf avis contraire de sa part dans les PARAMÈTRES.
   et, s'il y a un TP outillé, son outil (installation, prise en main, hébergement
   possible pour une démonstration).
 
-# CONCEVOIR LE COURS (Phase 1, avant tout contenu)
+# CONCEVOIR LE COURS (Phase 2, avant tout contenu)
 
 À partir des sources, propose puis fais valider (STOP) :
 1. Une note d'analyse : ce qu'impose chaque document ; compétences et critères par
@@ -448,9 +460,11 @@ ce template, sauf avis contraire de sa part dans les PARAMÈTRES.
   qui les ont déjà. Les libellés des moteurs vivent dans ui-labels.js (T()), jamais en dur.
 - Copier depuis site/chapitres/_modele.html, le seul endroit où tous les composants sont
   appelés pour de vrai.
-- Chaque chapitre : capsule d'ouverture, sections numérotées (h2 id), composants RDCX là
-  où une notion se joue, point de contrôle expliqué en fin de section, schéma expliqué
-  élément par élément, « à retenir », flashcards.
+- Chaque chapitre : capsule d'ouverture, sections numérotées à partir de 1 (h2 id)
+  [[SI modules.audio.actif]], une piste au début de chaque section (CLAUDE.md, § 2,
+  « L'audio ») [[FIN]], composants RDCX là où une notion se joue, point de contrôle
+  expliqué en fin de section, schéma expliqué élément par élément, « à retenir »,
+  flashcards.
 - Menu, dans le même ordre pour chaque langue : « Accueil du cours » en tête ; ensuite les
   chapitres, puis les ressources de `course-data.js`
   [[SI modules.polycopie.actif]], « 📘 Polycopié » en tête des ressources [[FIN]]
@@ -472,25 +486,25 @@ menu, ni générateur.
 
 # MÉTHODE : PHASES ET JALONS
 
-Phase 0   Paramètres : ce qui est fourni, déduit, encore ouvert ; questions une à une. STOP.
-Phase 1   Conception (section « Concevoir le cours »). STOP.
-Phase 2   Étape zéro, référentiel du cas et table de vérité des résultats de référence
+Phase 1   Paramètres : ce qui est fourni, déduit, encore ouvert ; questions une à une. STOP.
+Phase 2   Conception (section « Concevoir le cours »). STOP.
+Phase 3   Amorçage, référentiel du cas et table de vérité des résultats de référence
           (docs/02). STOP.
-Phase 3   Squelette, navigation, bascules éventuelles, glossaire.
-Phase 4   Contenus en français, un chapitre à la fois (prompts/03_chapitre.md, relu avec
+Phase 4   Squelette, navigation, bascules éventuelles, glossaire.
+Phase 5   Contenus en français, un chapitre à la fois (prompts/03_chapitre.md, relu avec
           prompts/04_relecture_pedagogique.md). STOP après le premier chapitre (ton,
           densité, explications des quiz), puis à la fin.
-Phase 5   TP et sa correction protégée ................................... module 06
-Phase 6   Évaluations, toutes expliquées. STOP ............................. module 05
-Phase 7   Compléments, puis illustrations par Codex ........................ modules 09, 10
-Phase 8   Audio : fiches, témoin, STOP, série .............................. module 04
-Phase 9   Langues jumelles, une fois la racine stable ...................... module 01
-Phase 10  Polycopié : témoin, STOP, livret français, puis anglais .......... module 02
-Phase 11  Podcasts et diaporamas, puis leurs QR codes dans le livret ....... module 03
-Phase 12  Yparéo et import Livrables. STOP ................................. module 07
-Phase 13  Déploiement : essai à blanc, accord, envoi, contrôle en ligne .... module 08
-Phase 14  Documentation de reprise, tenue depuis la phase 2 : relue et complétée (README,
-          docs/00 à 04, guide de maintenance), DEMARRER-ICI.md retiré.
+Phase 6   TP et sa correction protégée ................................... module 06
+Phase 7   Évaluations, toutes expliquées. STOP ............................. module 05
+Phase 8   Compléments, puis illustrations par Codex ........................ modules 09, 10
+Phase 9   Audio : fiches, témoin, STOP, série .............................. module 04
+Phase 10  Langues jumelles, une fois la racine stable ...................... module 01
+Phase 11  Polycopié : témoin, STOP, livret français, puis anglais .......... module 02
+Phase 12  Podcasts et diaporamas, puis leurs QR codes dans le livret ....... module 03
+Phase 13  Yparéo et import Livrables. STOP ................................. module 07
+Phase 14  Déploiement : essai à blanc, accord, envoi, contrôle en ligne .... module 08
+Phase 15  Documentation de reprise, tenue depuis la phase 3 : relue et complétée (README,
+          docs/00 à 04, guide de maintenance, prompt de reprise), DEMARRER-ICI.md retiré.
 
 Une phase dont le module est inactif se saute. L'ordre est celui qui a fonctionné sur le
 cours de référence : l'anglais traduit un français stable ; le livret reprend les pages des
@@ -502,8 +516,10 @@ Quand le prompt de lancement en donne l'accord durable, les phases s'enchaînent
 ordre sans demander par quoi continuer : seuls les STOP et les témoins attendent l'accord
 de l'auteur. Un point resté ouvert va dans TODO.md et se tranche à la phase qui l'attend.
 La documentation de reprise (README.md, guide de maintenance, index des documents dans
-docs/00-Lisez-moi.md) s'écrit dès la phase 2 et se tient à jour à chaque phase : un
-repreneur relance et fait évoluer le cours sans l'auteur.
+docs/00-Lisez-moi.md) s'écrit dès la phase 3 et se tient à jour à chaque phase : un
+repreneur relance et fait évoluer le cours sans l'auteur. Le prompt de reprise
+(docs/prompts/01-Prompt-de-reprise.md) suit le travail aux moments choisis (règle 10) :
+une nouvelle session reprend avec lui seul.
 
 # CONTRÔLES AVANT CHAQUE MISE EN LIGNE
 

@@ -10,7 +10,10 @@
 // pédagogie, préférences) ; une fiche qui contredit les champs ; un cours préparé avec les préférences de l'auteur.
 // Depuis le registre du 5 décembre 2026, trois cas de plus : ce que l'auteur tranche d'avance, laissé vide (les
 // questions du cadrage restent) puis rempli (chacune disparaît, et le prompt dit ce qui est tranché) ; des habitudes
-// partielles et un brouillon ancien, complétés ; et les choix de la page, qui ont chacun leur consigne.
+// partielles et un brouillon ancien, complétés ; et les choix de la page, qui ont chacun leur consigne. Le report du
+// 6 décembre (M7 à M11) y ajoute ses contrôles : les rappels du prompt de reprise et de la signature, cochés par défaut,
+// le registre reporté par un prompt de report, les trois choix de l'audio (seulement avec son module, jamais dans le
+// YAML), et aucun prompt qui numérote à partir de zéro (« phase 0 », « étape zéro »).
 // Code 1 au premier écart. À relancer après toute retouche de generateur.js (CLAUDE.md, § 6).
 'use strict';
 const path = require('path');
@@ -264,6 +267,21 @@ exiger(/Toute question à l'auteur passe par l'outil/.test(p9) && /docs\/Registr
        'un rappel coché dans les valeurs neutres manque');
 exiger(!/Les phases du tronc s'enchaînent/.test(p9),
        'un accord durable (enchaîner les phases) figure dans les valeurs neutres');
+// Le report du 6 décembre 2026 (M7 à M11) : le prompt de reprise et la signature des documents, cochés par défaut ;
+// le registre qui passe au gabarit par un prompt de report ; aucun choix de l'audio tranché dans les valeurs neutres.
+const t9 = horsYaml(p9).replace(/\n {5}/g, ' ');
+exiger(/Le prompt de reprise, règle de CLAUDE\.md\. docs\/prompts\/01-Prompt-de-reprise\.md/.test(t9) &&
+       /La session qui s'arrête crée elle-même la suivante quand l'outil le permet/.test(t9),
+       'le rappel du prompt de reprise manque dans les valeurs neutres');
+exiger(/sont signés du nom de cours\.auteur, celui du pied de page du site/.test(t9) &&
+       /aucune propriété ne nomme un outil de fabrication/.test(t9),
+       'le rappel de la signature des documents manque dans les valeurs neutres');
+exiger(/Ils passent au gabarit par un prompt de report écrit dans docs\/prompts\//.test(t9) &&
+       /la session du cours ne modifie ni ne commite jamais le gabarit/.test(t9) &&
+       /ceux des phases 1 et 2 s'y reportent dès sa création, à l'amorçage/.test(t9),
+       'le rappel du registre ne dit pas le report par un prompt, ni les phases 1 et 2');
+exiger(!/La couverture de l'audio|Le calendrier de l'audio|La durée des pistes/.test(p9),
+       'un choix de l\'audio figure sans être tranché');
 
 // 10. Les mêmes, tranchés : chaque choix rempli retire sa question et passe, en prose, sous « Ce que l'auteur a déjà
 //     tranché », entre les précisions et la pédagogie ; le QCM papier remplit son YAML, le reste n'y passe pas.
@@ -276,6 +294,7 @@ Object.assign(e10.modules.evaluations.papier, { questions: '20', propositions: '
   moment: 'au début du dernier jour', certitude: '+1/0, +2/\u22121, +3/\u22122',
   note: 'proportionnelle, arrondie au dixième', repartition: 'chapitres_lourds' });
 e10.modules.evaluations.moteur_entrainement = 'bareme_papier';
+Object.assign(e10.modules.audio, { couverture: 'demarche', calendrier: 'au_fil', duree_pistes: 'regle' });
 Object.assign(e10.pedagogie, { general: true, modeles_document: true });
 e10.preferences.phases = true;
 const p10 = G.construirePrompt(e10, V, AUJ);
@@ -303,6 +322,10 @@ const t10 = horsYaml(p10).replace(/\n {5}/g, ' ');
  'Les sources, quand aucun ouvrage n\'est fourni : sites officiels du domaine, vérifiés en ligne. Chaque affirmation ' +
    'du cours garde une source vérifiée (règle 3 du tronc).',
  'L\'auteur donnera la promotion exacte de l\'application Livrables, la matière exacte et la page des épreuves plus tard',
+ 'La couverture de l\'audio : la règle de CLAUDE.md. Une piste au début de chaque section de chapitre, de chaque ' +
+   'partie du TP et de chacune de ses sections d\'introduction, et une par modèle de document',
+ 'Le calendrier de l\'audio : le témoin d\'abord, puis les pistes au fil des jours',
+ 'La durée des pistes : la règle de CLAUDE.md. Chacune se dose selon le contenu, de 45 secondes à 3 minutes',
  'Un cours général.', 'La rubrique « Modèles de document ».'].forEach(function (t) {
   exiger(t10.indexOf(t) > 0, 'rempli, le prompt ne dit pas : « ' + t.slice(0, 70) + ' »');
 });
@@ -311,7 +334,16 @@ exiger(/Les phases du tronc s'enchaînent dans leur ordre/.test(t10) &&
        'cochée, la case des phases ne donne pas son accord durable');
 exiger(/\n    qcm_papier:\n      actif: true\n      questions: 20\n      propositions: 4\n      certitude: "\+1\/0, \+2\/\u22121, \+3\/\u22122"\n/
        .test(y10), 'rempli, le QCM papier ne passe pas dans le YAML');
-exiger(!/Outil fictif|langue_racine|bareme_papier|rapport 50|plus_tard/.test(y10), 'un choix tranché est passé dans le YAML');
+exiger(!/Outil fictif|langue_racine|bareme_papier|rapport 50|plus_tard|demarche|au_fil|duree_pistes|couverture/.test(y10),
+       'un choix tranché est passé dans le YAML');
+exiger(!/Les capsules, le polycopié/.test(t10) && /Le polycopié et les traductions suivent, après la session\./.test(t10),
+       '« Prêt pour le Jour 1 » règle encore le moment des capsules, que le calendrier de l\'audio tranche');
+// Sans le module audio, ses choix ne passent pas dans le prompt.
+const e10c = etat9();
+e10c.modules.audio.actif = false;
+Object.assign(e10c.modules.audio, { couverture: 'demarche', calendrier: 'avant', duree_pistes: 'regle' });
+exiger(!/La couverture de l'audio|Le calendrier de l'audio|La durée des pistes/.test(G.construirePrompt(e10c, V, AUJ)),
+       'un choix de l\'audio passe dans le prompt sans le module audio');
 const ordre10 = ['Ce que l\'auteur a précisé', 'Ce que l\'auteur a déjà tranché', 'La pédagogie que veut',
                  'La façon de travailler', '~~~yaml'].map(x => p10.indexOf(x));
 exiger(ordre10.every((x, i) => x > 0 && (i === 0 || x > ordre10[i - 1])), 'les sections ne suivent pas leur ordre : ' + ordre10);
@@ -345,9 +377,13 @@ const ancien = JSON.parse(JSON.stringify(e1));
 delete ancien.cadrage;
 delete ancien.modules.evaluations.papier;
 delete ancien.modules.tp.outil;
+ancien.modules.audio = { actif: true, capsules: '' };
+delete ancien.preferences.prompt_reprise;
 const c11 = G.completer(ancien, V, AUJ);
 exiger(c11.cadrage && c11.cadrage.pret_jour1 === '' && c11.cadrage.plus_tard === false && c11.modules.evaluations.papier &&
-       c11.modules.evaluations.papier.propositions === 4 && c11.modules.tp.outil === '',
+       c11.modules.evaluations.papier.propositions === 4 && c11.modules.tp.outil === '' &&
+       c11.modules.audio.couverture === '' && c11.modules.audio.duree_pistes === '' &&
+       c11.preferences.prompt_reprise === true,
        'un brouillon ancien ne reçoit pas les champs nouveaux');
 const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const menus = [...page.matchAll(/<select data-champ="([^"]+)">([\s\S]*?)<\/select>/g)]
@@ -365,6 +401,7 @@ exiger(Object.keys(G.DEFAUTS.habitudes.cadrage).every(k => page.indexOf('data-ch
 [p1, p2, p3, p4, p6, p7, p8, p9, p10].forEach(function (p, i) {
   exiger(!/[\u2014]| \u2013 /.test(p), 'prompt ' + (i + 1) + ' : un tiret cadratin ou demi-cadratin');
   exiger(!/\\/.test(p), 'prompt ' + (i + 1) + ' : un antislash (les chemins s\'écrivent avec des barres obliques)');
+  exiger(!/\bphases? 0\b|[ée]tape z[ée]ro/i.test(p), 'prompt ' + (i + 1) + ' : une numérotation qui commence à zéro');
 });
 
 if (ecarts.length) {

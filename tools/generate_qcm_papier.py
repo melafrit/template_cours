@@ -40,6 +40,11 @@ OUT_DIR = os.path.join(HERE, 'out')
 QUESTIONS_JS = os.path.join(SITE_QCM, 'questions.js')
 CORRECTIONS_JS = os.path.join(SITE_QCM, 'corrections.js')
 
+# Les documents remis aux étudiants sont signés par l'auteur (CLAUDE.md, § 2, « Le contenu ») : leurs propriétés
+# portent son nom, et aucune ne nomme un outil de fabrication.
+sys.path.insert(0, os.path.join(ROOT, 'outils'))
+import proprietes_documents as P  # noqa: E402
+
 L = ['A', 'B', 'C', 'D']
 GRAY = 'D9D9D9'
 LGRAY = 'F2F2F2'
@@ -353,6 +358,15 @@ def pick(value, lang):
     return value if value is not None else ''
 
 
+def enregistrer(doc, out, auteur, description):
+    """Enregistre un document signé : auteur, dernier modificateur et description (le pied de page du document) à
+    son nom, sans le « python-docx » que la bibliothèque y écrirait. Un outil nommé fait refuser le fichier."""
+    P.signer(doc, description, auteur)
+    doc.save(out)
+    P.assainir(out)
+    return out
+
+
 # ======================= 1) QCM (questions) =======================
 def build_questions(meta, merged, lang, ctx):
     titre, sous, duree, auteur, n, maxraw = ctx['titre'], ctx['sous'], ctx['duree'], ctx['auteur'], ctx['n'], ctx['maxraw']
@@ -440,8 +454,7 @@ def build_questions(meta, merged, lang, ctx):
     f = doc.sections[-1].footer.paragraphs[0]; f.text = ''
     run(f, T['foot_q'], 7.5, color=(90, 90, 90))
     out = os.path.join(OUT_DIR, 'QCM_questions.%s.docx' % lang)
-    doc.save(out)
-    return out
+    return enregistrer(doc, out, auteur, T['foot_q'])
 
 
 # ======================= 2) Grille de reponses =======================
@@ -521,8 +534,7 @@ def build_grille(meta, merged, lang, ctx):
     f = doc.sections[0].footer.paragraphs[0]; f.text = ''
     run(f, T['foot_grille'], 7.5, color=(90, 90, 90))
     out = os.path.join(OUT_DIR, 'QCM_grille_reponses.%s.docx' % lang)
-    doc.save(out)
-    return out
+    return enregistrer(doc, out, auteur, T['foot_grille'])
 
 
 # ======================= 3) Corrige formateur =======================
@@ -563,8 +575,7 @@ def build_corrige(meta, merged, lang, ctx):
     f = doc.sections[0].footer.paragraphs[0]; f.text = ''
     run(f, T['foot_corrige'], 7.5, color=(90, 90, 90))
     out = os.path.join(OUT_DIR, 'QCM_corrige.%s.docx' % lang)
-    doc.save(out)
-    return out
+    return enregistrer(doc, out, auteur, T['foot_corrige'])
 
 
 # ---------------- orchestration ----------------
@@ -581,7 +592,8 @@ def build_context(meta, merged, lang):
     duree = meta.get('duree')
     if not duree:
         duree = "1 h 30" if lang == 'fr' else "1 h 30"
-    auteur = meta.get('auteur', 'Mohamed EL AFRIT')
+    # Sans auteur dans le QCM, celui du pied de page du site (course-data.js), comme les propriétés signées.
+    auteur = meta.get('auteur') or P.auteur()
     return {'titre': titre, 'sous': sous, 'duree': duree, 'auteur': auteur, 'n': n, 'maxraw': maxraw}
 
 

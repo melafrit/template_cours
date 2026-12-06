@@ -7,7 +7,7 @@ description: Produit les SUPPORTS IMPRIMABLES du template_cours avec les génér
 
 Trois générateurs Python transforment le contenu du cours en documents imprimables **bilingues FR/EN**. On **n'écrit jamais les DOCX/PDF à la main** : on édite la source (les pages du site, un JSON ou la banque QCM), puis on relance le script.
 
-## 0. Le polycopié · `outils/generer_polycopie.py` (bloc `livret`, module 02)
+## 1. Le polycopié · `outils/generer_polycopie.py` (bloc `livret`, module 02)
 
 Tout le cours en **un livret A4**, tiré des pages du site : garde, mentions, présentation de l'auteur, mini-sommaires, schémas expliqués, activités devenues exercices sur papier, glossaire, index ; des **QR codes cliquables** dans la grande marge, **aucune réponse imprimée**. La méthode complète, ses décisions et ses contrôles : `prompts/modules/02-polycopie.md`.
 
@@ -31,7 +31,7 @@ pip install -r tools/requirements.txt
   exception : les PDF des fiches de synthèse, que le site sert depuis `site/assets/polycopies/`.
 - Sans argument de langue, toutes les commandes produisent **FR et EN** (`both` par défaut).
 
-## 1. Fiches de synthèse · `generate_polycopies.py`
+## 2. Fiches de synthèse · `generate_polycopies.py`
 
 Produit, **par chapitre**, une fiche de synthèse académique (mini-sommaire, encadrés colorés, « à retenir ») en **DOCX + PDF** ; au menu, « 📄 Fiches de synthèse », à côté du polycopié complet.
 
@@ -72,7 +72,7 @@ Types de blocs :
 
 Règle de fidélité : le polycopié **condense** le chapitre du site, il n'introduit aucune notion, définition, date, chiffre ou exemple absent du chapitre/glossaire (voir `prompts/12_polycopies.md`).
 
-## 2. QCM papier · `generate_qcm_papier.py`
+## 3. QCM papier · `generate_qcm_papier.py`
 
 Produit la **version papier du QCM** en lisant directement la **banque du site** : `site/QCM/questions.js` + `site/QCM/corrections.js` (bilingues). C'est la **même banque** que le QCM web (voir la skill **cours-qcm-cbm**).
 

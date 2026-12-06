@@ -318,9 +318,12 @@ def nouveau_document(langue, titre, sujet):
     rpr = defaut.find(qn("w:rPrDefault")).find(qn("w:rPr"))
     X.poser(rpr, X.xml(f'<w:lang w:val="{L["langue_word"]}" w:eastAsia="en-US" w:bidi="ar-SA"/>'))
     creer_styles(doc)
+    # Les propriétés sont signées par l'auteur (CLAUDE.md, § 2, « Le contenu ») : auteur, dernier modificateur et
+    # description portent son nom, là où python-docx écrirait le sien. generer_polycopie.py en retire ensuite le nom
+    # de l'application (proprietes_documents.assainir).
     cp = doc.core_properties
     cp.title, cp.subject, cp.author = titre, sujet, L["auteur"]
-    cp.keywords, cp.language, cp.comments = L["mots_cles"], L["langue_word"], ""
+    cp.keywords, cp.language, cp.comments = L["mots_cles"], L["langue_word"], L["mentions"]["copyright"]
     cp.last_modified_by, cp.category = L["auteur"], L.get("categorie", "")
     return doc
 

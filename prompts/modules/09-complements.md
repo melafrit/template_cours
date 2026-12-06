@@ -7,8 +7,8 @@
 > **Paramètres.** `modules.complements` : `schemas`, `illustrations`, `simulateurs`,
 > `glossaire`, `boite_a_outils`, `fiches_memo`, `encarts_plus_loin`.
 >
-> **Place.** Phase 7 du tronc, après les contenus et les évaluations ; le glossaire se pose
-> dès la phase 3 et se complète ici.
+> **Place.** Phase 8 du tronc, après les contenus et les évaluations ; le glossaire se pose
+> dès la phase 4 et se complète ici.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du
 > cours : il commence par la section 8.

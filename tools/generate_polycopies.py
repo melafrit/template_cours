@@ -41,6 +41,11 @@ OUT_DOCX = os.path.join(HERE, 'out')
 CONTENT = os.path.join(HERE, 'polycopies_content.json')
 FONTS = r'C:\Windows\Fonts'
 
+# Les fiches remises aux étudiants sont signées par l'auteur (CLAUDE.md, § 2, « Le contenu ») : leurs propriétés
+# portent son nom, celui du pied de page du site, et aucune ne nomme un outil de fabrication.
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'outils'))
+import proprietes_documents as P  # noqa: E402
+
 # ---------------- Identité visuelle (bleu nuit / doré) ----------------
 NAVY = (27, 58, 91); NAVY_D = (14, 34, 56); GOLD = (194, 161, 77); GOLD_D = (156, 127, 51)
 INK = (22, 32, 46); SLATE = (60, 74, 92)
@@ -167,6 +172,7 @@ def render_pdf(num, ch, lang, path):
     pdf.title_short = "%s %d · %s" % ("Chapitre" if lang == 'fr' else "Chapter", num, title)
     pdf.foot_left = L['footer']
     pdf.page_label = L['page']
+    pdf.set_author(P.auteur())
     pdf.set_margins(18, 16, 18); pdf.set_auto_page_break(True, 18)
     _register_fonts(pdf)
     pdf.set_lang(lang)
@@ -391,7 +397,10 @@ def render_docx(num, ch, lang, path):
     ftp = sec.footer.paragraphs[0]; ftp.text = L['footer']
     for r in ftp.runs:
         r.font.size = Pt(8); r.font.color.rgb = RGBColor(*SLATE)
+    nom = P.auteur()
+    P.signer(doc, "%s · %s" % (title, nom), nom)
     doc.save(path)
+    P.assainir(path)
 
 
 # ======================= Orchestration =======================

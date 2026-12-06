@@ -12,7 +12,7 @@
 > dans `bloc`, `module` et `epreuves`. `nouveau_cours.py` les reporte dans
 > `outils/accueil.py`, `outils/seances.py` et `outils/sessions.py` du cours créé.
 >
-> **Place.** Phase 12 du tronc, une fois les séances, les livrables et les évaluations
+> **Place.** Phase 13 du tronc, une fois les séances, les livrables et les évaluations
 > arrêtés.
 >
 > **Seul.** Sur un cours qui existe déjà, donnez ce fichier à Claude dans le dossier du

@@ -11,11 +11,14 @@ vrai gabarit : CLAUDE.md n'a rien de secret. Chaque cas rejoue une situation ré
 un secret que l'auteur a déposé dans le dossier du cours avant --ecraser (cours de
 décembre 2026, dont le deploiement/config.json avait été remplacé par celui du
 gabarit), un secret absent du cours, l'essai à blanc, les fichiers locaux gardés par
---ecraser, un bloc désactivé après coup, le registre pour le gabarit.
+--ecraser, un bloc désactivé après coup, le registre pour le gabarit, le prompt de
+reprise et les règles que le contrat de travail d'un cours reçoit du gabarit.
 
 Code de sortie 1 au premier écart : à lancer après toute modification des secrets,
-des fichiers locaux ou du registre dans nouveau_cours.py.
+des fichiers locaux, du registre ou du prompt de reprise dans nouveau_cours.py, et
+de CLAUDE.md.
 """
+import fnmatch
 import hashlib
 import io
 import os
@@ -27,6 +30,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True          # aucun __pycache__ laissé dans le gabarit
 sys.path.insert(0, ICI)
 import nouveau_cours as N  # noqa: E402
+sys.path.insert(0, os.path.join(ICI, "outils"))
+import verifier_tirets as V  # noqa: E402
 
 for flux in (sys.stdout, sys.stderr):
     try:
@@ -147,6 +152,9 @@ def cas_ecraser():
             "docs/acces.json": "SECRET FACTICE : consultation du site",
             "docs/acces-zones.json": "SECRET FACTICE : zones protégées",
             "docs/Registre-pour-le-gabarit.md": "# Registre pour le gabarit\n\n### Q1 · une question\n",
+            "docs/prompts/00-Prompt-de-lancement.md": "# Le prompt de lancement du cours\n",
+            "docs/prompts/01-Prompt-de-reprise.md": "# Prompt de reprise\n\n## Où en est le travail\n",
+            "docs/prompts/02-Prompt-de-report-au-gabarit.md": "# Un prompt de report au gabarit\n",
             "deploiement/config.json": "SECRET FACTICE DU COURS : son hébergement",
             "deploiement/serveur.config.json": "SECRET FACTICE : une copie de configuration",
             "deploiement/known_hosts": "serveur.test ssh-ed25519 FACTICE",
@@ -211,11 +219,73 @@ def cas_registre():
     verifier("ni tiret cadratin ni tiret demi-cadratin entre espaces", "\u2014" not in t and " \u2013 " not in t)
     verifier("son nom est parmi les fichiers locaux : --ecraser le garde, la copie du gabarit l'ignore",
              N.REGISTRE == "docs/Registre-pour-le-gabarit.md"
-             and any(__import__("fnmatch").fnmatch(N.REGISTRE.split("/")[-1], m) for m in N.LOCAUX))
+             and any(fnmatch.fnmatch(N.REGISTRE.split("/")[-1], m) for m in N.LOCAUX))
     contrat = N.contrat_du_cours(c)      # le vrai CLAUDE.md du gabarit, sans secret
     verifier("le CLAUDE.md du cours porte la règle du registre et celle de toute question par l'outil",
              "docs/Registre-pour-le-gabarit.md" in contrat and "validations de phase" in contrat
              and "gabarit:debut" not in contrat)
+
+
+def cas_prompt_reprise():
+    print("\nLe prompt de reprise")
+    c = {"titre": {"fr": "Cours d'essai"}, "slug": "cours-essai", "langues": ["fr"]}
+    t = N.prompt_reprise_vide(c)
+    plat = " ".join(t.split())
+    rubriques = ("## Le cours", "## Lire d'abord, par lectures ciblées", "## Où en est le travail",
+                 "## Le plan, dans l'ordre", "## Ce que l'auteur doit trancher", "## Les règles propres à ce moment",
+                 "## Économiser les jetons", "## La première action")
+    verifier("le modèle porte son titre, le nom du cours et ses huit rubriques, dans l'ordre",
+             t.startswith("# Prompt de reprise · cours « Cours d'essai »\n") and all(r in t for r in rubriques)
+             and [t.index(r) for r in rubriques] == sorted(t.index(r) for r in rubriques), t[:400])
+    verifier("il renvoie aux documents de suivi au lieu de les recopier, et ne répète pas CLAUDE.md",
+             all(d in t for d in ("TODO.md", "docs/02-Etat-d-avancement.md", "docs/01-Decisions-de-conception.md",
+                                  "docs/Registre-pour-le-gabarit.md"))
+             and "ce prompt ne le répète pas" in plat and "au lieu de les recopier" in plat, plat[:600])
+    verifier("la session qui s'arrête crée la suivante, lui transmet le prompt et le dit à l'auteur",
+             "crée elle-même la suivante quand l'outil le permet et le lui transmet" in plat
+             and "dit à l'auteur ce qu'elle a transmis" in plat, plat[:600])
+    verifier("le gabarit ne se modifie pas depuis le cours : le report passe par un prompt de report",
+             "Le gabarit ne se modifie pas d'ici" in plat and "prompt de report (`docs/prompts/`)" in plat)
+    verifier("ni tiret cadratin ni tiret demi-cadratin entre espaces, ni numérotation à zéro",
+             not V.TIRET.search(t) and not V.ZERO.search(t), [m.group(0) for m in V.ZERO.finditer(t)])
+    verifier("son nom est parmi les fichiers locaux : --ecraser le garde, la copie du gabarit l'ignore",
+             N.PROMPT_REPRISE == "docs/prompts/01-Prompt-de-reprise.md"
+             and any(fnmatch.fnmatch(N.PROMPT_REPRISE.split("/")[-1], m) for m in N.LOCAUX))
+    verifier("aucun fichier du gabarit ne porte un nom de prompt du cours (la copie l'ignorerait)",
+             not [os.path.join(d, n) for d, _s, f in os.walk(os.path.join(ICI, "docs")) for n in f
+                  if fnmatch.fnmatch(n, "[0-9][0-9]-Prompt-de-*.md")])
+    banc = Banc()
+    try:
+        ecrit = N.ecrire_si_absent(banc.cours, N.PROMPT_REPRISE, t)
+        verifier("un cours qui n'a pas encore de prompt de reprise reçoit le modèle",
+                 ecrit and lire(banc.cours, N.PROMPT_REPRISE) == t)
+        rempli = "# Prompt de reprise · cours « Cours d'essai »\n\n## Où en est le travail\n\n- Phase 4 en cours.\n"
+        ecrire(banc.cours, N.PROMPT_REPRISE, rempli)
+        ecrit = N.ecrire_si_absent(banc.cours, N.PROMPT_REPRISE, t)
+        verifier("un prompt de reprise déjà rempli reste tel quel",
+                 not ecrit and lire(banc.cours, N.PROMPT_REPRISE) == rempli, lire(banc.cours, N.PROMPT_REPRISE))
+    finally:
+        banc.nettoyer()
+
+
+def cas_contrat():
+    print("\nLe contrat de travail d'un cours")
+    c = {"titre": {"fr": "Cours d'essai"}, "slug": "cours-essai", "langues": ["fr"]}
+    contrat = N.contrat_du_cours(c)      # le vrai CLAUDE.md du gabarit, sans secret
+    gabarit = io.open(os.path.join(ICI, "CLAUDE.md"), encoding="utf-8").read()
+    regles = ("**Le gabarit se modifie dans sa propre session**", "**Le prompt de reprise**",
+              "**Les modèles remis aux étudiants sont signés par l'auteur**",
+              "**Les pistes qui accompagnent la démarche**", "**Aucune numérotation ne commence à zéro**")
+    verifier("il porte les règles du 5 décembre 2026 (session du gabarit, prompt de reprise, signature, pistes,"
+             " numérotation)", all(r in contrat for r in regles), [r for r in regles if r not in contrat])
+    verifier("mais pas la règle propre au gabarit, le traitement d'un prompt de report venu d'un cours",
+             "Un prompt de report venu d'un cours" in gabarit and "Un prompt de report venu d'un cours" not in contrat)
+    # Les règles citent les formes interdites entre guillemets (« Partie 0 », « – ») : une citation n'est pas un
+    # défaut.
+    defauts = [m.group(0) for motif in (V.TIRET, V.ZERO) for m in motif.finditer(contrat)
+               if not contrat[max(0, m.start() - 3):m.start()].rstrip("   ").endswith("«")]
+    verifier("ni tiret cadratin ni numérotation à zéro dans le contrat, hors des citations de ses règles",
+             not defauts, defauts)
 
 
 def main():
@@ -224,6 +294,8 @@ def main():
     cas_ecraser()
     cas_bloc_desactive()
     cas_registre()
+    cas_prompt_reprise()
+    cas_contrat()
     print()
     if ECARTS:
         print("%d écart(s) : %s" % (len(ECARTS), " ; ".join(ECARTS)))
