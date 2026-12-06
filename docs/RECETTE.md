@@ -113,7 +113,7 @@ désactivé laisse les fichiers locaux en place ; le registre pour le gabarit na
 vide, et `--ecraser` le garde ; le prompt de reprise naît à remplir, et ni
 `--ecraser` ni une nouvelle création ne remplacent celui que le cours a rempli ;
 le `CLAUDE.md` du cours porte les règles de l'auteur sans celles propres au
-gabarit ; les commentaires de l'accueil d'un cours créé ne nomment aucun script ;
+gabarit, et garde les numéros de ses sections ; les commentaires de l'accueil d'un cours créé ne nomment aucun script ;
 un jour dont la lecture et les ateliers dépassent les séances se signale
 (`outils/seances.py`) ; le modèle donne le polycopié, qu'un ancien `cours.json`
 sans la clé « livret » n'a pas. Aucun vrai secret n'est lu. Doit finir sur
@@ -213,6 +213,9 @@ Et, pour les secrets, sans les ouvrir :
       empreintes égales à celles du template. 🔴
 - [ ] `CLAUDE.md` du cours porte son titre et **aucun** passage propre au
       template (`grep -c "gabarit:" CLAUDE.md` rend 0).
+- [ ] Ses sections gardent les numéros du template, le § 3 devenant
+      « Reprendre le travail sur ce cours » (`grep -n "^## " CLAUDE.md`) : un
+      renvoi « CLAUDE.md, § 4 » du tronc y mène au tableau des fichiers générés.
 - [ ] Le cours a son registre pour le gabarit, `docs/Registre-pour-le-gabarit.md`,
       avec ses sections et sans aucune entrée, et son `CLAUDE.md` en porte la
       règle (`grep -c "Registre-pour-le-gabarit" CLAUDE.md` rend au moins 1).

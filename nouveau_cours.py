@@ -57,7 +57,8 @@ MODELE = os.path.join(RACINE, "cours.exemple.json")
 PALETTES = ("marine", "emeraude", "prune", "ardoise", "bordeaux")
 
 # Ce qui est copié tel quel dans le nouveau cours. CLAUDE.md suit à part
-# (contrat_du_cours) : ses passages propres au template en sont retirés.
+# (contrat_du_cours) : ses passages propres au template en sont retirés, et
+# son § 3 devient celui du cours (SECTIONS_DU_COURS).
 COPIER = ["site", "outils", "prompts", "docs", ".claude", "deploiement", "tools",
           "demarrer.py", "demarrer.bat", "demarrer.command",
           ".gitattributes", ".gitignore", ".editorconfig",
@@ -102,6 +103,21 @@ PROMPT_REPRISE = "docs/prompts/01-Prompt-de-reprise.md"
 
 # Les passages du CLAUDE.md propres au template, retirés du contrat d'un cours créé.
 BLOC_GABARIT = re.compile(r"\n?<!-- gabarit:debut -->.*?<!-- gabarit:fin -->\n?", re.S)
+
+# Une section numérotée propre au template laisse sa place, dans un cours, à une section du cours sous le même numéro.
+# Le tronc, les modules et les outils, recopiés dans le cours, renvoient à « CLAUDE.md, § 4 » ou « § 6 » : renuméroter
+# les sections du cours, comme on le faisait, les envoyait une section trop loin (relevé du 6 décembre 2026).
+SECTIONS_DU_COURS = {3: """## 3. Reprendre le travail sur ce cours
+
+À la reprise du travail, le prompt de reprise (`%s`)
+se lit en premier : il dit où en est le travail et par quoi reprendre, et renvoie
+aux documents de suivi, dont on ne lit que les passages utiles. `TODO.md` tient
+ce qui reste à faire, `docs/02-Etat-d-avancement.md` les phases du tronc, et
+`docs/01-Decisions-de-conception.md` les décisions Dnn ;
+`%s` garde ce qui partira dans le gabarit. Tant
+qu'il reste à remplir, le travail suit le tronc
+(`prompts/PROMPT-Cours-parametrable.md`) depuis sa première phase.
+""" % (PROMPT_REPRISE, REGISTRE)}
 
 # Les passages des pages qui renvoient au polycopié complet, retirés d'un cours sans bloc « livret ».
 BLOC_LIVRET = re.compile(r"<!-- livret:debut -->.*?<!-- livret:fin -->", re.S)
@@ -1309,9 +1325,22 @@ def contrat_du_cours(c):
 
     Claude le lit à chaque ouverture du dossier : les exigences de l'auteur (dialogue,
     secrets, Git, audio, quiz, publication) s'y appliquent sans qu'on ait à les rappeler.
+    Ses sections gardent les numéros du template (SECTIONS_DU_COURS), pour que les
+    renvois « CLAUDE.md, § N » du tronc, des modules et des outils y restent justes.
     """
     t = io.open(os.path.join(RACINE, "CLAUDE.md"), encoding="utf-8").read()
-    t = BLOC_GABARIT.sub("\n", t)
+
+    def retirer(m):
+        titre = re.search(r"^## (\d+)\. ", m.group(0), flags=re.M)
+        if not titre:
+            return "\n"
+        n = int(titre.group(1))
+        if n not in SECTIONS_DU_COURS:
+            sys.exit("CLAUDE.md : le § %d est propre au template, et aucune section du cours ne le remplace "
+                     "(SECTIONS_DU_COURS de nouveau_cours.py) ; sans elle, les renvois « § N » d'un cours "
+                     "mèneraient à la section suivante." % n)
+        return "\n%s\n---\n\n" % SECTIONS_DU_COURS[n]
+    t = BLOC_GABARIT.sub(retirer, t)
     entete = ("# %s · contrat de travail\n\n"
               "Le site du cours « %s » (identifiant `%s`), créé à partir du template de\n"
               "cours. Ce fichier est lu à chaque ouverture : il dit ce qu'il faut savoir\n"
@@ -1320,13 +1349,10 @@ def contrat_du_cours(c):
               "(`prompts/modules/`, un par option)."
               % (texte(c["titre"], racine(c)), texte(c["titre"], racine(c)), c["slug"]))
     t = re.sub(r"^# .*$", lambda m: entete, t, count=1, flags=re.M)
-    # Les sections retirées laissaient un trou dans la numérotation : on renumérote.
-    rang = [0]
-
-    def renumeroter(m):
-        rang[0] += 1
-        return "## %d. " % rang[0]
-    t = re.sub(r"^## \d+\. ", renumeroter, t, flags=re.M)
+    numeros = [int(n) for n in re.findall(r"^## (\d+)\. ", t, flags=re.M)]
+    if numeros != list(range(1, len(numeros) + 1)):
+        sys.exit("CLAUDE.md : les sections du contrat d'un cours ne se suivent pas (%s) ; les renvois « § N » y "
+                 "seraient faux." % ", ".join(map(str, numeros)))
     return re.sub(r"\n{3,}", "\n\n", t)
 
 

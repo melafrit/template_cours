@@ -13,8 +13,8 @@ un secret que l'auteur a déposé dans le dossier du cours avant --ecraser (cour
 décembre 2026, dont le deploiement/config.json avait été remplacé par celui du
 gabarit), un secret absent du cours, l'essai à blanc, les fichiers locaux gardés par
 --ecraser, un bloc désactivé après coup, le registre pour le gabarit, le prompt de
-reprise, les règles que le contrat de travail d'un cours reçoit du gabarit, les
-commentaires de l'accueil d'un cours créé, la charge d'un jour et le polycopié par
+reprise, les règles que le contrat de travail d'un cours reçoit du gabarit et les
+numéros de ses sections, les commentaires de l'accueil d'un cours créé, la charge d'un jour et le polycopié par
 défaut (décisions de l'auteur du 6 décembre 2026).
 
 Code de sortie 1 au premier écart : à lancer après toute modification des secrets,
@@ -26,6 +26,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -291,6 +292,27 @@ def cas_contrat():
              " le § 2 jusqu'au bout", all(r in contrat for r in regles), [r for r in regles if r not in contrat])
     verifier("mais pas la règle propre au gabarit, le traitement d'un prompt de report venu d'un cours",
              "Un prompt de report venu d'un cours" in gabarit and "Un prompt de report venu d'un cours" not in contrat)
+    # Le § 3 du gabarit (« Démarrer un cours ») lui est propre : une section du cours prend sa place sous le même
+    # numéro, si bien que les renvois « CLAUDE.md, § 4 » ou « § 6 » du tronc et des outils, recopiés dans le cours, y
+    # mènent à la même section que dans le gabarit (relevé du 6 décembre 2026).
+    titres_g = re.findall(r"^## (\d+)\. (.*)$", gabarit, flags=re.M)
+    titres_c = re.findall(r"^## (\d+)\. (.*)$", contrat, flags=re.M)
+    verifier("ses sections gardent les numéros du gabarit, le § 3 devenant « Reprendre le travail sur ce cours »",
+             len(titres_c) == len(titres_g) and ("3", "Reprendre le travail sur ce cours") in titres_c
+             and all(k == g for k, g in zip(titres_c, titres_g) if g[0] != "3"), titres_c)
+    verifier("le renvoi « (§ 4) » de « Les générateurs se lancent dans l'ordre » y mène au tableau des fichiers générés",
+             "**dans l'ordre** (§ 4)" in contrat and ("4", "Ce qui ne se modifie pas à la main") in titres_c)
+    sauve = N.SECTIONS_DU_COURS
+    N.SECTIONS_DU_COURS = {}
+    try:
+        N.contrat_du_cours(c)
+        arrete = False
+    except SystemExit:
+        arrete = True
+    finally:
+        N.SECTIONS_DU_COURS = sauve
+    verifier("une section propre au gabarit sans remplaçante arrête la création, au lieu de décaler les renvois",
+             arrete)
     # Les règles citent les formes interdites entre guillemets (« Partie 0 », « – ») : une citation n'est pas un
     # défaut.
     defauts = [m.group(0) for motif in (V.TIRET, V.ZERO) for m in motif.finditer(contrat)
