@@ -9,6 +9,96 @@
 
 ---
 
+## 6 décembre 2026 · cinq consignes de l'auteur reportées d'un cours (`e424317`)
+
+Demande de l'auteur, le 5 décembre 2026, dans le registre pour le gabarit d'un cours (consignes M7 à M11, réponses
+Q20 à Q27) : porter cinq règles dans le gabarit. Le report arrive comme la première d'entre elles le prévoit, par un
+prompt de report que la session du cours a écrit et transmis à une session ouverte sur le gabarit. Cette session n'a
+lu du cours que les quatre fichiers que le prompt nommait, et n'y a rien écrit.
+
+### Le travail (`e424317`)
+
+- **Le gabarit se modifie dans sa propre session (M7).** `CLAUDE.md` le dit pour tout cours : la session d'un cours
+  ne modifie ni ne commite le gabarit, elle écrit un prompt de report dans `docs/prompts/` et, dans l'application de
+  bureau, ouvre elle-même la session du gabarit pour le lui transmettre. Décision de l'auteur, la règle symétrique en
+  version complète, propre au gabarit et retirée du contrat d'un cours créé : la session du gabarit lit les seuls
+  fichiers du cours que le prompt nomme, n'y écrit rien, note le report daté avec sa source dans `JOURNAL.md` et
+  `TODO.md`, commite et pousse avec l'accord de l'auteur, puis donne les hachages. Le tronc, la skill de création,
+  le mémo d'un cours créé et le rappel « registre » du générateur de prompt le reprennent.
+- **Le prompt de reprise (M8, Q27).** `nouveau_cours.py` crée `docs/prompts/01-Prompt-de-reprise.md`, un modèle à
+  remplir en huit rubriques (le cours, les lectures ciblées, l'état du travail, le plan, ce que l'auteur doit
+  trancher, les règles du moment, l'économie de jetons, la première action). Il renvoie aux documents de suivi sans
+  les recopier et ne répète pas `CLAUDE.md`. Un prompt déjà rempli n'est jamais remplacé, même avec `--ecraser`, et
+  les prompts numérotés d'un cours (`[0-9][0-9]-Prompt-de-*.md`) rejoignent ses fichiers locaux. `CLAUDE.md`, le
+  tronc, la skill, la RECETTE, le mémo et une case du générateur portent la règle : le prompt se tient à jour, et la
+  session qui s'arrête crée la suivante, lui transmet le prompt, puis dit à l'auteur ce qu'elle a transmis.
+- **Les documents signés par l'auteur (M9, Q20).** Les modèles remis aux étudiants portent son nom, sous la forme du
+  pied de page du site, dans leur texte et dans leurs propriétés (auteur, dernier modificateur, description). Ils se
+  présentent comme semblables aux documents professionnels utilisés en entreprise, tirés de son expérience et
+  adaptés pour des raisons pédagogiques, et rien de publié ne dit qu'un script les produit.
+  `outils/proprietes_documents.py`, nouveau, signe les propriétés (`signer()`), retire le nom de l'application que
+  la bibliothèque écrit (`assainir()`), refuse un fichier qui nommerait encore un outil et relit les fichiers qu'on
+  lui donne ; `--essai` rejoue ses cas, Word et Excel, dans un dossier temporaire. Les outils du gabarit qui écrivent
+  un document remis aux étudiants s'en servent : le livret (`generer_polycopie.py`, dont la description était
+  vide), le QCM papier (`tools/generate_qcm_papier.py`, dont l'auteur vient désormais de `course-data.js`) et les
+  fiches de synthèse (`tools/generate_polycopies.py`, PDF compris). Le module 06, la CHECKLIST et la case
+  « signature » du générateur le reprennent.
+- **Les pistes qui accompagnent la démarche (M10, Q21 à Q24).** `CLAUDE.md` et le module 04 posent la règle : une
+  piste au début de chaque section de chapitre, de chaque partie du TP et de chacune de ses sections d'introduction,
+  et une par modèle de document, juste avant son bouton ; un ton de professeur, sobre et engageant, avec des pauses
+  réalistes et pédagogiques ; de 45 secondes à 3 minutes, au-delà de 2 minutes seulement si c'est nécessaire. Le
+  témoin se fait en plusieurs versions quand un réglage reste à trancher (deux accents et deux façons de poser les
+  pauses donnent quatre versions). `prompts/14_capsules_audio.md` reçoit les trois patrons de fiche (section, partie
+  du TP, modèle) et la consigne du prompt à copier ; le générateur fait trancher d'avance la couverture, le
+  calendrier et la durée, le tronc place les pistes dans la convention des chapitres et la CHECKLIST les contrôle.
+  L'accent et la façon de poser les pauses (Q25, Q26) attendent le témoin du cours : seule la règle du témoin en
+  plusieurs versions est reportée.
+- **Aucune numérotation ne commence à zéro (M11).** `CLAUDE.md` pose la règle pour ce qui se publie comme pour les
+  documents du gabarit. Décision de l'auteur : les phases du tronc se renumérotent de 1 à 15, et les modules, la
+  skill, le générateur et la CHECKLIST (qui renumérote ses propres phases de 1 à 16) suivent. L'étape zéro s'appelle
+  désormais l'amorçage. Les sections numérotées 0 des documents du gabarit partent de 1, renvois compris (GUIDE,
+  RECETTE, README, prompts 00, 08 et 09, skill des supports imprimables), et la section 0 d'I18N perd son numéro.
+  `verifier_tirets.py` signale désormais dans ce qui se publie une partie, une étape ou une phase numérotée 0, une
+  ancre comme `partie-0`, une liste `<ol start="0">` ou un élément ouvert par « 0. ».
+- **Au passage.** `nouveau_cours.py` retire aussi `Capsules_accueil_en.md`, la fiche anglaise de l'accueil de la
+  démonstration, dont `synchroniser_capsules.py` aurait reporté les transcriptions dans les pages d'un cours créé.
+  Le module 06 situait l'anonymat des copies au § 6 de `CLAUDE.md` : il est au § 7. Le « troisième test » de la
+  RECETTE, que cite `CLAUDE.md`, nomme désormais sa section (§ 4). `tester_nouveau_cours.py` rejoue le prompt de
+  reprise et le contrat d'un cours (les cinq règles présentes, la règle propre au gabarit absente). La copie publiée
+  du générateur (`site/generateur/`) est réécrite par `outils/publier_generateur.py`.
+
+### Vérifié
+
+- Les contrôles de `CLAUDE.md` (§ 6) : `verifier_i18n.py`, `verifier_contraste.py` (cinq palettes) et
+  `verifier_liens.py` ne signalent rien ; `verifier_tirets.py` lit 69 fichiers, sans tiret ni numérotation à zéro ;
+  `generer_nav_sections.py`, `generer_fragments.py` (54 fragments), `glossaire_emplois.py`, `generer_medias.py` et
+  `generer_filieres.py` se disent à jour ; `seances.py` et `sessions.py` sont cohérents ; `verifier_interdits.py`
+  n'a aucun interdit déclaré. En site miroir, `verifier_parite.py` (17 pages, aucun écart), `generer_langues.py` et
+  `hreflang.py` n'ont rien à faire, et `podcasts.py` ne trouve aucun défaut.
+- `python3 tester_nouveau_cours.py` (33 cas), `python3 deploiement/tester_deployer.py` et
+  `python3 outils/proprietes_documents.py --essai` : tous les cas conformes. `node generateur/essai_generateur.js` :
+  onze cas, aucun écart ; `publier_generateur.py --essai` dit la copie à jour.
+- Deux créations réelles d'un cours dans un dossier temporaire, supprimé ensuite, avec des secrets factices : le
+  prompt de reprise naît à remplir, un prompt rempli reste tel quel avec `--ecraser`, `docs/prompts/` ne garde
+  aucune fiche de la démonstration, et le `CLAUDE.md` du cours porte les cinq règles sans celle propre au gabarit.
+  `nouveau_cours.py --essai` s'arrête, comme prévu, sur le dossier de sortie de `cours.json`, qui n'est pas vide.
+- Hors du dépôt, le livret (Word, sans PDF), le QCM papier (trois questions du QCM publié de la démonstration et des
+  corrections factices) et une fiche de synthèse sont signés, sans outil nommé ; le PDF de la fiche porte l'auteur,
+  sans créateur ni producteur.
+- Au navigateur, la page du générateur à 1280 px en thème clair et à 375 px en thème sombre : aucun débordement,
+  console vide, les nouveaux champs présents et les habitudes chargées.
+- Les lignes ajoutées ne nomment aucun cours ; le seul tiret cadratin qu'elles portent est sur une ligne du README
+  anglais dont seul le numéro change.
+- Non fait : hors du périmètre de ce report, la page des modèles et leur génération, l'exception `MODELES_PUBLIES`
+  du déployeur et de `verifier_liens.py`, le moteur de l'entraînement et le modèle de guide de maintenance
+  (registre, « Ouvert ») ; l'accent et les pauses, qui attendent le témoin du cours. Non vérifié :
+  `publier_polycopie.py --essai`, faute de PDF de travail dans `Polycopie/` sur ce poste. Relevés en chemin, au
+  registre : les noms en `00`, les transcriptions des nouvelles pistes, la banque du QCM papier que
+  `generate_qcm_papier.py` ne lit pas, le nom de l'auteur écrit dans le pied des fiches, des commentaires sans
+  accents, les tirets du README et le répertoire distant que `nouveau_cours.py --essai` affiche.
+
+---
+
 ## 5 décembre 2026 · ce que l'auteur tranche d'avance, d'après le registre d'un cours (`9ef9946`)
 
 Demande de l'auteur : noter chaque question posée pendant la création d'un cours, avec sa réponse, et l'intégrer au

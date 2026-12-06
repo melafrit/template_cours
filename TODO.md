@@ -1,7 +1,7 @@
 # Registre des travaux — template_cours
 
 > Fichier de suivi du gabarit. **À lire en premier** à la reprise du travail ; « ce qui reste à faire » se répond à
-> partir de lui. Dernière mise à jour : **2026-12-05**
+> partir de lui. Dernière mise à jour : **2026-12-06**
 >
 > Ce qui a été fait, session par session et avec ses commits : [`JOURNAL.md`](JOURNAL.md). Ni ce registre ni le
 > journal ne partent dans un cours créé (`nouveau_cours.py` ne recopie de la racine que ce que liste `COPIER`) ; un
@@ -147,6 +147,12 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 6 décembre · cinq consignes reportées d'un cours
+> Le registre d'un cours a demandé cinq règles, que le gabarit porte désormais : le gabarit se modifie dans sa
+> propre session, par un prompt de report ; le prompt de reprise, que `nouveau_cours.py` crée à remplir ; les
+> documents remis aux étudiants signés par l'auteur, propriétés comprises (`outils/proprietes_documents.py`) ; les
+> pistes audio qui accompagnent la démarche ; aucune numérotation à zéro, les phases du tronc allant de 1 à 15
+> (`e424317`). Les points relevés en chemin attendent l'accord de l'auteur (« Ouvert », ci-dessous).
 > ### 🆕 5 décembre · ce que l'auteur tranche d'avance
 > Le registre d'un cours a relevé les questions que le prompt de lancement faisait encore poser. Le générateur les
 > fait trancher d'avance (le Jour 1 et le travail avant, les exemples, la frontière avec l'épreuve, le mode de
@@ -348,6 +354,30 @@ Les lots, dans l'ordre validé :
 
 ## 🛠️ Ouvert — dans le gabarit
 
+**Le report du 6 décembre 2026** (`e424317`, consignes M7 à M11 et réponses Q20 à Q27 du registre d'un cours) : les
+cinq règles sont dans le gabarit. Restent, chacun avec l'accord de l'auteur :
+
+- **L'accent et les pauses des pistes (Q25, Q26)** : ils attendent le témoin en plusieurs versions du cours. Le choix
+  de l'auteur se reportera ensuite (`ACCENT_V4` de `outils/generer_audio.py`, la façon de poser les pauses dans
+  `prompts/14_capsules_audio.md`).
+- **Les transcriptions des nouvelles pistes** : `outils/synchroniser_capsules.py` ne reporte que les ouvertures de
+  chapitre et l'accueil. Les pistes de section, de partie du TP et de modèle se reportent depuis leur fiche, sans
+  outil, et une fiche corrigée peut s'écarter de sa page sans que rien ne le signale.
+- **Les noms qui commencent à `00`** : `prompts/00_README_prompts.md`, et, dans un cours, `docs/00-Lisez-moi.md`
+  que le tronc demande et `docs/prompts/00-Prompt-de-lancement.md` que le générateur fait écrire. Ce sont des rangs
+  de classement plus que des numérotations, que la règle ne distingue pas ; les renommer touche les renvois des
+  documents et des cours existants. À trancher.
+- **`tools/generate_qcm_papier.py` ne lit pas la banque de la démonstration** : `load_data` échoue sur
+  `site/QCM/corrections.js` (JSONDecodeError, ligne 52, colonne 62), déjà à `93636e6`. La signature de ses
+  documents a été essayée avec une banque d'essai.
+- **Le nom de l'auteur écrit dans le code** : le pied de page des fiches de synthèse (`LABELS` de
+  `tools/generate_polycopies.py`). Leurs propriétés le lisent déjà dans `course-data.js`.
+- **Des commentaires sans accents** dans `nouveau_cours.py` (« demonstration », « retire de tout cours cree »,
+  « a faire »…) : la correction est à proposer à l'auteur, puis à faire dans un commit séparé (`CLAUDE.md`, § 2).
+- **`nouveau_cours.py --essai` affiche le répertoire distant du cours** (ligne « publication » de son bilan), qu'une
+  commande doit filtrer avant l'écran (`CLAUDE.md`, § 2, « La publication »).
+- **Le README** porte 90 tirets cadratins, contre la règle de `CLAUDE.md`.
+
 **Le report du registre d'un cours** (5 décembre 2026, `9ef9946`) : les réponses sont dans le générateur, le tronc,
 les modules et `CLAUDE.md`. Restent les pièces de code et les points relevés en chemin, chacun à reprendre avec
 l'accord de l'auteur :
@@ -371,7 +401,7 @@ l'accord de l'auteur :
   tranche d'un nombre plus grand, et tolère le reste occurrence par occurrence (`TOLERES`). Les termes que les
   chapitres ajoutent au glossaire (trois au plus par chapitre, un pluriel ou un sigle écrit dans `GLOSSARY_CURATED`
   et rattaché par `GLOSSARY_ALIASES`) n'ont pas de règle dans le tronc.
-- **Un modèle de guide de maintenance** dans chaque cours créé : le tronc le demande dès la phase 2, sans modèle.
+- **Un modèle de guide de maintenance** dans chaque cours créé : le tronc le demande dès la phase 3, sans modèle.
 - **Les pages et les styles** : l'étiquette des exemples, peu contrastée sur le bandeau (`components.css`) ; les
   squelettes de chapitres, qui portent tous les identifiants `ch1-sN` ; le schéma publié en WebP et son PNG de
   travail hors de `site/` (`generer_schemas.py`) ; une enveloppe accessible pour les tableaux qu'écrivent les
@@ -620,6 +650,10 @@ anglais, rendue `<span lang="fr">` (`qcm/qcm_commun.py`).
 
 ## 🔗 Ouvert — dans les cours créés depuis le gabarit (hors de ce dépôt)
 
+- **Tout cours créé avant le 6 décembre** compte les phases du tronc de 0 à 14 et parle d'« étape zéro » : sa
+  phase N est la phase N + 1 du tronc actuel, et son étape zéro, l'amorçage. Il n'a ni le prompt de reprise créé à
+  remplir, ni les cinq règles reportées le 6 décembre dans son `CLAUDE.md`, ni la signature des documents dans ses
+  outils ; elles s'y reportent à la main, avec l'accord de l'auteur.
 - **Cours de gestion de projet (MOE), CDWFS et ASRC** (`C:\projets\Cours\Cours_CDWFS_ASRC_Gestion_de_Projet_MOE`,
   préparé par l'auteur) : `Doc_Reference/` contient deux secrets parmi les documents, jamais ouverts,
   `elevenlabs.json` et `Templates/Mot de passe.txt`. À retirer de `Doc_Reference/` par l'auteur (le cours recevra
