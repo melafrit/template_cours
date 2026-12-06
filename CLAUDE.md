@@ -277,10 +277,11 @@ défaut de l'outil.
 - Ne partent que les fichiers de `site/` suivis par Git : jamais les sources,
   les outils, la documentation de production ni les secrets.
 - **Aucun fichier Word en ligne** (décision de l'auteur du 23 novembre 2026). Un
-  `.docx` reste sur le poste, aucune page ne le propose, et le PDF se publie à
-  sa place. Le déployeur n'en envoie aucun, sa purge retire ceux qu'un envoi
-  plus ancien a laissés, et `verifier_liens.py` signale tout lien vers un
-  `.docx`.
+  `.docx` ne part jamais en ligne, aucune page ne le propose, et le PDF se
+  publie à sa place. Le déployeur n'en envoie aucun, sa purge retire ceux
+  qu'un envoi plus ancien a laissés, et `verifier_liens.py` signale tout lien
+  vers un `.docx`. La règle ne dit rien de Git : le Word de chaque livret
+  complet est versionné (module 02), le cahier de texte ne l'est jamais.
 - Une zone protégée ne reçoit son contenu qu'après sa protection
   (`deploiement/proteger_zones.py`).
 - Toute mise en ligne commence par un **essai à blanc** (`--essai`). La sortie
@@ -388,7 +389,7 @@ prochaine régénération.
 | `site/assets/css/filieres.css` | `outils/generer_filieres.py` | les filières de `course-data.js` (`COURSE.filieres`) |
 | `site/assets/js/media-data.js` | `outils/generer_medias.py` | les médias déposés dans `site/assets/media/` et `site/assets/polycopies/` |
 | les MP3, PDF et diapositives de `site/assets/media/podcasts/` | `outils/generer_podcasts.py` | les épisodes bruts et les diaporamas déposés dans `Podcasts/` (jamais versionnés) |
-| le livret, Word et PDF, de `Polycopie/` | `outils/generer_polycopie.py` | les pages du site, `course-data.js`, `glossaire-data.js`, `outils/livret.py` |
+| le livret, Word et PDF, de `Polycopie/` (seul le Word de chaque livret complet est versionné) | `outils/generer_polycopie.py` | les pages du site, `course-data.js`, `glossaire-data.js`, `outils/livret.py` |
 | `site/livret/` (PDF, vignette de la couverture, `livret.json`) | `outils/publier_polycopie.py` | le PDF de travail de `Polycopie/` (jamais publié) |
 | transcriptions des capsules | `outils/synchroniser_capsules.py` | `docs/prompts/Capsules_*.md` |
 

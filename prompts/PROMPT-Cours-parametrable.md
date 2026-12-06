@@ -119,7 +119,7 @@ Livrables (promotions créées), Yparéo.
 | Le programme | `outils/seances.py`, `outils/sessions.py` | Leurs deux contrôles finissent sans écart ; aucune date ailleurs que dans les sessions |
 | Les évaluations | `site/QCM/`, points de contrôle des chapitres | Chaque proposition expliquée, deux à quatre renvois ; `verifier_liens.py` sans lien mort |
 | Les capsules audio (module 04) | `site/assets/media/voix/`, fiches `docs/prompts/Capsules_*.md` | Témoin écouté par l'auteur ; contrôle de qualité passé ; transcriptions synchronisées |
-| Le polycopié (module 02) | `Polycopie/`, `site/livret/` | QR codes relus et cliquables, langue déclarée (`/Lang`) ; le livret publié est celui de `Polycopie/` |
+| Le polycopié (module 02) | `Polycopie/`, `site/livret/` | QR codes relus et cliquables, langue déclarée (`/Lang`) ; le livret publié est celui de `Polycopie/` ; le Word de chaque livret complet suivi par Git, jamais publié |
 | Le cahier de texte (module 07) | `docs/Cahier_de_texte*.txt` et `.docx` | Un bloc par séance ; la version avec identifiants reste sur le poste |
 | L'import Livrables (module 07) | `docs/Import_Livrables_<session>.xlsx` et ses réglages | Accepté par l'aperçu sans refus ni doublon ; réglages faits à la main |
 | La mise en ligne (module 08) | `deploiement/` | Essai à blanc comparé à git ; pages publiques en 200, zones protégées en 401 |
