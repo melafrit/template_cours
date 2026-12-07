@@ -1,7 +1,7 @@
 # Registre des travaux — template_cours
 
 > Fichier de suivi du gabarit. **À lire en premier** à la reprise du travail ; « ce qui reste à faire » se répond à
-> partir de lui. Dernière mise à jour : **2026-12-06**
+> partir de lui. Dernière mise à jour : **2026-12-07**
 >
 > Ce qui a été fait, session par session et avec ses commits : [`JOURNAL.md`](JOURNAL.md). Ni ce registre ni le
 > journal ne partent dans un cours créé (`nouveau_cours.py` ne recopie de la racine que ce que liste `COPIER`) ; un
@@ -87,7 +87,8 @@ Les lots, dans l'ordre validé :
   chapitre 1 est en arabe (le témoin, `d301d41`) ; la transcription arabe de sa capsule est dans la fiche des
   capsules (`274e79d`). Restent : la relecture de ce témoin par un lecteur arabophone, avec les quatre mots
   d'interface entrés au lexique le 23 novembre (Oui, Non ; Question ; Score, Résultat ; Recommencer, `9298ec2`)
-  et le nom de la rubrique du générateur de prompt (« مولّد الموجّهات », `e4c3ee7`) ; les quinze autres pages en
+  et le nom de la rubrique du générateur de prompt (« مولّد الموجّهات », `e4c3ee7`), et l'exercice corrigé de la
+  section 3 (« تمرين: جعل الهدف قابلًا للتحقّق », `93c6993`) ; les quinze autres pages en
   arabe ; les fiches des capsules de section des chapitres.
 - [ ] **5. Codex** : le kit, puis les illustrations des cartes de chapitre et de l'accueil ; le schéma arabe du
   chapitre 1 (`chapitre-1-schema-1-trois-decisions.ar.webp`, la première décision à droite, comme ses points).
@@ -147,6 +148,12 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 7 décembre · le polycopié d'un cours, neuf points reportés
+> Le registre d'un cours (Q100, Q101, Q103 et les points « polycopié » de son § 4) : la chaîne du livret ajoute les
+> parties après les chapitres (`parties`), n'imprime plus une correction repliée (`corrections`, un QR code
+> « CORRIGÉ EN LIGNE » à sa place), dit la licence du cours (`copyright`, `usage`), range la marge en deux passes et
+> refuse un livret dont un QR code sort de la marge (`qr_dans_la_marge`). La démonstration reçoit un exercice corrigé
+> au chapitre 1, en trois langues (`93c6993`). Deux relevés attendent l'accord de l'auteur (« Ouvert », ci-dessous).
 > ### 🆕 7 décembre · l'encodage de deux générateurs, et une date précisée
 > `outils/generer_nav_sections.py` et `outils/generer_medias.py` écrivent en UTF-8, même quand un tube lit leur
 > sortie sous Windows (`b6d9010`). Le registre dit quels cours ont un `CLAUDE.md` décalé, ceux créés entre
@@ -377,6 +384,19 @@ Les lots, dans l'ordre validé :
 > § 1 à 5.
 
 ## 🛠️ Ouvert — dans le gabarit
+
+**Le report du polycopié d'un cours** (7 décembre 2026, `93c6993`, Q100, Q101, Q103 et les points « polycopié » du
+§ 4 de son registre, remis par la session du polycopié de ce cours dans son prompt 05) : les neuf points sont dans
+la chaîne, la fiche et le module 02, et la démonstration a son exercice corrigé. Restent, relevés en chemin, chacun
+avec l'accord de l'auteur :
+
+- **La licence de la démonstration** : le pied de ses pages dit « MIT · CC BY 4.0 », et sa fiche
+  (`outils/livret.py`) garde « Tous droits réservés » par défaut, la contradiction que Q100 a relevée dans le cours.
+  Lui donner la mention CC BY 4.0 (`copyright`, `usage`), un texte juridique, demande l'accord de l'auteur sur sa
+  formulation.
+- **`site/chapitres/_modele.html`**, que `CLAUDE.md` (§ 5 et § 7) donne pour le chapitre vitrine où copier les
+  composants, n'est pas dans le dépôt, et aucun commit ne l'a jamais contenu. Le créer, ou dire que le chapitre 1
+  joue ce rôle, se décide avec l'auteur.
 
 **Le report de Q102** (6 décembre 2026, `aa32599`, le Word du livret versionné, remis par la session du
 polycopié d'un cours) : la précision est dans `CLAUDE.md` et le tronc. Les deux défauts relevés depuis sont corrigés
@@ -738,6 +758,10 @@ anglais, rendue `<span lang="fr">` (`qcm/qcm_commun.py`).
   phase N est la phase N + 1 du tronc actuel, et son étape zéro, l'amorçage. Il n'a ni le prompt de reprise créé à
   remplir, ni les cinq règles reportées le 6 décembre dans son `CLAUDE.md`, ni la signature des documents dans ses
   outils ; elles s'y reportent à la main, avec l'accord de l'auteur.
+- **Tout cours créé avec le polycopié avant le 7 décembre** (`93c6993`) a la chaîne du livret d'avant ce report :
+  ni `parties`, ni `corrections`, ni `copyright` et `usage`, ni le contrôle de la marge. Une correction repliée de
+  ses pages s'y imprime. La chaîne se recopie depuis le gabarit (module 02, section 8), sa fiche gardée et
+  complétée, avec l'accord de l'auteur. Le cours dont vient le report a déjà ces retouches dans la sienne.
 - **Tout cours créé avant le report de Q102** (`aa32599`) garde « Un `.docx` reste sur le poste » dans son
   `CLAUDE.md`, sans dire que le Word du livret complet est versionné : les deux précisions s'y reportent à la main,
   avec l'accord de l'auteur.

@@ -9,6 +9,89 @@
 
 ---
 
+## 7 décembre 2026 · le polycopié d'un cours, neuf points reportés : parties, corrections en ligne, marge (`93c6993`)
+
+Le cinquième report du registre pour le gabarit d'un cours vient de la session qui y a produit le polycopié (son
+prompt 05, remis selon la consigne M15). Son livret de 152 pages avait demandé des retouches génériques de la chaîne,
+que le registre du cours a notées : Q100 (les parties après les chapitres, les mentions sous licence), Q101 (les
+corrections jamais imprimées), Q103 (l'accord de l'auteur pour le report), et les points du § 4 datés du
+6 décembre et marqués « polycopié », de « La lecture des pages par le livret » à « Les renvois de page entre
+parenthèses ». Cette session n'a lu du cours que ces entrées, le prompt et les neuf fichiers de sa chaîne, comparés
+aux nôtres, et n'y a rien écrit. Trois points sont allés à l'auteur, chacun avec l'avis d'un expert du domaine et
+d'un expert en pédagogie, puis le texte de l'exercice de démonstration. Il a retenu l'option recommandée, sauf pour
+le témoin des corrections, où il a voulu la règle et l'exercice.
+
+### Le travail (`93c6993`)
+
+- **Les mentions sous licence (Q100).** La fiche `outils/livret.py` gagne `copyright` (où `{annee}` et `{auteur}`
+  se remplacent) et `usage`, par langue, que `libelles.py` lit à la place de « Tous droits réservés ». Le mode
+  d'emploi n'annonce le QR code d'un podcast que si le cours a `outils/podcasts.py`. `site_protege` et `acces`
+  étaient déjà décrits dans la fiche du gabarit ; `mots_cles`, que la chaîne lisait sans le décrire, l'est aussi.
+- **Les parties après les chapitres (Q100).** La clé `parties`, vide par défaut, ajoute des pages du site après les
+  chapitres du livret, jamais au témoin (`composer()`). Chacune s'ouvre par une page de partie au libellé de son
+  badge (`etiquette_de_partie()`), avec un mini-sommaire « DANS CETTE PARTIE ».
+- **Les corrections jamais imprimées (Q101).** La clé `corrections` nomme le résumé des encadrés repliés qui portent
+  une correction. La lecture en fait un bloc `Correction`, et le rendu écrit « Cherchez d'abord sur papier. La
+  correction est en ligne, derrière le QR code de la marge. », avec un QR code « CORRIGÉ EN LIGNE » vers la section
+  de l'exercice. Le « pas à pas » du libellé du cours est retiré, puisqu'une correction courte ne le justifie pas.
+  Décision de l'auteur, le module 02 veut un exercice corrigé dans le témoin d'un cours qui en a, et la démonstration
+  en reçoit un. Au chapitre 1, section 3, il fait réécrire un objectif flou avec un verbe d'action, en français, en
+  anglais et en arabe, d'après les sections 2 et 3 du chapitre ; l'auteur a validé le texte. Son style
+  (`details.correction`) reprend les jetons de couleur existants.
+- **La lecture des pages.** Le titre d'une carte de notion devient un intertitre court, dont les termes entrent dans
+  l'index ; la flèche d'un lien externe ne laisse plus d'espace devant la ponctuation ; un encadré « Pour aller plus
+  loin » garde ce libellé ; un `<pre>` dans un `<li>` s'imprime sous l'élément (`Liste.suites`,
+  `suite_de_liste()`).
+- **La marge.** Le rangement en deux passes du cours (`_ranger_page()` de `word.py`), le glouton ne servant qu'en
+  dernier recours, avec son avertissement. Le contrôle `qr_dans_la_marge` de `controles.py` relit le PDF, les marges
+  prises dans `gabarit.py` : un QR code dans la colonne de texte, ou sur un autre, est une erreur. Décision de
+  l'auteur, la chaîne finit alors sur « Polycopié refusé », après tous les contrôles, le Word et le PDF restant sur
+  le poste. La clé `sections_en_page`, vide par défaut, fait commencer une page à une section dont le titre contient
+  l'un de ses textes.
+- **Le sujet d'un TP, Chrome, les tableaux, le code et les renvois.** Une adresse locale reste écrite (`LOCALE`) ;
+  la description de `produits` dit qu'il couvre aussi un nom de fichier (« demarrer.sh ») ; `composants()` refait un
+  essai à 20 s ; un tableau de huit colonnes ou plus et de quatre lignes au plus se transpose ; une ligne de code
+  trop longue réduit le corps du bloc jusqu'à 7 pt ; un renvoi déjà entre parenthèses suit une virgule.
+- **Les fichiers repris en CRLF.** Décision de l'auteur, rien ne se recopie en LF. Le module 02 dit dans ses pièges
+  qu'une retouche scriptée normalise les fins de ligne avant de chercher son motif, puis rend celles du fichier.
+- **Le module 02** décrit chaque clé nouvelle, la règle du témoin, le contrôle de la marge et les nouveaux pièges.
+
+### Vérifié
+
+- Les deux témoins de la démonstration, en français et en anglais, régénérés l'un après l'autre sous le verrou
+  partagé : 17 QR codes posés et relus, aucune erreur d'adresse, aucun écart aux règles du livret, aucun champ mal
+  calculé, aucune anomalie de lien, `/Lang` à fr-FR et en-US, et le contrôle de la marge sans erreur. Leur page 9
+  porte l'énoncé de l'exercice, la ligne et le QR code, sans la correction.
+- Le contrôle de la marge signale un QR code recopié dans la colonne de texte et un autre posé sur le premier, sur
+  une copie du témoin.
+- Sur un document d'essai, hors du dépôt : `parties` (l'atelier, au libellé de son badge), `sections_en_page` (le
+  saut de page avant « Le chapitre en un schéma ») et la transposition d'un tableau de dix colonnes.
+- `verifier_parite.py`, `verifier_i18n.py`, `verifier_tirets.py`, `verifier_liens.py`, `verifier_contraste.py` et
+  les essais des générateurs, sans écart, après `glossaire_emplois.py`, relancé pour les trois pages retouchées.
+  `tester_nouveau_cours.py` et `proprietes_documents.py --essai` trouvent tous leurs cas conformes.
+- Au navigateur, la page française du chapitre 1 à 1280 et 375 px, en clair et en sombre, console vide, le résumé à
+  44 px de haut ; les pages anglaise et arabe par Chrome sans interface, le marqueur du résumé arabe orienté à
+  gauche. Les fins de ligne CRLF sont gardées, sans octet NUL.
+
+### Ce qui ne se reporte pas
+
+- Les valeurs du cours (sa fiche, sa page du polycopié), le titre des encadrés en thème sombre, que l'auteur n'a pas
+  tranché, et Q102, reporté par le prompt 04.
+- Ce que la chaîne du cours a gagné après la rédaction du prompt, et que la comparaison a écarté : le cahier
+  pratique (`--complement`, `CAHIER`, `presents()`, `garder_sections()`, `lecteur_du_complement()`), les fiches
+  mémo en page entière, les pastilles et l'ancrage des captures repérées, la note du glossaire.
+
+### Relevé en chemin
+
+- **La licence de la démonstration.** Le pied de ses pages dit « MIT · CC BY 4.0 », et sa fiche garde « Tous droits
+  réservés » par défaut, la contradiction que Q100 a relevée dans le cours. La mention CC BY 4.0, un texte
+  juridique, attend l'accord de l'auteur (`TODO.md`, « Ouvert »).
+- **`site/chapitres/_modele.html`**, que `CLAUDE.md` (§ 5 et § 7) donne pour le chapitre vitrine où copier les
+  composants, n'est pas dans le dépôt, et aucun commit ne l'a jamais contenu.
+- **L'arabe de l'exercice** attend la relecture d'un lecteur arabophone, avec le reste du chapitre 1 (lot 4).
+
+---
+
 ## 7 décembre 2026 · l'encodage de deux générateurs, et une date précisée au registre (`b6d9010`)
 
 Après la correction des numéros (`8580e8b`), deux points restaient : l'encodage de deux générateurs, relevé en
