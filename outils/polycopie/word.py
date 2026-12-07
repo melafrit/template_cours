@@ -6,9 +6,11 @@
      recalent) : table des matières, PAGEREF du mini-sommaire, STYLEREF des en-têtes, index ; puis la pagination ;
   3. un schéma large qui ouvre une page alors que la précédente s'arrête tôt, faute de place pour lui, est réduit
      juste assez pour y tenir (jamais sous 70 % de sa largeur) ;
-  4. la marge est rangée page par page : chaque zone garde la place la plus proche de la ligne de son ancre où elle
-     ne déborde pas de la zone de texte et ne chevauche ni une autre zone, ni un schéma large et sa légende ; Word la
-     fixe alors par rapport à la page ;
+  4. la marge est rangée page par page, en deux passes (_ranger_page) : chaque zone prend la place la plus proche de
+     la ligne de son ancre où elle ne déborde pas de la zone de texte et ne chevauche ni une autre zone, ni un schéma
+     large et sa légende, puis les zones qui débordent en bas de page remontent ; Word la fixe alors par rapport à la
+     page. Une page qui ne peut pas porter toutes ses zones revient au rangement zone par zone, avec un
+     avertissement (« MARGE TROP PLEINE ») ;
   5. le Word est enregistré (champs à jour : l'auteur l'ouvre sans rien recalculer), puis le PDF est exporté avec
      ses signets (titres) et ses balises d'accessibilité ; enfin la langue du PDF (/Lang) est posée.
 
@@ -183,6 +185,43 @@ def _chevauche(a1, a2, blocs, ecart):
     return any(a1 < b2 + ecart and a2 > b1 - ecart for b1, b2 in blocs)
 
 
+def _ranger_page(liste, obstacles, ecart):
+    """Les hauteurs des zones d'une page (triées dans l'ordre de leurs ancres), sans chevauchement : une passe
+    descendante place chaque zone au plus près de sa ligne, sous la précédente et hors des obstacles ; une passe
+    montante remonte celles qui débordent en bas de page. L'ordre des QR codes suit ainsi celui du texte. Rend None
+    si la page ne peut pas toutes les porter.
+
+    Le rangement glouton d'origine, zone par zone, pouvait ne plus trouver de place sur une page chargée (sept zones
+    sur une page) : la zone gardait alors sa place, sur une autre, et Word, qui refuse le chevauchement
+    (allowOverlap="0"), la repoussait dans la colonne de texte."""
+    sommet, limite = liste[0]["sommet"], liste[0]["limite"]
+
+    def hors_obstacles(c, h, vers_le_bas):
+        bouge = True
+        while bouge:
+            bouge = False
+            for b1, b2 in obstacles:
+                if c < b2 + ecart and c + h > b1 - ecart:
+                    c = (b2 + ecart) if vers_le_bas else (b1 - ecart - h)
+                    bouge = True
+        return c
+
+    hauts, fin = [], sommet - ecart
+    for z in liste:
+        c = hors_obstacles(max(z["haut"], fin + ecart, sommet), z["h"], True)
+        hauts.append(c)
+        fin = c + z["h"]
+    plafond = limite
+    for i in range(len(liste) - 1, -1, -1):
+        h = liste[i]["h"]
+        if hauts[i] + h > plafond:
+            hauts[i] = hors_obstacles(plafond - h, h, False)
+        plafond = hauts[i] - ecart
+    if hauts and hauts[0] < sommet:
+        return None
+    return hauts
+
+
 def ajuster_marge(doc, largeur_texte_cm, journal=print, ecart=4.0):
     """Range les zones de la marge, page par page (voir l'en-tête du module). Rend la liste des retouches."""
     zones, obstacles = {}, {}
@@ -215,6 +254,16 @@ def ajuster_marge(doc, largeur_texte_cm, journal=print, ecart=4.0):
     retouches = []
     for page, liste in zones.items():
         liste.sort(key=lambda z: z["haut"])
+        hauts = _ranger_page(liste, sorted(obstacles.get(page, [])), ecart)
+        if hauts is not None:
+            for z, choix in zip(liste, hauts):
+                if abs(choix - z["haut"]) > 0.5:
+                    f = z["forme"]
+                    f.RelativeVerticalPosition = REL_PAGE
+                    f.Top = choix
+                    retouches.append(f"page {page} : « {f.Name} » {z['haut']:.0f} → {choix:.0f} pt")
+            continue
+        retouches.append(f"page {page} : MARGE TROP PLEINE ({len(liste)} zones), rangement glouton, à revoir")
         poses = []
         for z in liste:
             blocs = obstacles.get(page, []) + poses

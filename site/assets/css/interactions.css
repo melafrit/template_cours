@@ -638,6 +638,16 @@
 .ch-res-more .podcast-section,
 .ch-res-more .slides-section,
 .ch-res-more .infographie-section{margin-top:var(--space-4)}
+/* La correction repliée d'un exercice : le polycopié ne l'imprime pas, il renvoie à sa section en ligne. Le marqueur
+   natif du résumé est gardé, car il s'oriente seul dans une page de droite à gauche. */
+details.correction{margin:var(--space-4) 0 var(--space-6);border-top:1px solid var(--border-light);padding-top:var(--space-3)}
+details.correction>summary{
+  cursor:pointer;font-family:var(--font-display);font-size:var(--fs-sm);
+  font-weight:600;color:var(--text-link);padding:.25rem 0;
+}
+details.correction>summary:hover{color:var(--accent-dark)}
+details.correction>summary:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px;border-radius:var(--radius-sm)}
+details.correction[open]>summary{margin-bottom:var(--space-2)}
 @media (max-width:768px){
   .ch-resources{padding:var(--space-4)}
   .ch-res-actions{width:100%}
@@ -757,7 +767,8 @@
   .rdcx-steps-revoir-lien,
   .rdcx-resume-link,
   .rdcx-voice-toggle,
-  .ch-res-more > summary { min-height: 2.75rem; }
+  .ch-res-more > summary,
+  details.correction > summary { min-height: 2.75rem; }
   .rdcx-opt, .rdcx-item, .rdcx-choice { align-items: center; }
   .rdcx-voice-play { width: 2.75rem; height: 2.75rem; }
   .rdcx-choice input { width: 1.375rem; height: 1.375rem; margin-top: 0; }

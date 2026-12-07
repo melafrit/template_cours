@@ -9,7 +9,8 @@ les monte, par Chrome sans interface (navigateur.composants) : le livret imprime
 LES BLOCS
   Titre(niveau, contenu, ident)        h2, h3, h4
   Paragraphe(contenu, genre)           genre : texte, chapeau (p.lead)
-  Liste(items, ordonnee)               items : [(contenu, sous-liste ou None)]
+  Liste(items, ordonnee, suites)       items : [(contenu, sous-liste ou None)] ; suites : {rang : blocs}, le
+                                       code d'un élément (un <pre> dans un <li>) et le texte qui le suit
   Tableau(entetes, lignes, legende)    cellules : Cellule(contenu, entete) ; contenu : liste de paragraphes
   Figure(genre, source, …)             genre : schema (fichier SVG), illustration (WebP, PNG, JPEG)
   Encadre(genre, titre, blocs)         genre : retenir (div.takeaways), repere et piege (div.callout), plus_loin
@@ -19,6 +20,8 @@ LES BLOCS
   Capsule(ident, donnees)              une capsule audio (RDCX.voice)
   Revision(ident)                      les flashcards du chapitre (div#flash-…) : un QR code dans la marge
   Code(texte)                          pre
+  Correction(titre, ancre, section)    la correction repliée d'un exercice (details dont le résumé est dans la
+                                       fiche, « corrections ») : jamais son texte, un QR code vers sa section
 Les médias que la page charge d'elle-même (podcast, slides, infographie du chapitre : assets/js/media.js), sa
 pagination et l'encadré « Le podcast du chapitre » ne deviennent pas des blocs : l'ouverture du chapitre porte le QR
 code de son épisode (outils/podcasts.py).
@@ -26,6 +29,7 @@ code de son épisode (outils/podcasts.py).
 LE TEXTE EN LIGNE est une liste de Seg(texte, gras, italique, code, lien, exposant) ; les espaces s'y replient
 comme dans un navigateur, les pictogrammes du site (émojis) s'en vont : le livret a les siens.
 """
+import copy
 import re
 from dataclasses import dataclass, field
 from typing import Optional
@@ -147,6 +151,10 @@ def en_ligne(el, forme=None, garder=frozenset()):
         elif tag == "sup":
             sous["exposant"] = True
         morceaux = en_ligne(enfant, sous, garder)
+        if tag == "a" and morceaux and enfant.xpath('.//*[@aria-hidden="true"]'):
+            # La flèche « ↗ » d'un lien externe (aria-hidden, sautée) laisse l'espace qui la précédait : sans ce
+            # retrait, elle tomberait devant la ponctuation qui suit le lien (« la norme , en anglais »).
+            morceaux[-1].texte = morceaux[-1].texte.rstrip(" ")
         if tag in BLOCS_INTERNES and out and morceaux:
             out.append(Seg("\n\n"))
         out.extend(morceaux)
@@ -197,6 +205,7 @@ class Paragraphe:
 class Liste:
     items: list
     ordonnee: bool = False
+    suites: dict = field(default_factory=dict)     # {rang d'un élément : les blocs imprimés sous lui}
 
 
 @dataclass
@@ -251,6 +260,13 @@ class Revision:
 @dataclass
 class Code:
     texte: str
+
+
+@dataclass
+class Correction:
+    titre: list                         # le résumé de l'encadré replié (« Voir la correction pas à pas »)
+    ancre: Optional[str] = None         # l'ancre de la section de l'exercice : le QR code y mène
+    section: str = ""                   # le titre de cette section : la légende du QR code
 
 
 @dataclass
@@ -383,6 +399,15 @@ class Lecteur:
                 return [self._tableau(t)] if t is not None else []
             if "callout" in c:
                 return [self._callout(el, c)]
+            if "concept-card" in c:
+                # Une carte de notion : son titre, en gras sur le site, devient un intertitre court, puis son texte ;
+                # l'émoji de l'en-tête ne s'imprime pas.
+                t = el.xpath('.//*[contains(@class,"concept-card-title")]')
+                out = [Titre(4, ligne(t[0]))] if t else []
+                for x in el:
+                    if isinstance(x.tag, str) and "concept-card-header" not in classes(x):
+                        out.extend(self.blocs_de_element(x))
+                return out
             if "takeaways" in c:
                 return [self._retenir(el)]
             return self.blocs_de(el)
@@ -392,7 +417,7 @@ class Lecteur:
         return []
 
     def _liste(self, el, ordonnee):
-        items = []
+        items, suites = [], {}
         for li in el:
             if not isinstance(li.tag, str) or li.tag.lower() != "li":
                 continue
@@ -400,8 +425,35 @@ class Lecteur:
             for x in sous:
                 li.remove(x)
             sous_liste = self._liste(sous[0], sous[0].tag.lower() == "ol") if sous else None
-            items.append((ligne(li), sous_liste))
-        return Liste(items, ordonnee)
+            contenu, suite = self._element(li)
+            if suite:
+                suites[len(items)] = suite
+            items.append((contenu, sous_liste))
+        return Liste(items, ordonnee, suites)
+
+    def _element(self, li):
+        """Un élément de liste : son texte en ligne, puis, s'il porte du code (un fichier ou une commande à recopier,
+        <pre>), chaque bloc de code sous lui, suivi du texte qui le suit, en paragraphe. Lu en ligne, le code se
+        fondrait dans la phrase, ses retours à la ligne perdus : un compose.yaml imprimé sur une ligne."""
+        if not any(isinstance(x.tag, str) and x.tag.lower() == "pre" for x in li):
+            return ligne(li), []
+        courant = lxml.html.Element("span")
+        courant.text = li.text
+        morceaux = [courant]
+        for x in li:
+            if isinstance(x.tag, str) and x.tag.lower() == "pre":
+                courant = lxml.html.Element("span")
+                courant.text = x.tail
+                morceaux += [x, courant]
+            else:
+                courant.append(copy.deepcopy(x))
+        suite = []
+        for m in morceaux[1:]:
+            if m.tag == "pre":
+                suite.extend(self.blocs_de_element(m))
+            elif ligne(m):
+                suite.append(Paragraphe(ligne(m)))
+        return ligne(morceaux[0]), suite
 
     def _tableau(self, t):
         entetes, lignes = [], []
@@ -429,6 +481,12 @@ class Lecteur:
     def _details(self, el):
         resume = el.find("summary")
         titre = ligne(resume) if resume is not None else []
+        # La correction repliée d'un exercice (son résumé est dans la fiche, « corrections ») ne s'imprime pas : aucune
+        # réponse imprimée (module 02). Le livret renvoie à la section de l'exercice, où elle se déplie.
+        corrections = (self.langue.livret.get("corrections") or {}).get(self.langue.code) or ()
+        if texte_brut(titre).strip() in corrections:
+            h2 = el.xpath("ancestor::section[1]//h2[@id]")
+            return Correction(titre, h2[0].get("id") if h2 else None, chaine(h2[0]) if h2 else "")
         blocs = [b for x in el if x is not resume and isinstance(x.tag, str) for b in self.blocs_de_element(x)]
         return Encadre("plus_loin", titre, blocs)
 
@@ -440,6 +498,11 @@ class Lecteur:
         if h is not None:
             corps.remove(h)
         genre = "piege" if ("warning" in c or "danger" in c) else "repere"
+        # Un encadré du site intitulé « Pour aller plus loin » est un approfondissement : le livret lui donne cet
+        # encadré-là, dont le libellé dit déjà le titre.
+        plus_loin = self.langue.L["encadres"]["plus_loin"]
+        if genre == "repere" and texte_brut(titre).strip().lower() == plus_loin.lower():
+            genre, titre = "plus_loin", []
         return Encadre(genre, titre, self.blocs_de(corps))
 
     def _retenir(self, el):
@@ -486,6 +549,8 @@ def texte_visible(page):
                     morceaux.append(texte_brut(contenu))
                     if sous:
                         blocs([sous])
+                for suite in b.suites.values():
+                    blocs(suite)
             elif isinstance(b, Tableau):
                 morceaux.append(texte_brut(b.legende))
                 for rang in b.entetes + b.lignes:

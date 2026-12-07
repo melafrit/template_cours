@@ -53,7 +53,7 @@ recopie depuis le gabarit les fichiers du tableau et ajoute l'entrée du menu da
 |---|---|
 | `outils/generer_polycopie.py` | compose le livret Word, puis le PDF par Word, dans `Polycopie/` (jamais publié) |
 | `outils/polycopie/` | le paquet : sources, libelles, navigateur, lecture, gabarit, ooxml, pictos, images, qr, rendu, pages, word, controles, page |
-| `outils/livret.py` | la fiche du livret, ce que le site ne dit pas : pied de couverture, catégorie, année du copyright, **présentation de l'auteur** (le livret refuse de s'écrire sans elle), cas fictif, adresses à nommer, noms gardant leur minuscule, chapitres du témoin ; mention d'édition (« Deuxième édition »), palette du site si elle n'est pas celle du gabarit, site protégé (QR codes vérifiés dans le dépôt, mentions qui disent où trouver ses identifiants) |
+| `outils/livret.py` | la fiche du livret, ce que le site ne dit pas : pied de couverture, catégorie, année du copyright, droits quand le cours a une licence (`copyright`, `usage`), **présentation de l'auteur** (le livret refuse de s'écrire sans elle), cas fictif, adresses à nommer, noms gardant leur forme d'adresse (`produits`) ou leur minuscule, chapitres du témoin ; résumés des corrections repliées (`corrections`), sections qui commencent une page (`sections_en_page`), parties après les chapitres (`parties`) ; mention d'édition (« Deuxième édition »), palette du site si elle n'est pas celle du gabarit, site protégé (QR codes vérifiés dans le dépôt, mentions qui disent où trouver ses identifiants). Chaque clé nouvelle a une valeur par défaut qui garde le livret d'avant elle |
 | `outils/publier_polycopie.py` | contrôle le PDF, le publie dans `site/livret/` avec la vignette de sa couverture et `livret.json`, puis réécrit la page |
 | `site/polycopie.html` | la page : fragments `livret-couverture`, `livret-fiche`, `livret-auteur`, écrits par `outils/generer_fragments.py` |
 | `site/assets/js/interactions.js` | l'enregistreur : chaque composant RDCX garde sa configuration ; l'adresse `?polycopie=fr` (ou `en`) la dépose dans la page, que Chrome sans interface lit |
@@ -114,17 +114,29 @@ Une question à la fois ; entre parenthèses, le choix retenu sur le cours de r�
 - **Mentions légales** (« © année et nom de l'auteur. Tous droits réservés. » ; usage
   personnel et pédagogique des étudiants autorisé, toute autre reproduction ou diffusion
   soumise à l'accord écrit de l'auteur ; Première édition ; l'année n'apparaît que dans le
-  copyright ; cas d'étude fictif ; marques à leurs propriétaires).
+  copyright ; cas d'étude fictif ; marques à leurs propriétaires). Un cours qui publie son
+  contenu sous une licence (le pied de ses pages) la dit aussi dans le livret, par la fiche
+  (`copyright`, où `{annee}` et `{auteur}` se remplacent, et `usage`) : le livret ne doit
+  pas accorder moins que le site.
 - **Couleur** (la charte du site, **lisible en noir et blanc** : chaque encadré se
   reconnaît à son pictogramme, son libellé et son filet, jamais à la seule couleur).
 - **Contenu** (les chapitres en entier, chacun ouvert par son mini-sommaire ; l'étude de
   cas ; le TP pas à pas **sans sa correction** ; les ressources propres au cours, comme le
   guide de schémas ou le catalogue d'une Boîte à outils, avec une ou deux lignes par fiche,
   sa définition puis à quoi elle sert ; les fiches mémo en pleine page ; bibliographie,
-  glossaire, index).
+  glossaire, index). Les pages qui suivent les chapitres (l'étude de cas, le sujet du TP)
+  se nomment dans la fiche (`parties`) : chacune s'ouvre par une page de partie, au libellé
+  de son badge sur le site, avec un mini-sommaire « DANS CETTE PARTIE ». Le témoin n'en
+  contient aucune.
 - **Réponses** (seulement en ligne : **aucune réponse imprimée** ; chaque série d'exercices
   ou de QCM porte un QR code vers sa correction en ligne ; **jamais** la correction
-  protégée du TP, vers laquelle aucun QR code ne mène).
+  protégée du TP, vers laquelle aucun QR code ne mène). Une correction repliée sur le site
+  (un `<details>`, « Voir la correction ») ne s'imprime pas quand la fiche nomme son résumé
+  (`corrections`, par langue) : le livret écrit une ligne qui invite à chercher d'abord sur
+  papier, et un QR code « CORRIGÉ EN LIGNE » mène à la section de l'exercice. Un résumé
+  oublié dans la fiche ferait imprimer la correction : **le témoin contient un chapitre qui
+  porte un exercice corrigé**, s'il y en a un, pour que la question se pose avant le livret
+  entier.
 - **QR codes** (dans la marge extérieure, à côté du paragraphe qu'ils servent, une courte
   légende dessous ; **aucune adresse imprimée** ; **chaque QR code et sa légende sont aussi
   des liens cliquables** vers la même adresse, dans le PDF et dans le Word, sans changer
@@ -140,7 +152,9 @@ Une question à la fois ; entre parenthèses, le choix retenu sur le cours de r�
   l'auteur (la page du gabarit a tout cela) ; entrée de menu en tête des ressources ; carte
   sur l'accueil, qui mène à la page et non au PDF).
 - **Podcasts**, si le module 03 est actif (un QR code « PODCAST » à l'ouverture de chaque
-  partie, vers l'épisode qui la raconte ; posé une fois les épisodes publiés).
+  partie, vers l'épisode qui la raconte ; posé une fois les épisodes publiés). Sans série de
+  podcasts (`outils/podcasts.py` absent), le mode d'emploi du livret n'annonce aucun QR
+  code « PODCAST ».
 - **Production** (un **témoin** d'abord, validé par l'auteur ; puis le **livret
   français** ; puis l'**anglais**).
 
@@ -163,8 +177,14 @@ Selon le cours, deux décisions de plus :
   `outils/polycopie/` : lecture des
   pages du site (le contenu de `<main>`) en blocs Word (intertitres, paragraphes, listes,
   tableaux, figures, encadrés, activités, capsules, termes du glossaire) ; un lien vers une
-  autre partie du livret devient un renvoi « (p. n) » ; libellés dans les deux langues. Les
-  chiffres viennent des mêmes sources que le site.
+  autre partie du livret devient un renvoi « (p. n) », qui suit une virgule quand il tombe
+  déjà entre parenthèses (« (§ 4, p. 94) ») ; libellés dans les deux langues. Les
+  chiffres viennent des mêmes sources que le site. Le titre d'une carte de notion
+  (`concept-card`) devient un intertitre court ; un encadré titré « Pour aller plus loin »
+  garde ce libellé ; un bloc de code dans un élément de liste s'imprime sous lui, suivi du
+  texte qui le suit ; un tableau de huit colonnes ou plus et de quatre lignes de données au
+  plus se transpose ; une ligne de code plus longue que la colonne fait passer le bloc en
+  corps plus petit, jusqu'à 7 pt.
 - **Word** écrit par python-docx et de l'OOXML : marges en miroir (intérieure 2,2 cm,
   extérieure 5,2 cm, haut 2,2, bas 2,4) ; en-tête : titre du livre (pages paires), titre
   du chapitre (pages impaires, champ `STYLEREF`) ; numéro de page au coin extérieur ;
@@ -175,8 +195,12 @@ Selon le cours, deux décisions de plus :
 - **La marge** : chaque QR code est une zone de texte ancrée sur la ligne de son
   paragraphe (`wp:anchor`, `positionH outsideMargin`, `positionV line`) ; QR codes générés
   par `segno` (correction M, 2,2 cm environ) ; une zone du glossaire porte le terme et sa
-  définition sous le QR code. Après mise en page, Word range la marge page par page : aucun
-  chevauchement, aucun débordement.
+  définition sous le QR code. Après mise en page, Word range la marge page par page, en deux
+  passes (l'une descendante, l'autre remontante sous la limite de la page) : aucun
+  chevauchement, aucun débordement, même à sept zones sur une page. Le rangement glouton
+  ne sert qu'en dernier recours, avec l'avertissement « MARGE TROP PLEINE ». Une section
+  dont la grande figure déborde dans la marge (une synthèse « en un schéma ») peut
+  commencer une page (fiche, `sections_en_page`), pour laisser leur place à ses QR codes.
 - **Les liens** : le QR code porte un `a:hlinkClick` (dans `wp:docPr` et `pic:cNvPr`), sa
   légende un `w:hyperlink`, tous deux vers la même adresse externe ; les fiches mémo,
   remplacées dans le PDF, y reçoivent leurs liens après l'export.
@@ -244,6 +268,17 @@ commit séparé.
   titre de la page lue. Le contrôle l'accepte 90 jours, en le signalant, puis refuse le
   livret jusqu'à une nouvelle lecture. Passer par `--hors-ligne` tairait la vérification
   de toutes les adresses, pas seulement de celle-là.
+- **Le sujet d'un TP et ses adresses locales** : une adresse locale (`localhost`,
+  `127.0.0.1`, `[::1]`, avec ou sans port) reste écrite, car aucun QR code ne l'ouvrirait
+  depuis un téléphone. Un nom de fichier que la règle des adresses prendrait pour un
+  domaine (« demarrer.sh ») se déclare dans la fiche (`produits`).
+- **Chrome sans interface sur un poste chargé** : la lecture des composants fait un second
+  essai, au budget de temps plus long (20 s au lieu de 8 s), avant de déclarer une page
+  illisible.
+- **Les fichiers repris arrivent en CRLF sous Windows** (`core.autocrlf`), comme le reste
+  du cours : une retouche scriptée qui cherche un motif sur plusieurs lignes échoue alors.
+  Elle normalise les fins de ligne avant de chercher, puis rend au fichier les siennes ;
+  rien ne se recopie à la main en LF, qu'un checkout de Git défait.
 
 ---
 
@@ -255,7 +290,10 @@ commit séparé.
   image sous 240 points par pouce.
 - **Chaque QR code décodé dans le PDF** : son adresse absolue, sa réponse ; **chaque QR
   code et sa légende couverts par un lien de même adresse** ; un manifeste JSON des QR
-  codes.
+  codes. **Chaque QR code dans la marge extérieure**, sans en chevaucher un autre
+  (`controles.qr_dans_la_marge`, qui relit le PDF après les pages de garde) : sur une
+  erreur, la chaîne finit sur « Polycopié refusé », le Word et le PDF restant sur le poste
+  pour la relecture.
 - **Rien qui ne doive pas y être** : aucun champ mal calculé, aucune réponse imprimée (pas
   même tête-bêche), aucune date, aucun interdit.
 - **Sur le site** : liens, menus à jour, parité des pages jumelles et `hreflang` si le cours

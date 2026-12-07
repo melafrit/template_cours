@@ -89,11 +89,17 @@ def composants(chemin_page, langue):
     """{identifiant : (sorte, configuration)} des composants que la page monte (voice, reveal, checkpoint, match,
     spotError, branch, hotspots), tels que la page les calcule dans la langue (fr ou en)."""
     url = Path(os.path.abspath(chemin_page)).as_uri() + f"?polycopie={langue}"
-    with tempfile.TemporaryDirectory(prefix="polycopie-chrome-") as profil:
-        r = subprocess.run([chrome()] + COMMUNS + [f"--user-data-dir={profil}", "--virtual-time-budget=8000",
-                                                   "--dump-dom", url],
-                           capture_output=True, timeout=120)
-    dom = r.stdout.decode("utf-8", "replace")
+    # Un poste chargé (un export Word, d'autres Chrome) peut rendre la page avant ses données : un second essai, au
+    # budget de temps plus long, avant de la déclarer illisible.
+    dom = ""
+    for budget in (8000, 20000):
+        with tempfile.TemporaryDirectory(prefix="polycopie-chrome-") as profil:
+            r = subprocess.run([chrome()] + COMMUNS + [f"--user-data-dir={profil}", f"--virtual-time-budget={budget}",
+                                                       "--dump-dom", url],
+                               capture_output=True, timeout=180)
+        dom = r.stdout.decode("utf-8", "replace")
+        if DONNEES.search(dom):
+            break
     m = DONNEES.search(dom)
     if not m:
         if "RDCX." in open(chemin_page, encoding="utf-8").read():

@@ -295,10 +295,11 @@ class Rendu:
             return self.cibles[(base, ancre)]
         return self.cibles.get(base)
 
-    def renvoi_page(self, par, nom, rpr="", entre_parentheses=True):
-        """« (p. 12) » : un champ PAGEREF vers un signet du livret, mis à jour par Word."""
+    def renvoi_page(self, par, nom, rpr="", entre_parentheses=True, apres_virgule=False):
+        """« (p. 12) » : un champ PAGEREF vers un signet du livret, mis à jour par Word. Un renvoi déjà entre
+        parenthèses suit une virgule (apres_virgule) : « (chapitre 2, § 4, p. 30) », jamais « (§ 4 (p. 30)) »."""
         avant, _, apres = self.L["renvoi_page"].partition("{n}")
-        ouvre, ferme = (" (", ")") if entre_parentheses else ("", "")
+        ouvre, ferme = (", ", "") if apres_virgule else (" (", ")") if entre_parentheses else ("", "")
         par._p.append(X.xml(X.run_xml(ouvre + avant, rpr)))
         for r in X.champ_xml(f"PAGEREF {nom} \\h", "?", rpr):
             par._p.append(X.xml(r))
@@ -416,7 +417,8 @@ class Rendu:
                 en_marge[par_seg[k]][2] = par._p[-1]
             if k in renvois:
                 rpr = X.rpr_xml(taille=base.get("taille"), couleur=base.get("couleur"), italique=base.get("italique"))
-                self.renvoi_page(par, renvois[k], rpr)
+                lu = "".join(x.texte for x in segs[:k + 1])
+                self.renvoi_page(par, renvois[k], rpr, apres_virgule=lu.count("(") > lu.count(")"))
         en_marge.extend([url, legende, None] for url, legende in adresses)
         return note, en_marge
 
@@ -557,8 +559,15 @@ class Rendu:
     # ── les blocs ──────────────────────────────────────────────────────────
     def blocs(self, blocs, cont=None):
         cont = cont or self.doc
+        # Une section de la fiche (« sections_en_page » : la synthèse d'un chapitre en un schéma) commence une page.
+        # Sa grande figure déborde dans la marge : en bas d'une page déjà chargée de QR codes, elle ne leur laisse plus
+        # de place, et Word repousse des zones dans le texte.
+        motifs = [m.lower() for m in ((self.langue.livret.get("sections_en_page") or {}).get(self.langue.code) or ())]
         for b in blocs:
-            self.bloc(b, cont)
+            par = self.bloc(b, cont)
+            if (motifs and self.corps(cont) and isinstance(b, H.Titre) and b.niveau == 2 and par is not None
+                    and any(m in H.texte_brut(b.contenu).lower() for m in motifs)):
+                par.paragraph_format.page_break_before = True
 
     def bloc(self, b, cont):
         if isinstance(b, H.Titre):
@@ -581,6 +590,8 @@ class Rendu:
             return self.revision(b)
         if isinstance(b, H.Code):
             return self.code(b, cont)
+        if isinstance(b, H.Correction):
+            return self.correction(b, cont)
         raise TypeError(f"bloc inconnu : {b!r}")
 
     def corps(self, cont):
@@ -604,7 +615,12 @@ class Rendu:
             par.add_run(texte)
         else:
             par = self.nouveau_p(cont, "Poly Intertitre d'encadré")
-            par.add_run(texte)
+            if self.corps(cont):
+                # Un intertitre court du texte (le titre d'une carte de notion, lecture.py) : ses termes du glossaire
+                # entrent dans l'index et le glossaire du témoin, comme ceux d'un paragraphe.
+                self.ecrire(par, b.contenu, liens=False)
+            else:
+                par.add_run(texte)
         if b.ident:
             self.signet(par, b.ident)
         if self.corps(cont):
@@ -628,7 +644,7 @@ class Rendu:
         corps = self.corps(cont)
         if num is None:
             num = self.num.nouvelle_liste_numerotee() if b.ordonnee else self.num.puce
-        for contenu, sous in b.items:
+        for rang, (contenu, sous) in enumerate(b.items):
             par = self.nouveau_p(cont, "Poly Liste" if corps else self.style_texte[-1])
             G.Numerotation.appliquer(par, num, niveau)
             if not corps:
@@ -637,9 +653,30 @@ class Rendu:
             self.poser_marges(par, corps, note, liens)
             if corps:
                 self.dernier_p = par
+            for x in b.suites.get(rang, ()):
+                self.suite_de_liste(x, cont, niveau)
             if sous:
                 self.liste(sous, cont, niveau + 1,
                            num if not sous.ordonnee else self.num.nouvelle_liste_numerotee())
+
+    def suite_de_liste(self, b, cont, niveau):
+        """Un bloc sous un élément de liste (lecture.Lecteur._element : le code à recopier, puis le texte qui le
+        suit), aligné sur le texte de l'élément, sans puce ni numéro : la numérotation de la liste continue après."""
+        corps = self.corps(cont)
+        retrait = 0.5 + 0.5 * niveau           # le retrait du texte d'un élément de ce niveau (gabarit.Numerotation)
+        if isinstance(b, H.Code):
+            self.code(b, cont, retrait + 0.25)
+        elif isinstance(b, H.Paragraphe):
+            par = self.nouveau_p(cont, "Poly Liste" if corps else self.style_texte[-1])
+            par.paragraph_format.left_indent = Cm(retrait)
+            if not corps:
+                par.paragraph_format.space_after = Pt(2)
+            note, liens = self.ecrire(par, b.contenu, noter=corps)
+            self.poser_marges(par, corps, note, liens)
+            if corps:
+                self.dernier_p = par
+        else:
+            self.bloc(b, cont)
 
     # ── tableaux ───────────────────────────────────────────────────────────
     def tableau(self, b, cont):
@@ -648,6 +685,13 @@ class Rendu:
         if not lignes:
             return None
         ncol = max(len(l) for l in lignes)
+        if ncol >= 8 and len(b.entetes) == 1 and 1 <= len(b.lignes) <= 4:
+            # Huit colonnes ou plus ne tiennent pas dans la colonne de texte : chacune tomberait à 1,4 cm et les mots
+            # s'y couperaient lettre à lettre (un registre à dix colonnes). Le tableau se transpose : ses en-têtes font
+            # la première colonne, chaque ligne une colonne.
+            b = transposer(b)
+            lignes = b.entetes + b.lignes
+            ncol = max(len(l) for l in lignes)
         largeurs = largeurs_colonnes(b, ncol, largeur)
         ancre_tableau = None
         if b.legende:
@@ -780,7 +824,7 @@ class Rendu:
         bx.fermer()
         return bx.table
 
-    def code(self, b, cont):
+    def code(self, b, cont, retrait=0.25):
         if re.search(r"https?://|\bwww\.", b.texte):
             return self.code_en_ligne(b, cont)
         par = self.nouveau_p(cont, "Poly Code")
@@ -788,12 +832,37 @@ class Rendu:
         par.paragraph_format.space_after = Pt(8)
         X.trame_paragraphe(par, G.FOND_GRIS)
         X.bordures_paragraphe(par, left=X.filet(sz=12, space=6, color=G.PRIMAIRE))
-        par.paragraph_format.left_indent = Cm(0.25)
-        for k, l in enumerate(b.texte.split("\n")):
+        par.paragraph_format.left_indent = Cm(retrait)
+        lignes = [l.replace("\t", "    ") for l in b.texte.split("\n")]
+        # Une ligne plus longue que la colonne se replierait et perdrait son retrait (un fichier YAML) : le bloc passe
+        # en corps plus petit, jusqu'à 7 pt (Consolas : 0,55 cadratin par caractère).
+        dispo = (self.largeur[-1] - retrait - 0.3) * 72 / 2.54
+        longue = max((len(l) for l in lignes), default=0)
+        taille = 9.0 if longue * 0.55 * 9.0 <= dispo else max(7.0, int(dispo / (longue * 0.55) * 2) / 2)
+        for k, l in enumerate(lignes):
             if k:
                 par.add_run().add_break()
-            par.add_run(l.replace("\t", "    "))
+            r = par.add_run(l)
+            if taille < 9.0:
+                r.font.size = Pt(taille)
         if self.corps(cont):
+            self.dernier_p = par
+        return par
+
+    def correction(self, b, cont):
+        """La correction repliée d'un exercice (lecture.Correction) : une ligne dit qu'elle est en ligne, et le QR code
+        de la marge ouvre la section de l'exercice, où elle se déplie. Aucune réponse ne s'imprime (module 02)."""
+        corps = self.corps(cont)
+        par = self.nouveau_p(cont, "Normal" if corps else self.style_texte[-1])
+        par.paragraph_format.space_before = Pt(4)
+        r = par.add_run(self.typo(self.L["correction_en_ligne"]))
+        r.font.italic = True
+        url = (self.langue.url(self.page.rel) if self.page else self.langue.url("")) + (f"#{b.ancre}" if b.ancre else "")
+        legende = re.sub(r"^\d+\.\s+", "", b.section) or H.texte_brut(b.titre)
+        cible = par if corps else self.cible_marge()
+        if cible is not None:
+            self.marge(cible, url, self.L["marge"]["corrige"], self.typo(legende), "coche")
+        if corps:
             self.dernier_p = par
         return par
 
@@ -1296,6 +1365,18 @@ def papier(consigne, P, tete):
     phrases = re.split(r"(?<=[.!?])\s+", (consigne or "").strip())
     gardees = [p for p in phrases if p and not any(m in p.lower() for m in P["clic"])]
     return " ".join([tete] + gardees)
+
+
+def transposer(b):
+    """Le tableau b, ses colonnes en lignes : la ligne d'en-tête devient la première colonne, en gras, et chaque ligne
+    du tableau une colonne."""
+    entete = b.entetes[0]
+    ncol = max(len(l) for l in b.entetes + b.lignes)
+    lignes = []
+    for j in range(ncol):
+        tete = entete[j] if j < len(entete) else H.Cellule([])
+        lignes.append([H.Cellule(tete.contenu, True)] + [l[j] if j < len(l) else H.Cellule([]) for l in b.lignes])
+    return H.Tableau([], lignes, b.legende)
 
 
 def largeurs_colonnes(b, ncol, largeur):

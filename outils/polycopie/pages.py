@@ -271,26 +271,36 @@ def signet_page(rel):
     return ("poly_page_" + re.sub(r"[^A-Za-z0-9]+", "_", rel.rsplit(".", 1)[0]))[:40]
 
 
-def ouverture(r, page, n):
-    """L'ouverture du chapitre n sur une page de droite : le numéro, le titre, l'accroche, la durée, les objectifs, le
-    mini-sommaire (PAGEREF) ; dans la marge, la page en ligne, sa capsule et l'épisode du podcast du chapitre."""
+def ouverture(r, page, n=None, etiquette=None):
+    """L'ouverture du chapitre n, ou d'une autre partie (etiquette : « Étude de cas », « TP »), sur une page de
+    droite : le numéro ou le libellé, le titre, l'accroche, la durée, les objectifs, le mini-sommaire (PAGEREF) ; dans
+    la marge, la page en ligne, sa capsule et l'épisode du podcast du chapitre. L'ouverture d'une partie vient du cours
+    d'architecture logicielle (pages.ouverture, etiquette)."""
     doc, L, O = r.doc, r.L, r.L["ouverture"]
     G.nouvelle_section(doc, "texte", r.langue, debut="impaire", premiere_page=True)
     r.page, r.chapitre = page, n
     esp = r.nouveau_p(doc, "Poly Espace")
-    esp.paragraph_format.space_after = Pt(46)
+    esp.paragraph_format.space_after = Pt(46 if n is not None else 86)
     pn = r.nouveau_p(doc, "Poly Numéro de chapitre")
     # En capitales dans le texte même (pas la casse de Word, qui ôterait l'accent d'un libellé comme « LES MODÈLES »).
-    _run(pn, L["chapitre"].format(n="").strip().upper() + " ", G.TITRE, 11, G.ACCENT, interlettre=2.2)
-    _run(pn, str(n), G.LEGER, 64, G.PRIMAIRE)
-    pn.paragraph_format.line_spacing = Pt(70)
+    if n is not None:
+        _run(pn, L["chapitre"].format(n="").strip().upper() + " ", G.TITRE, 11, G.ACCENT, interlettre=2.2)
+        _run(pn, str(n), G.LEGER, 64, G.PRIMAIRE)
+        pn.paragraph_format.line_spacing = Pt(70)
+    else:
+        _run(pn, r.typo(etiquette).upper(), G.TITRE, 11, G.ACCENT, interlettre=2.2)
+        pn.paragraph_format.line_spacing = Pt(30)
     pt = r.nouveau_p(doc, "Poly Titre de chapitre")
     pt.add_run(r.typo(page.titre))
     r.signet(pt, None, signet_page(page.rel))
-    entree = L["chapitre_toc"].format(n=n, titre=r.typo(page.titre))
+    if n is not None:
+        entree = L["chapitre_toc"].format(n=n, titre=r.typo(page.titre))
+        legende = r.L["marge"]["chapitre_en_ligne"].format(n=n)
+    else:
+        entree = r.typo(f"{etiquette} · {page.titre}")
+        legende = r.typo(page.titre)
     X.ajouter_champ(pt, f"TC {X.guillemets_champ(entree)} \\l 1", None)
-    r.marge(pt, r.langue.url(page.rel), r.L["marge"]["en_ligne"], r.L["marge"]["chapitre_en_ligne"].format(n=n),
-            "ecran")
+    r.marge(pt, r.langue.url(page.rel), r.L["marge"]["en_ligne"], legende, "ecran")
     r.podcast(pt, page.rel)
     _filet_accent(r, doc, 3.0, avant=4, apres=12, epaisseur=18)
     acc = r.nouveau_p(doc, "Normal")
@@ -321,7 +331,8 @@ def ouverture(r, page, n):
     ps.paragraph_format.space_before = Pt(10)
     ps.paragraph_format.space_after = Pt(6)
     ps._p.append(r.run_picto("liste", G.PRIMAIRE, 0.4, -1.6))
-    _run(ps, NBSP + NBSP + O["sommaire"], couleur=G.PRIMAIRE)
+    _run(ps, NBSP + NBSP + (O["sommaire"] if n is not None else O.get("sommaire_partie", O["sommaire"])),
+         couleur=G.PRIMAIRE)
     entrees, titres = [], dict(page.sections)
     for b in page.blocs:
         if isinstance(b, H.Titre) and b.niveau == 2 and b.ident in titres:

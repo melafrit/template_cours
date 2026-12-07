@@ -7,9 +7,10 @@ activités sur papier. Le reste vient des pages du site, dans leur langue : un i
 garde le libellé de sa page.
 
 Ce qui change d'un cours à l'autre n'est PAS ici, mais dans sa fiche, outils/livret.py : le titre et le sous-titre
-(ceux du cours, par défaut), le pied de la couverture, l'année du copyright, la présentation de l'auteur, la clause
-d'un cas fictif, les adresses à nommer, la mention d'édition, le site protégé. L(langue) assemble les deux. Le texte
-« acces » (mentions) ne sert qu'à un site protégé : il dit où trouver ses identifiants, jamais les identifiants.
+(ceux du cours, par défaut), le pied de la couverture, l'année du copyright, les droits quand le cours a une licence
+(« copyright », « usage »), la présentation de l'auteur, la clause d'un cas fictif, les adresses à nommer, la mention
+d'édition, le site protégé. L(langue) assemble les deux. Le texte « acces » (mentions) ne sert qu'à un site protégé :
+il dit où trouver ses identifiants, jamais les identifiants.
 
 Règles d'écriture : vouvoiement (« you ») ; aucune date hors du copyright ; aucune adresse imprimée sous un QR code ;
 les libellés d'encadré s'écrivent en capitales dans le texte même (« À RETENIR ») : la mise en capitales par Word
@@ -17,6 +18,7 @@ les libellés d'encadré s'écrivent en capitales dans le texte même (« À RET
 provisoires des champs sont ici aussi : le PDF balisé les lit dans la langue du livret.
 """
 import copy
+import os
 
 LIBELLES = {
     "fr": dict(
@@ -96,7 +98,9 @@ LIBELLES = {
         ),
 
         # La page d'ouverture d'un chapitre.
-        ouverture=dict(sommaire="DANS CE CHAPITRE", duree="Durée : {duree}", retenir="À retenir"),
+        # « sommaire_partie » : le mini-sommaire d'une partie ajoutée après les chapitres (fiche, « parties »).
+        ouverture=dict(sommaire="DANS CE CHAPITRE", sommaire_partie="DANS CETTE PARTIE", duree="Durée : {duree}",
+                       retenir="À retenir"),
 
         # La marge : les libellés et les légendes des QR codes (aucune adresse imprimée).
         marge=dict(
@@ -145,6 +149,10 @@ LIBELLES = {
         schema="Schéma",
         tableau="Tableau",
         illustration="Illustration",
+        # La correction repliée d'un exercice (fiche, « corrections ») : elle reste en ligne, car aucune réponse ne
+        # s'imprime (module 02).
+        correction_en_ligne="Cherchez d'abord sur papier. La correction est en ligne, derrière le QR code de la "
+                            "marge.",
         renvoi_page="p.\u00a0{n}",            # « (p. 12) » : un renvoi à une autre partie du livret, insécable
     ),
 
@@ -220,7 +228,8 @@ LIBELLES = {
             intro=("The glossary terms, with the pages where the course uses them; in bold, the page where the "
                    "margin defines each one."),
         ),
-        ouverture=dict(sommaire="IN THIS CHAPTER", duree="Duration: {duree}", retenir="Key takeaways"),
+        ouverture=dict(sommaire="IN THIS CHAPTER", sommaire_partie="IN THIS PART", duree="Duration: {duree}",
+                       retenir="Key takeaways"),
         marge=dict(
             ecouter="LISTEN",
             podcast="PODCAST",
@@ -263,6 +272,7 @@ LIBELLES = {
         schema="Diagram",
         tableau="Table",
         illustration="Illustration",
+        correction_en_ligne="Try on paper first. The answer is online, behind the QR code in the margin.",
         renvoi_page="p.\u00a0{n}",
     ),
 }
@@ -289,7 +299,14 @@ def L(langue, cours=None, livret=None):
     out["categorie"] = choix(livret.get("categorie"))
     out["mots_cles"] = choix(livret.get("mots_cles"), out["titre"])
     out["annee"] = livret.get("annee", "")
-    out["mentions"]["copyright"] = out["mentions"]["copyright"].format(annee=out["annee"], auteur=out["auteur"])
+    # Les droits : la fiche peut dire la licence du cours (« copyright », « usage ») ; à défaut, « Tous droits
+    # réservés ». Un livret qui en dirait moins que la licence du site la contredirait.
+    out["mentions"]["copyright"] = choix(livret.get("copyright"), out["mentions"]["copyright"]).format(
+        annee=out["annee"], auteur=out["auteur"])
+    out["mentions"]["usage"] = choix(livret.get("usage"), out["mentions"]["usage"])
+    # Un cours sans série de podcasts (pas d'outils/podcasts.py) n'en annonce aucun QR code au mode d'emploi.
+    if not os.path.isfile(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "podcasts.py")):
+        out["mode_emploi"]["qr"] = [q for q in out["mode_emploi"]["qr"] if q[0] != "micro"]
     out["mentions"]["fiction"] = choix(livret.get("fiction"))
     out["mentions"]["site_texte"] = choix(livret.get("site_texte"), out["mentions"]["site_texte"])
     out["mentions"]["edition"] = choix(livret.get("edition"), out["mentions"]["edition"])

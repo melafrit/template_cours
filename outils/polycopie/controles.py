@@ -8,7 +8,9 @@
   pdf           le nombre de pages, chaque page en PNG, les planches en vis-à-vis (pages paires à gauche) ;
   images_pdf    la résolution effective des images du PDF ;
   qr_du_pdf     chaque QR code imprimé, relu : l'adresse qu'il porte ;
-  liens_des_qr  chaque QR code imprimé est un lien vers cette adresse, et sa légende aussi.
+  liens_des_qr  chaque QR code imprimé est un lien vers cette adresse, et sa légende aussi ;
+  qr_dans_la_marge
+                chaque QR code reste dans la marge extérieure, sans en chevaucher un autre.
 """
 import os
 import re
@@ -19,6 +21,9 @@ from lxml import etree
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 ADRESSE = re.compile(r"https?://\S+|\bwww\.\S+", re.I)
+# Une adresse locale (127.0.0.1, localhost) désigne le poste de l'étudiant : elle se tape dans son navigateur, et
+# aucun QR code ne l'ouvrirait depuis un téléphone. Elle reste écrite (« Ouvrez http://127.0.0.1:8080 »).
+LOCALE = re.compile(r"https?://(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:/\S*)?$", re.I)
 # Une adresse sans protocole (« exemple.org ») : aucune ne s'imprime non plus.
 DOMAINE = re.compile(r"\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|fr|sh|dev|edu|live|app|eu)\b(?![\w-])")
 
@@ -54,7 +59,8 @@ def regles(chemin, reponses=(), autorises=(), visibles="", produits=()):
     """Les écarts aux règles du livret dans le Word : liste de messages (vide si tout va bien). autorises : les
     débuts d'adresse permis (l'adresse du site, dans les mentions légales) ; visibles : le texte que les pages
     montrent elles-mêmes (lecture.texte_visible), car une phrase du chapitre que la correction d'une activité cite n'est
-    pas une réponse imprimée ; produits : les noms de produits qui ont la forme d'une adresse."""
+    pas une réponse imprimée ; produits : les noms qui ont la forme d'une adresse et restent écrits, un produit
+    (« draw.io ») ou un nom de fichier que la règle prendrait pour un domaine (« demarrer.sh »)."""
     erreurs = []
     paragraphes = textes_docx(chemin)
     tout = _norm(" ".join(t for _, t in paragraphes))
@@ -62,7 +68,7 @@ def regles(chemin, reponses=(), autorises=(), visibles="", produits=()):
     for nom, t in paragraphes:
         permises = []
         for m in ADRESSE.finditer(t):
-            if any(m.group(0).startswith(a) for a in autorises):
+            if any(m.group(0).startswith(a) for a in autorises) or LOCALE.match(m.group(0).rstrip(".,;:!?)»")):
                 permises.append((m.start(), m.end()))
             else:
                 erreurs.append(f"adresse imprimée : « {m.group(0)} »")
@@ -345,3 +351,45 @@ def liens_des_qr(chemin, urls):
                     bilan["liens"]["autres"] += 1
                     bilan["anomalies"].append(f"p. {i} : lien vers {u} sans QR code de même adresse sur la page")
     return bilan
+
+
+def qr_dans_la_marge(chemin, premiere=3, cote_min=1.6, cote_max=2.6):
+    """Les QR codes posés hors de la marge extérieure, relus dans le PDF. Word refuse le chevauchement des zones de la
+    marge (allowOverlap="0") : une zone qu'il ne peut pas poser, il la repousse dans la colonne de texte, par-dessus
+    un titre ou une figure, et rien d'autre ne le signale. À partir de la page premiere (les pages de garde, la
+    couverture et les mentions, portent le QR code du site dans leur texte), toute image carrée de cote_min à
+    cote_max cm de côté est un QR code. La colonne de texte se prend dans gabarit.py, en miroir : la marge extérieure
+    est à droite des pages impaires, à gauche des pages paires. Le QR code du glossaire, dans sa cellule à droite de
+    la première page du glossaire, toujours impaire, reste hors de cette colonne. Rend [message], vide si tout va
+    bien : un QR code qui entre dans la colonne de texte de plus d'un point, ou deux QR codes d'une même page qui se
+    chevauchent."""
+    import fitz
+    from . import gabarit as G
+    pt = 72 / 2.54
+    tol = 1.0                      # un point
+    erreurs = []
+    with fitz.open(chemin) as d:
+        for i, page in enumerate(d, 1):
+            if i < premiere:
+                continue
+            if i % 2:
+                col = (G.INTERIEURE * pt, (G.PAGE_L - G.EXTERIEURE) * pt)
+            else:
+                col = (G.EXTERIEURE * pt, (G.PAGE_L - G.INTERIEURE) * pt)
+            qr = []
+            for info in page.get_image_info():
+                r = fitz.Rect(info["bbox"])
+                if (cote_min * pt <= r.width <= cote_max * pt and cote_min * pt <= r.height <= cote_max * pt
+                        and abs(r.width - r.height) <= tol):
+                    qr.append(r)
+            for r in qr:
+                if r.x0 < col[1] - tol and r.x1 > col[0] + tol:
+                    erreurs.append(f"p. {i} : QR code dans la colonne de texte ({r.x0 / pt:.1f} à {r.x1 / pt:.1f} cm "
+                                   f"du bord gauche, {r.y0 / pt:.1f} cm du haut)")
+            for k, a in enumerate(qr):
+                for b in qr[k + 1:]:
+                    commun = a & b
+                    if not commun.is_empty and commun.width > tol and commun.height > tol:
+                        erreurs.append(f"p. {i} : deux QR codes se chevauchent ({a.y0 / pt:.1f} et {b.y0 / pt:.1f} cm "
+                                       "du haut)")
+    return erreurs

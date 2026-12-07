@@ -20,14 +20,17 @@
 LE TÉMOIN : la page de garde ; les mentions légales ; « À propos de l'auteur » (outils/livret.py, mot pour mot) ;
 « Comment utiliser ce polycopié » ; la table des matières ; l'ouverture des chapitres du témoin (outils/livret.py,
 « temoin ») et ces chapitres ; le glossaire des termes qu'ils emploient ; l'index. LE LIVRET : les mêmes pages
-liminaires, tous les chapitres de course-data.js, le glossaire entier, l'index. La chaîne est la même : seule la
-liste des chapitres change.
+liminaires, tous les chapitres de course-data.js, les parties de la fiche (« parties », aucune par défaut : une
+étude de cas, le sujet d'un TP), le glossaire entier, l'index. La chaîne est la même : seule la liste des pages
+change.
 
 Les étapes : lire les pages (polycopie/lecture.py ; les composants par Chrome sans interface), composer le Word
 (polycopie/pages.py, rendu.py), contrôler les adresses des QR codes et les règles du livret, puis faire mettre à jour
 tous les champs par Word, ranger la marge, enregistrer le Word et exporter le PDF (polycopie/word.py), dont la langue
 est enfin fixée. Dans le PDF, chaque QR code et le texte qui le décrit sont des liens vers l'adresse qu'il porte ; le
-contrôle liens_des_qr le vérifie à chaque génération. Le dossier Polycopie/ n'est jamais publié (hors de site/).
+contrôle liens_des_qr le vérifie à chaque génération. Le contrôle qr_dans_la_marge vérifie que Word a laissé chaque
+QR code dans la marge extérieure, sans en chevaucher un autre : sur une erreur, la chaîne finit sur un refus, le Word
+et le PDF restant sur le poste pour la relecture. Le dossier Polycopie/ n'est jamais publié (hors de site/).
 Repris, en générique et bilingue, du cours d'architecture logicielle.
 """
 import argparse
@@ -72,14 +75,28 @@ def cibles(r, lues):
     r.cibles[langue.url("glossaire.html")] = "poly_page_glossaire"
 
 
-def composer(langue, chapitres, temoin, atelier, registre, journal=print):
-    """Le document Word du livret (ou du témoin) ; rend (document, rendu, pages lues)."""
+def etiquette_de_partie(page):
+    """Le libellé d'une partie hors chapitres : son badge sur le site, sans l'émoji. Le titre de la page perd ce
+    libellé quand il le répète (« Étude de cas · Le nom du cas »), puisque l'ouverture l'imprime déjà au-dessus."""
+    etiquette = re.sub(r"^\W+", "", page.badge or "").strip()
+    if etiquette:
+        m = re.match(rf"{re.escape(etiquette)}\s*·\s*(.+)$", page.titre or "", re.S)
+        if m:
+            page.titre = m.group(1).strip()
+    return etiquette or page.titre
+
+
+def composer(langue, chapitres, temoin, atelier, registre, journal=print, parties=None):
+    """Le document Word du livret (ou du témoin) ; rend (document, rendu, pages lues). Le livret ajoute aux chapitres
+    les parties de la fiche (outils/livret.py, « parties » : une étude de cas, le sujet d'un TP), jamais le témoin."""
     L = langue.L
     doc = G.nouveau_document(langue, L["titre"], L["sujet_temoin"] if temoin else L["sujet"])
     r = rendu.Rendu(doc, langue, atelier, registre)
     r.preparer_pictos()
     lues = {}
-    for num, rel, _titre in chapitres:
+    if parties is None:
+        parties = [] if temoin else list(langue.livret.get("parties") or ())
+    for rel in [c[1] for c in chapitres] + parties:
         lues[rel] = lecture.lire_page(langue, rel)
         journal(f"lu : {rel}, {len(lues[rel].blocs)} blocs, {len(lues[rel].sections)} sections, "
                 f"{len(lues[rel].activites)} composants")
@@ -91,6 +108,10 @@ def composer(langue, chapitres, temoin, atelier, registre, journal=print):
     pages.table_des_matieres(r)
     for num, rel, _titre in chapitres:
         pages.ouverture(r, lues[rel], num)
+        r.blocs(lues[rel].blocs)
+        r.page = None
+    for rel in parties:
+        pages.ouverture(r, lues[rel], etiquette=etiquette_de_partie(lues[rel]))
         r.blocs(lues[rel].blocs)
         r.page = None
     entrees = langue.glossaire()
@@ -187,6 +208,7 @@ def main():
     if ecarts:
         raise SystemExit("Polycopié refusé : le texte enfreint une règle du livret.")
 
+    hors_marge = []
     if not args.sans_pdf:
         from polycopie import word
         compte = word.exporter(docx, pdf, args.verrou, largeur_texte_cm=G.TEXTE)
@@ -218,9 +240,18 @@ def main():
               f"{len(liens['anomalies'])} anomalie(s)")
         for x in liens["anomalies"]:
             print("  ✗", x)
+        # Où Word a posé les QR codes : un QR code dans la colonne de texte, ou sur un autre, est un défaut d'impression
+        # que les autres contrôles ne voient pas. Le livret est refusé, après tous les contrôles.
+        hors_marge = C.qr_dans_la_marge(pdf)
+        print(f"QR codes dans la marge : {len(hors_marge)} erreur(s)")
+        for x in hors_marge:
+            print("  ✗", x)
         if apercus:
             print(f"aperçus : {len(apercus)} pages en PNG dans {args.apercus}")
     print(f"fait en {time.time() - debut:.0f} s")
+    if hors_marge:
+        raise SystemExit("Polycopié refusé : un QR code sort de la marge extérieure ou en chevauche un autre ; le Word "
+                         "et le PDF restent sur le poste pour la relecture.")
 
 
 if __name__ == "__main__":

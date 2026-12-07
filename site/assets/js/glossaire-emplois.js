@@ -52,6 +52,13 @@ window.GLOSSARY_EMPLOIS = {
     "section": ""
    },
    {
+    "a": "ch1-s3",
+    "n": 2,
+    "p": "chapitres/01-cadrage.html",
+    "page": "الفصل 1: تأطير المقرّر",
+    "section": "3. أهداف يمكن التحقّق منها"
+   },
+   {
     "a": "ch1-s7",
     "n": 1,
     "p": "chapitres/01-cadrage.html",
@@ -310,6 +317,13 @@ window.GLOSSARY_EMPLOIS = {
     "section": "2. Who is learning, exactly?"
    },
    {
+    "a": "ch1-s3",
+    "n": 1,
+    "p": "chapitres/01-cadrage.html",
+    "page": "Chapter 1: Scoping your course",
+    "section": "3. Objectives you can verify"
+   },
+   {
     "a": "ch2-s3",
     "n": 1,
     "p": "chapitres/02-structurer.html",
@@ -352,6 +366,13 @@ window.GLOSSARY_EMPLOIS = {
     "p": "chapitres/01-cadrage.html",
     "page": "Chapter 1: Scoping your course",
     "section": ""
+   },
+   {
+    "a": "ch1-s3",
+    "n": 2,
+    "p": "chapitres/01-cadrage.html",
+    "page": "Chapter 1: Scoping your course",
+    "section": "3. Objectives you can verify"
    },
    {
     "a": "",
@@ -640,6 +661,13 @@ window.GLOSSARY_EMPLOIS = {
     "section": "2. Qui apprend, exactement ?"
    },
    {
+    "a": "ch1-s3",
+    "n": 1,
+    "p": "chapitres/01-cadrage.html",
+    "page": "Chapitre 1 : Cadrer son cours",
+    "section": "3. Des objectifs qu'on peut vérifier"
+   },
+   {
     "a": "ch2-s3",
     "n": 1,
     "p": "chapitres/02-structurer.html",
@@ -689,6 +717,13 @@ window.GLOSSARY_EMPLOIS = {
     "p": "chapitres/01-cadrage.html",
     "page": "Chapitre 1 : Cadrer son cours",
     "section": "2. Qui apprend, exactement ?"
+   },
+   {
+    "a": "ch1-s3",
+    "n": 2,
+    "p": "chapitres/01-cadrage.html",
+    "page": "Chapitre 1 : Cadrer son cours",
+    "section": "3. Des objectifs qu'on peut vérifier"
    },
    {
     "a": "",
