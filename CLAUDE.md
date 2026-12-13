@@ -468,7 +468,7 @@ Douze contrôles, à lancer souvent. Ils attrapent ce que l'œil ne voit pas.
 
 ```bash
 python3 outils/verifier_i18n.py       # clés dépareillées, blocs data-tr déséquilibrés
-python3 outils/verifier_contraste.py  # palettes lisibles en clair ET en sombre, bandeau de l'accueil compris
+python3 outils/verifier_contraste.py  # palettes lisibles en clair ET en sombre, bandeau de l'accueil et titres d'encadrés compris
 python3 outils/verifier_liens.py      # href, src et renvois « Pour approfondir » qui ne mènent nulle part
 python3 outils/generer_nav_sections.py --essai  # le menu suit-il les <h2 id> des chapitres ?
 python3 outils/verifier_interdits.py  # aucun interdit du cours hors de sa place (outils/interdits.py)

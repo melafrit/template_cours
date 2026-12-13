@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Vérifie le contraste des palettes de site/assets/css/palettes.css.
+"""Vérifie le contraste des palettes de site/assets/css/palettes.css et des titres d'encadrés.
 
     python3 outils/verifier_contraste.py
 
@@ -21,8 +21,16 @@ dégradé, et contre ces arrêts sous le voile blanc des cartes (8 %) et de la
 pastille (10 %). L'accent d'une filière, pensé pour un fond clair, y tombait à
 1,56 pour 1 sur l'accueil d'avant-projet.
 
-À lancer après toute modification de palettes.css, et avant de livrer une
-palette nouvelle. Sort en code 1 si un couple échoue : utilisable en CI.
+Le titre d'un encadré (.callout.info h4…) a sa propre teinte dans les deux
+thèmes, --text-info, --text-success, --text-warning, --text-error et
+--text-legal (main.css). Chacune se mesure sur le fond de son encadré, une
+teinte rgba posée sur chaque surface du site, dégradés compris, au seuil du
+texte normal. Écrit dans la couleur de l'encadré, le titre « astuce » tombait à
+3,2 pour 1 en thème clair, et le repère juridique à 1,9 en thème sombre.
+
+À lancer après toute modification de palettes.css ou des couleurs de main.css,
+et avant de livrer une palette nouvelle. Sort en code 1 si un couple échoue :
+utilisable en CI.
 """
 
 import io
@@ -124,6 +132,54 @@ def melange(avant, alpha, fond):
     return "#%02x%02x%02x" % tuple(int(round(alpha * a[i] + (1 - alpha) * f[i])) for i in range(3))
 
 
+# Les encadrés : (classe, teinte). Le titre s'écrit en --text-<teinte> sur --<teinte>-bg, une teinte rgba posée
+# sur la surface où l'encadré se trouve : on retient la pire de ces surfaces.
+ENCADRES = [("info", "info"), ("tip", "success"), ("warning", "warning"), ("danger", "error"), ("legal", "legal")]
+SURFACES = ["--bg-root", "--bg-page", "--bg-card", "--bg-card-alt", "--bg-quiz", "--bg-example", "--bg-podcast"]
+
+
+def suivre(v, nom):
+    """La valeur de la variable nom, en suivant les var(--autre)."""
+    valeur = v.get(nom, "")
+    for _ in range(4):
+        r = re.fullmatch(r"var\((--[\w-]+)\)", valeur.strip())
+        if not r:
+            break
+        valeur = v.get(r.group(1), "")
+    return valeur.strip()
+
+
+def teinte_rgba(valeur):
+    """(couleur, opacité) d'une valeur #rrggbb ou rgba(r, g, b, a), ou None."""
+    if valeur.startswith("#"):
+        return valeur, 1.0
+    m = re.fullmatch(r"rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)", valeur)
+    if not m:
+        return None
+    r, g, b, a = m.groups()
+    return "#%02x%02x%02x" % (int(r), int(g), int(b)), float(a)
+
+
+def encadres(clair, sombre):
+    """[(thème, libellé, rapport, seuil)] des titres d'encadrés, sur la pire surface de chaque thème."""
+    fusion = dict(clair)
+    fusion.update(sombre)
+    out = []
+    for theme, v in (("clair", clair), ("sombre", fusion)):
+        for classe, teinte in ENCADRES:
+            libelle = "titre de l'encadré %s" % classe
+            texte = suivre(v, "--text-" + teinte)
+            fond = teinte_rgba(suivre(v, "--%s-bg" % teinte))
+            surfaces = [c for s in SURFACES
+                        for c in re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", suivre(v, s))]
+            if not texte.startswith("#") or not fond or not surfaces:
+                out.append((theme, libelle + " (variable absente)", 0.0, 4.5))
+                continue
+            rapport = min(contraste(texte, melange(fond[0], fond[1], s)) for s in surfaces)
+            out.append((theme, libelle, rapport, 4.5))
+    return out
+
+
 def bandeau(v):
     """[(libellé, rapport, seuil)] du bandeau de l'accueil, d'après les --hero-* du bloc clair de la palette."""
     arrets = [v.get("--hero-1"), v.get("--hero-2"), v.get("--hero-3")]
@@ -178,15 +234,24 @@ def main():
                 echecs.append((nom, "bandeau", libelle, r, seuil))
             print("  %-7s %-38s %5.2f:1  (min %.1f)  %s" % ("bandeau", libelle, r, seuil, "ok" if ok else "ECHEC"))
 
+    print("\nencadrés\n--------")
+    for theme, libelle, r, seuil in encadres(clair, sombre):
+        ok = r >= seuil
+        if not ok:
+            echecs.append(("encadrés", theme, libelle, r, seuil))
+        print("  %-7s %-38s %5.2f:1  (min %.1f)  %s" % (theme, libelle, r, seuil, "ok" if ok else "ECHEC"))
+
     print("\nBilan\n-----")
     if echecs:
         print("  %d couple(s) sous le seuil :" % len(echecs))
         for nom, theme, libelle, r, seuil in echecs:
             print("    %-10s %-7s %-38s %.2f < %.1f" % (nom, theme, libelle, r, seuil))
-        print("\n  Corrigez palettes.css : assombrir la couleur en thème clair,")
-        print("  l'éclaircir en thème sombre. Puis relancez.")
+        print("\n  Corrigez palettes.css, ou les --text-* de main.css pour un titre")
+        print("  d'encadré : assombrir la couleur en thème clair, l'éclaircir en")
+        print("  thème sombre. Puis relancez.")
         return 1
     print("  %d palettes, toutes conformes en clair et en sombre." % len(pals))
+    print("  Les titres des %d encadrés, conformes en clair et en sombre." % len(ENCADRES))
     return 0
 
 

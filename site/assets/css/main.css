@@ -33,6 +33,16 @@
   --legal: #6b4fa0;            /* repère "texte de loi" */
   --legal-bg: rgba(107, 79, 160, 0.08);
 
+  /* --- Titres des encadrés --- */
+  /* La teinte de l'encadré, assombrie juste assez pour atteindre 5 pour 1 sur son fond, quelle que soit la surface
+     où il se pose. À sa teinte d'origine, le titre « astuce » tombait à 3,2 et le titre « attention » à 2,4.
+     outils/verifier_contraste.py les mesure dans les deux thèmes. */
+  --text-info: #285e87;
+  --text-success: #236b44;
+  --text-warning: #79531a;
+  --text-error: #a33025;
+  --text-legal: #6b4fa0;
+
   /* --- Surfaces (clair) --- */
   --bg-root: #f5f7fa;
   --bg-page: #ffffff;
@@ -154,6 +164,13 @@
   --warning-bg: rgba(201, 138, 43, 0.18);
   --info-bg: rgba(47, 111, 159, 0.16);
   --legal-bg: rgba(140, 115, 200, 0.18);
+
+  /* Titres des encadrés, éclaircis pour le fond sombre, où la teinte du thème clair tombait de 1,9 à 4,1. */
+  --text-info: #82a9c5;
+  --text-success: #6db18c;
+  --text-warning: #d4a155;
+  --text-error: #d98880;
+  --text-legal: #ae9ecb;
 }
 
 /* ----------------------------------------------------------------

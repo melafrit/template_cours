@@ -65,11 +65,13 @@ mark { background: var(--accent-glow); color: var(--text-primary); padding: 1px 
 .callout.warning { background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
 .callout.danger  { background: var(--error-bg);   border-color: color-mix(in srgb, var(--error) 30%, transparent); }
 .callout.legal   { background: var(--legal-bg);   border-color: color-mix(in srgb, var(--legal) 30%, transparent); }
-.callout.info h4    { color: var(--info); }
-.callout.tip h4     { color: var(--success); }
-.callout.warning h4 { color: var(--warning); }
-.callout.danger h4  { color: var(--error); }
-.callout.legal h4   { color: var(--legal); }
+/* Le titre a sa propre teinte (--text-*, main.css). La couleur de l'encadré suffit à sa bordure, mais pas à un
+   texte posé sur son fond, surtout en thème sombre. */
+.callout.info h4    { color: var(--text-info); }
+.callout.tip h4     { color: var(--text-success); }
+.callout.warning h4 { color: var(--text-warning); }
+.callout.danger h4  { color: var(--text-error); }
+.callout.legal h4   { color: var(--text-legal); }
 
 /* ----------------------------------------------------------------
    Repère "Article de loi / texte" (spécifique cours juridique)

@@ -475,6 +475,8 @@ Variables principales (extraits réels) :
 ```
 Pour **rebrander** : modifiez `--primary`, `--accent` et les `--bg-*`/`--text-*` dans **les deux** blocs. Pour changer les polices : modifiez `--font-display`/`--font-body`, déposez les fichiers woff2 de la nouvelle police dans `site/assets/fonts/` avec sa licence, et déclarez-les dans `site/assets/css/fonts.css` (voir §5).
 
+Les encadrés de `components.css` (`.callout.info`, `tip`, `warning`, `danger`, `legal`) tirent leur bordure de `--info`, `--success`, `--warning`, `--error` et `--legal`, et leur fond de `--info-bg`, `--success-bg`, `--warning-bg`, `--error-bg` et `--legal-bg`. Leur titre a sa propre teinte, `--text-info`, `--text-success`, `--text-warning`, `--text-error` et `--text-legal`, assombrie en thème clair et éclaircie en sombre juste assez pour atteindre 5 pour 1 sur le fond de l'encadré. Qui change la couleur d'un encadré change aussi celle de son titre, dans les deux blocs, puis relance `outils/verifier_contraste.py`, qui mesure chaque titre sur chaque surface du site.
+
 > **À ne pas redéfinir à la légère :** `--fs-scale` (piloté par le panneau ♿ : `html { font-size: calc(100% * var(--fs-scale,1)); }`) et la surcharge `html.a11y-dys` (police Atkinson Hyperlegible + interlignes). Ces deux mécanismes assurent l'accessibilité ; gardez-les fonctionnels.
 
 ---
