@@ -281,7 +281,9 @@ défaut de l'outil.
   publie à sa place. Le déployeur n'en envoie aucun, sa purge retire ceux
   qu'un envoi plus ancien a laissés, et `verifier_liens.py` signale tout lien
   vers un `.docx`. La règle ne dit rien de Git : le Word de chaque livret
-  complet est versionné (module 02), le cahier de texte ne l'est jamais.
+  complet est versionné (module 02), comme le cahier de texte sans
+  identifiants et le classeur d'import (module 07) ; la version du cahier à
+  identifiants, jamais.
 - Une zone protégée ne reçoit son contenu qu'après sa protection
   (`deploiement/proteger_zones.py`).
 - Toute mise en ligne commence par un **essai à blanc** (`--essai`). La sortie
@@ -383,8 +385,8 @@ prochaine régénération.
 | `site/assets/js/nav-sections.js` | `outils/generer_nav_sections.py` | les titres `<h2 id>` des chapitres (l'anglais, de leurs jumelles en site miroir) |
 | `site/assets/js/langues-data.js` | `outils/generer_langues.py` | les dossiers de langue de `site/` (`en/`, `ar/`…), en site miroir |
 | le contenu entre `<!-- FRAGMENT:nom -->` et `<!-- /FRAGMENT:nom -->` | `outils/generer_fragments.py` | `outils/referentiel.py`, `course-data.js`, `outils/podcasts.py` (la série de podcasts), `outils/livret.py` et `site/livret/livret.json` (la page du polycopié), `outils/accueil.py` (la pastille, les boutons et les cartes de chapitre de l'accueil, les cartes des ressources du sommaire, d'après `COURSE.resources`), `outils/seances.py` (le programme, les échéances et la durée du cours, par `outils/programme.py` ; les blocs, modules et pages d'épreuves des filières, `FILIERES`, que l'accueil affiche) |
-| `docs/Cahier_de_texte*.txt` et `.docx` (jamais versionnés) | `outils/generer_cahier_de_texte.py` | `outils/seances.py`, `outils/sessions.py`, les pages des chapitres |
-| `docs/Import_Livrables_*.xlsx` et ses réglages (jamais versionnés) | `outils/generer_classeur_livrables.py` | `outils/seances.py`, `outils/sessions.py`, le cahier de texte, `deploiement/destination.json` (les liens) |
+| `docs/Cahier_de_texte.txt` et `.docx` (versionnés ; la version à identifiants, jamais) | `outils/generer_cahier_de_texte.py` | `outils/seances.py`, `outils/sessions.py`, les pages des chapitres |
+| `docs/Import_Livrables_*.xlsx` et ses réglages (versionnés) | `outils/generer_classeur_livrables.py` | `outils/seances.py`, `outils/sessions.py`, le cahier de texte, `deploiement/destination.json` (les liens) |
 | `site/assets/js/glossaire-emplois.js` | `outils/glossaire_emplois.py` | les termes de `glossaire-data.js` et les pages qui les emploient |
 | `site/assets/css/filieres.css` | `outils/generer_filieres.py` | les filières de `course-data.js` (`COURSE.filieres`) |
 | `site/assets/js/media-data.js` | `outils/generer_medias.py` | les médias déposés dans `site/assets/media/` et `site/assets/polycopies/` |

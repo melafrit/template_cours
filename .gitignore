@@ -70,15 +70,14 @@ deploiement/manifeste.json
 # Empreinte du serveur SFTP, retenue au premier contact : propre a chaque poste.
 deploiement/known_hosts
 
-# Cahier de texte : le fichier d'acces porte les identifiants du site de cours.
-# Le document produit les porte aussi : ni l'un ni l'autre n'entre au depot.
+# Cahier de texte : le fichier d'acces porte les identifiants du site de cours, et la version du cahier qui les
+# reprend aussi (Word et texte). Ni l'un ni l'autre n'entre au depot.
 docs/acces.json
-docs/Cahier_de_texte*.docx
-# Sa version texte (outils/generer_cahier_de_texte.py), sans et avec identifiants : produite, jamais versionnée.
-docs/Cahier_de_texte*.txt
-# Le classeur d'import de l'application Livrables et ses réglages (outils/generer_classeur_livrables.py) :
-# produits, jamais versionnés.
-docs/Import_Livrables*
+docs/Cahier_de_texte_avec_identifiants*
+# Le cahier de texte sans identifiants (docs/Cahier_de_texte.txt et .docx), le classeur d'import de l'application
+# Livrables et ses réglages (docs/Import_Livrables_<session>.xlsx et _reglages.txt) sont versionnés, pour que
+# l'auteur les retrouve sur chacun de ses postes. Ils se régénèrent par outils/generer_cahier_de_texte.py et
+# outils/generer_classeur_livrables.py, et se commitent après.
 
 # Comptes des zones protegees (correction de TP…) : mots de passe en clair.
 # Dans un depot de cours PRIVE, l'auteur peut decider de le versionner ; dans

@@ -310,11 +310,12 @@ livrables dans l'application Livrables (`docs/GUIDE.md`, section 3 ter).
       exactement comme dans l'application, la promotion au format « Année › Promotion »
 - [ ] Le programme et les échéances de l'accueil suivent `seances.py`
       (`python3 outils/generer_fragments.py --essai` n'a rien à faire)
-- [ ] Le cahier de texte est produit et relu (`python3 outils/generer_cahier_de_texte.py`) ;
-      la version avec identifiants ne quitte pas le poste 🔴
+- [ ] Le cahier de texte est produit, relu et commité
+      (`python3 outils/generer_cahier_de_texte.py`) ; la version avec identifiants ne
+      quitte pas le poste 🔴
 - [ ] Un classeur Livrables par promotion
       (`python3 outils/generer_classeur_livrables.py --session <nom>`), produit sans
-      écart, et son fichier de réglages relu
+      écart, son fichier de réglages relu, et les deux commités
 - [ ] L'auteur a importé chaque classeur et relu l'aperçu (des créations au premier
       import, des mises à jour ensuite), puis fait les réglages à la main
 - [ ] Les épreuves de chaque filière (`FILIERES`) : adresse ouverte avant d'être

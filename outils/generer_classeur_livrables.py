@@ -15,7 +15,7 @@ c'est la voie à suivre quand l'auteur n'a pas accès à Yparéo (décision du 2
 Un classeur par session, donc par promotion : deux matières nouvelles dans un même fichier se prenaient pour des
 doublons (constaté le 27 septembre 2026 dans le cours CDWFS/ASRC). Les liens viennent du site publié
 (deploiement/destination.json) : sans adresse connue, les ressources et les liens de consignes restent vides plutôt
-qu'inventés. Sorties, jamais versionnées :
+qu'inventés. Les sorties sont versionnées, pour que l'auteur les retrouve sur chacun de ses postes :
 
     docs/Import_Livrables_<session>.xlsx             le classeur
     docs/Import_Livrables_<session>_reglages.txt     ce que l'import ne porte pas : les réglages à faire à la main

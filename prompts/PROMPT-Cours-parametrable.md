@@ -405,7 +405,9 @@ ce template, sauf avis contraire de sa part dans les PARAMÈTRES.
   échéances de l'accueil, du cahier de texte et du classeur Livrables. Les dates réelles ne
   vivent que dans outils/sessions.py, une session par promotion (22 novembre 2026).
 - Le cahier de texte sort avec et sans les identifiants du site ; celui qui les porte ne
-  quitte jamais le poste (22 novembre 2026).
+  quitte jamais le poste (22 novembre 2026). Celui qui ne les porte pas se versionne, comme
+  le classeur d'import Livrables, pour que l'auteur les retrouve sur chacun de ses postes
+  (7 décembre 2026).
 - Les versions de travail sont obligatoires et non notées. Dans l'application, on ne leur
   saisit aucune note, et on ne coche jamais « Livrable bonus, facultatif » (22 novembre
   2026).

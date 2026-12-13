@@ -332,7 +332,7 @@ une notion difficile vaut mieux qu'un `branch` plaqué là où rien ne se décid
 
 **Les contrôles.** `python3 outils/seances.py` vérifie le programme (chaque chapitre placé une fois, chaque échéance après sa séance, des grilles qui totalisent la note maximale) et `FILIERES`. `python3 outils/sessions.py` vérifie les dates : une par jour du programme, un jour ouvré, dans l'ordre. Les deux générateurs ont un `--essai` qui signale un document périmé, sans rien écrire.
 
-**Le cahier de texte.** Un bloc par séance, « CONTENU DE LA SÉANCE » puis « TRAVAIL À FAIRE ». La version sans identifiants sort toujours. Celle qui porte les identifiants du site sort quand `docs/acces.json` existe, et ne quitte jamais le poste. Sans accès à Yparéo, le même texte part dans l'application Livrables, colonne Contenu de la feuille Séances.
+**Le cahier de texte.** Un bloc par séance, « CONTENU DE LA SÉANCE » puis « TRAVAIL À FAIRE ». La version sans identifiants sort toujours et se versionne, comme le classeur Livrables, pour que l'auteur la retrouve sur chacun de ses postes. Celle qui porte les identifiants du site sort quand `docs/acces.json` existe, et ne quitte jamais le poste. Sans accès à Yparéo, le même texte part dans l'application Livrables, colonne Contenu de la feuille Séances.
 
 **Le classeur Livrables.** Un classeur par promotion, car deux matières nouvelles dans un même fichier se prennent pour des doublons. Les liens viennent du site publié ; sans adresse connue, ils restent vides. À côté du classeur, `docs/Import_Livrables_<session>_reglages.txt` liste ce que l'import ne porte pas :
 

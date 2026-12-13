@@ -123,7 +123,7 @@
       'livret, audio, registre), commite à son seul nom et pousse sur le dépôt privé, sans attendre la fin de la ' +
       'série, et dis que c\'est poussé. C\'est un accord durable de l\'auteur, qui remplace pour ce dépôt privé la ' +
       'question avant chaque commit et chaque push. Ce que Git exclut exprès (cahiers de texte avec identifiants, ' +
-      'imports Livrables, témoins audio) n\'y va jamais : envoie-le à l\'auteur à chaque régénération.' },
+      'témoins audio) n\'y va jamais : envoie-le à l\'auteur à chaque régénération.' },
     { cle: 'mise_en_ligne', module: 'deploiement', texte: 'Après chaque étape publiable, mets en ligne sans ' +
       'redemander. C\'est un accord durable de l\'auteur, qui remplace la question avant chaque mise en ligne ; ' +
       'l\'essai à blanc, sa comparaison avec git, le nouvel essai à zéro et le contrôle en ligne restent ' +

@@ -13,11 +13,12 @@ Yparéo, le même texte part dans l'application Livrables : la feuille Séances 
 (colonne Contenu), par texte_seance().
 
 « Avec ou sans accès » (décision de l'auteur du 22 novembre 2026) : les deux. La version sans identifiants sort
-toujours ; celle qui porte les identifiants du site sort aussi quand docs/acces.json existe (jamais lu à l'écran,
-jamais versionné), dans un fichier que le .gitignore et le .rgignore écartent :
+toujours ; elle est versionnée, pour que l'auteur la retrouve sur chacun de ses postes. Celle qui porte les
+identifiants du site sort aussi quand docs/acces.json existe (jamais lu à l'écran, jamais versionné), dans un
+fichier que le .gitignore et le .rgignore écartent :
 
-    docs/Cahier_de_texte.txt, .docx                              sans identifiants
-    docs/Cahier_de_texte_avec_identifiants.txt, .docx            avec, si docs/acces.json existe
+    docs/Cahier_de_texte.txt, .docx                              sans identifiants, versionnée
+    docs/Cahier_de_texte_avec_identifiants.txt, .docx            avec, si docs/acces.json existe ; jamais versionnée
 
 Le texte est en UTF-8, en fins de ligne Windows (le Bloc-notes et le copier-coller dans Yparéo), avec les espaces
 insécables du français ; ni tiret cadratin ni date dans le contenu du site, les dates ne vivant qu'ici. Un fichier

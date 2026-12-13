@@ -30,8 +30,9 @@
   2026) : la version sans identifiants sort toujours, `docs/Cahier_de_texte.*` ; celle qui
   porte les identifiants du site sort aussi quand `docs/acces.json` existe,
   `docs/Cahier_de_texte_avec_identifiants.*`, que le `.gitignore` et le `.rgignore`
-  écartent. Sans accès à Yparéo, le même texte part dans l'application Livrables (feuille
-  Séances, colonne Contenu). `--essai` signale un cahier périmé.
+  écartent. La version sans identifiants est versionnée, pour que l'auteur la retrouve sur
+  chacun de ses postes. Sans accès à Yparéo, le même texte part dans l'application
+  Livrables (feuille Séances, colonne Contenu). `--essai` signale un cahier périmé.
 - [si une filière prépare l'épreuve d'un bloc] **La pastille et les boutons des épreuves**
   de l'accueil : `FILIERES` de `outils/seances.py` déclare pour chaque filière son bloc,
   son module et la page de ses épreuves ; l'accueil ajoute à sa pastille « EADL, Bloc 1,
@@ -46,7 +47,9 @@
   description de la matière et les ressources viennent de `outils/seances.py` ; la colonne
   Contenu reprend le cahier de texte ; les liens viennent de `deploiement/destination.json`
   et restent vides, jamais inventés, tant que l'adresse du site n'y est pas. `--essai`
-  signale un classeur périmé. Ni le classeur ni ses réglages ne sont versionnés.
+  signale un classeur périmé. Le classeur et ses réglages sont versionnés, comme le cahier
+  sans identifiants, et se commitent après chaque régénération ; `.gitattributes` garde aux
+  deux fichiers texte leurs fins de ligne Windows sur chaque poste.
 
 ---
 
