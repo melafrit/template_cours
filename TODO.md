@@ -1,7 +1,7 @@
 # Registre des travaux — template_cours
 
 > Fichier de suivi du gabarit. **À lire en premier** à la reprise du travail ; « ce qui reste à faire » se répond à
-> partir de lui. Dernière mise à jour : **2026-12-07**
+> partir de lui. Dernière mise à jour : **2026-12-13**
 >
 > Ce qui a été fait, session par session et avec ses commits : [`JOURNAL.md`](JOURNAL.md). Ni ce registre ni le
 > journal ne partent dans un cours créé (`nouveau_cours.py` ne recopie de la racine que ce que liste `COPIER`) ; un
@@ -148,6 +148,11 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 13 décembre · le titre des encadrés, lisible dans les deux thèmes
+> Q104 et Q105 du registre d'un cours : le titre d'un encadré a sa propre teinte dans chaque thème (`--text-info`
+> et ses quatre voisines, `main.css`), à 5 pour 1 au moins sur le fond de l'encadré, et `verifier_contraste.py` la
+> mesure sur chaque surface du site (`4b8b322`). Les autres défauts de contraste attendent l'auteur (« Ouvert »,
+> ci-dessous).
 > ### 🆕 7 décembre · le polycopié d'un cours, neuf points reportés
 > Le registre d'un cours (Q100, Q101, Q103 et les points « polycopié » de son § 4) : la chaîne du livret ajoute les
 > parties après les chapitres (`parties`), n'imprime plus une correction repliée (`corrections`, un QR code
@@ -501,9 +506,9 @@ l'accord de l'auteur :
   module 10 distingue désormais les deux familles de figures). Il attend le cadrage des figures du cours qui l'a
   demandé (report du 6 décembre, `662f397`).
 - **Le contraste des éléments du gabarit**, mesuré au navigateur sous le seuil AA dans les deux thèmes : le menu
-  latéral, le pied de page, les boutons des cartes de révision, les titres des encadrés « astuce », « info » et
-  « attention », les libellés « Précédent » et « Suivant », les libellés discrets des composants.
-  `verifier_contraste.py` ne mesure que les palettes.
+  latéral, le pied de page, les boutons des cartes de révision, les libellés « Précédent » et « Suivant », les
+  libellés discrets des composants. Les titres des encadrés sont corrigés le 13 décembre (`4b8b322`, Q104 et Q105
+  d'un cours), et `verifier_contraste.py` les mesure avec les palettes et le bandeau ; le reste attend l'auteur.
 - **Les pages hors menu qui arrivent dans chaque cours** : `chapitres/_modele.html`, `activites.html`,
   `polycopies.html` (qui demande des PDF absents, en 404) et `QCM/` (sans espaces insécables) ; leur sort se tranche
   à la création. Réponse d'un cours (Q53, 6 décembre) : les pages de démonstration qu'il n'a pas choisies
@@ -762,6 +767,10 @@ anglais, rendue `<span lang="fr">` (`qcm/qcm_commun.py`).
   ni `parties`, ni `corrections`, ni `copyright` et `usage`, ni le contrôle de la marge. Une correction repliée de
   ses pages s'y imprime. La chaîne se recopie depuis le gabarit (module 02, section 8), sa fiche gardée et
   complétée, avec l'accord de l'auteur. Le cours dont vient le report a déjà ces retouches dans la sienne.
+- **Tout cours créé avant le 13 décembre** (`4b8b322`) écrit le titre de ses encadrés dans leur couleur, sous
+  4,5 pour 1 sur leur fond, sauf le repère juridique en thème clair. Les trois retouches (`main.css`,
+  `components.css`, `outils/verifier_contraste.py`) s'y reportent à la main, avec l'accord de l'auteur. Le cours
+  dont vient le report les a déjà.
 - **Tout cours créé avant le report de Q102** (`aa32599`) garde « Un `.docx` reste sur le poste » dans son
   `CLAUDE.md`, sans dire que le Word du livret complet est versionné : les deux précisions s'y reportent à la main,
   avec l'accord de l'auteur.

@@ -9,6 +9,55 @@
 
 ---
 
+## 13 décembre 2026 · le titre des encadrés, lisible dans les deux thèmes (`4b8b322`)
+
+Le sixième report du registre pour le gabarit d'un cours vient de la même session du polycopié (son prompt 06, remis
+selon la consigne M15), qui le rattache aux entrées Q104 et Q105 de son registre. Le titre d'un encadré s'écrivait
+dans la couleur de l'encadré, que le thème sombre ne redéfinit pas : mesuré sur le fond de l'encadré, posé sur chaque
+surface du site, il tombait sous le seuil de 4,5 pour 1 du texte normal, de 1,94 à 4,26, sauf le repère juridique en
+thème clair. `verifier_contraste.py` ne le voyait pas. Cette session n'a lu du cours que le prompt et ses trois
+fichiers, comparés aux nôtres, et n'y a rien écrit. La destination de la documentation est allée à l'auteur, avec
+l'avis d'un expert du domaine et d'un expert en pédagogie ; il a retenu l'option recommandée.
+
+### Le travail (`4b8b322`)
+
+- **Une teinte pour le titre.** `site/assets/css/main.css` reçoit cinq variables dans chaque thème, `--text-info`,
+  `--text-success`, `--text-warning`, `--text-error` et `--text-legal`, et les cinq règles `.callout.<type> h4` de
+  `components.css` les lisent ; le fond et la bordure des encadrés ne changent pas. Chaque teinte est la plus proche
+  de la couleur de l'encadré, mêlée de noir en clair et de blanc en sombre par pas de 5 %, qui atteint 5 pour 1 sur
+  la pire surface, le seuil contrôlé restant à 4,5. La démonstration a les couleurs et les surfaces du cours : les
+  trois retouches sont reprises telles quelles.
+- **Le contrôle.** `outils/verifier_contraste.py` gagne une section « encadrés ». Chaque titre s'y mesure sur le fond
+  de son encadré, une teinte rgba posée sur chacune des sept surfaces du site, arrêts des dégradés compris, dans les
+  deux thèmes ; une variable absente compte comme un échec.
+- **La documentation**, décision de l'auteur. La ligne du contrôle au § 6 de `CLAUDE.md` nomme les titres
+  d'encadrés, et le § 4.6 de `docs/ARCHITECTURE.md` dit que la couleur d'un encadré et la teinte de son titre se
+  changent ensemble, avant de relancer le contrôle. `docs/BONNES_PRATIQUES.md` ne décrit pas ces variables ; les
+  listes courtes (le README, la CHECKLIST, le Lisez-moi d'un cours créé) restent telles quelles.
+
+### Vérifié
+
+- `verifier_contraste.py` mesure les dix titres de 5,05 à 5,50 pour 1 sur la pire surface, et les cinq palettes
+  restent conformes. Sur des copies de `main.css` hors du dépôt, il échoue sur les anciennes teintes (neuf titres
+  sous 4,5, seul le repère juridique en clair passant) et sur une feuille sans les variables (dix échecs).
+- Au navigateur, sur la page de l'atelier (encadrés info, astuce et attention, plus un encadré danger et un repère
+  juridique ajoutés le temps de la mesure puis retirés, la transition de thème coupée), les titres vont de 5,39 à
+  5,83 en clair et de 6,08 à 6,43 en sombre, à 1280 et à 375 px, sans débordement, la console vide. Le cours avait
+  mesuré les mêmes valeurs sur son chapitre 1.
+- `verifier_tirets.py` sans constat, `tester_nouveau_cours.py` conforme ; les fins de ligne CRLF sont gardées, sans
+  octet NUL.
+
+### Ce qui ne se reporte pas
+
+- Les autres défauts de contraste que le cours a relevés le 5 décembre 2026 (le menu latéral, le pied de page, les
+  boutons des cartes de révision, le bilan du QCM d'entraînement, les libellés « Précédent » et « Suivant », les
+  libellés discrets des composants et du glossaire) : l'auteur ne les a pas tranchés. Le registre garde ceux du
+  gabarit.
+- Ce que la comparaison des fichiers a écarté, l'état actif des liens du menu, que le `main.css` du cours porte
+  aussi.
+
+---
+
 ## 7 décembre 2026 · le polycopié d'un cours, neuf points reportés : parties, corrections en ligne, marge (`93c6993`)
 
 Le cinquième report du registre pour le gabarit d'un cours vient de la session qui y a produit le polycopié (son
