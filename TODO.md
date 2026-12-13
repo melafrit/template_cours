@@ -148,6 +148,11 @@ Les lots, dans l'ordre validé :
 
 ## 🆕 Dernières entrées
 
+> ### 🆕 13 décembre · le cahier de texte et le classeur d'import, versionnés dans chaque cours
+> M22 du registre d'un cours : le `.gitignore` n'exclut plus, du cahier, que `docs/acces.json` et la version à
+> identifiants ; le `.gitattributes` garde au cahier en texte et aux réglages du classeur leurs fins de ligne Windows
+> sur chaque poste (`ab66ab8`). L'exclusion locale des documents de la démonstration attend le dossier principal
+> (« Ouvert », ci-dessous).
 > ### 🆕 13 décembre · le titre des encadrés, lisible dans les deux thèmes
 > Q104 et Q105 du registre d'un cours : le titre d'un encadré a sa propre teinte dans chaque thème (`--text-info`
 > et ses quatre voisines, `main.css`), à 5 pour 1 au moins sur le fond de l'encadré, et `verifier_contraste.py` la
@@ -389,6 +394,16 @@ Les lots, dans l'ordre validé :
 > § 1 à 5.
 
 ## 🛠️ Ouvert — dans le gabarit
+
+**Le report de M22** (13 décembre 2026, `ab66ab8`, le cahier de texte et le classeur d'import versionnés, remis
+par la session principale d'un cours dans son prompt 07) : la règle est dans le `.gitignore`, le `.gitattributes`,
+`CLAUDE.md`, les deux générateurs, le module 07, le générateur de prompt, la CHECKLIST, le GUIDE et le tronc. Reste :
+
+- **L'exclusion locale des documents d'école de la démonstration** (décision de l'auteur du 13 décembre). Dans le
+  dossier principal, `.git/info/exclude` reçoit `docs/Cahier_de_texte.txt`, `docs/Cahier_de_texte.docx` et
+  `docs/Import_Livrables_*`, sous la ligne de `deploiement/destination.json`, dont le classeur tire ses liens. Un
+  garde-fou a empêché la session du report, ouverte dans un arbre de travail séparé, d'écrire dans ce dossier. Sans
+  cet ajout, les quatre fichiers de la démonstration y apparaîtront comme non suivis.
 
 **Le report du polycopié d'un cours** (7 décembre 2026, `93c6993`, Q100, Q101, Q103 et les points « polycopié » du
 § 4 de son registre, remis par la session du polycopié de ce cours dans son prompt 05) : les neuf points sont dans
@@ -771,6 +786,10 @@ anglais, rendue `<span lang="fr">` (`qcm/qcm_commun.py`).
   4,5 pour 1 sur leur fond, sauf le repère juridique en thème clair. Les trois retouches (`main.css`,
   `components.css`, `outils/verifier_contraste.py`) s'y reportent à la main, avec l'accord de l'auteur. Le cours
   dont vient le report les a déjà.
+- **Le cahier de texte et le classeur d'import d'un cours créé avant le 13 décembre** (`ab66ab8`) restent hors de
+  Git. Son `.gitignore` et son `.gitattributes` se reprennent du gabarit, avec l'accord de l'auteur, puis
+  `git add --renormalize` passe sur les deux fichiers texte s'ils ont été versionnés sans la règle. Le cours dont
+  vient le report l'a déjà fait.
 - **Tout cours créé avant le report de Q102** (`aa32599`) garde « Un `.docx` reste sur le poste » dans son
   `CLAUDE.md`, sans dire que le Word du livret complet est versionné : les deux précisions s'y reportent à la main,
   avec l'accord de l'auteur.

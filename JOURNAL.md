@@ -9,6 +9,52 @@
 
 ---
 
+## 13 décembre 2026 · le cahier de texte et le classeur d'import, versionnés dans chaque cours (`ab66ab8`)
+
+Le septième report vient de la session principale d'un cours (son prompt 07, remis selon la consigne M15), d'après
+l'entrée M22 de son registre et sa décision D67. Le premier jour de ce cours, l'auteur, sur un autre poste, ne
+trouvait pas dans le dépôt les documents à déposer dans Yparéo et dans l'application Livrables, que le `.gitignore`
+repris du gabarit excluait. Il a demandé de les versionner, et de corriger le gabarit pour les cours suivants. Cette
+session n'a lu du cours que le prompt, l'entrée M22 et la décision D67, et n'y a rien écrit. Les textes proposés,
+puis le sort des documents de la démonstration, sont allés à l'auteur, chaque fois avec l'avis d'un expert du
+domaine et d'un expert en pédagogie ; il a retenu les options recommandées.
+
+### Le travail (`ab66ab8`)
+
+- **Le `.gitignore`** n'exclut plus, du cahier, que `docs/acces.json` et la version à identifiants
+  (`docs/Cahier_de_texte_avec_identifiants*`), que le `.rgignore` cache déjà aux recherches. Le cahier sans
+  identifiants, le classeur d'import et ses réglages sont versionnés, pour que l'auteur les retrouve sur chacun de
+  ses postes, et se commitent après chaque régénération.
+- **Le `.gitattributes`** soustrait le cahier en texte et les réglages du classeur à toute conversion des fins de
+  ligne. Leurs générateurs les écrivent en CRLF et les comparent octet pour octet ; rangés en LF, ils seraient
+  arrivés périmés sur un poste sous macOS. Son en-tête ne parle plus des seuls lanceurs.
+- **`CLAUDE.md`** le dit au § 2 (« Aucun fichier Word en ligne », où « chaque livret » reste, choisi au report de
+  Q102) et dans le tableau du § 4 ; les deux générateurs dans leur docstring, le module 07 dans ses deux paragraphes.
+- **Les autres mentions**, décision de l'auteur. Le générateur de prompt ne compte plus les imports Livrables parmi
+  ce que Git exclut, et sa copie publiée suit ; la CHECKLIST fait commiter le cahier et le classeur, le GUIDE (§ 3
+  ter) le dit, et le tronc en fait une décision à ne pas redemander. `nouveau_cours.py` ne change pas : `LOCAUX`
+  garde ces fichiers hors d'un cours neuf, qui ne reçoit pas ceux de la démonstration.
+- **Les documents de la démonstration**, décision de l'auteur. Le gabarit ne les versionne pas : ils rejoignent, dans
+  l'exclusion locale du dépôt (`.git/info/exclude`), la destination de la démonstration, dont le classeur tire ses
+  liens. Un garde-fou empêche cette session, ouverte dans un arbre de travail séparé, d'écrire dans le dossier
+  principal : l'ajout attend (`TODO.md`, « Ouvert »).
+
+### Vérifié
+
+- `git check-ignore` exclut toujours `docs/acces.json`, la version à identifiants (texte et Word) et les secrets,
+  et laisse passer le cahier, le classeur et ses réglages ; `git check-attr` donne `text: unset` aux deux fichiers
+  texte, et laisse le Word sans attribut.
+- Un cours d'essai créé par `nouveau_cours.py`, hors du dépôt, a le `.gitignore`, le `.gitattributes` et le
+  `.rgignore` du gabarit, octet pour octet, les nouveaux textes de son `CLAUDE.md`, et aucun document d'école de la
+  démonstration. `tester_nouveau_cours.py` rejoue la copie des secrets et finit sans écart.
+- Sur une copie de la démonstration hors du dépôt, commitée sous Windows (`core.autocrlf` à `true`) puis clonée comme
+  sous macOS (`core.autocrlf` à `input`) : avec la règle, Git range le cahier et les réglages en CRLF et leur
+  `--essai` les trouve à jour ; sans elle, il les range en LF et `--essai` les dit périmés.
+- `essai_generateur.js` (11 cas sans écart), `publier_generateur.py --essai` après la copie publiée,
+  `verifier_tirets.py` sans constat ; les fins de ligne CRLF sont gardées, sans octet NUL.
+
+---
+
 ## 13 décembre 2026 · le titre des encadrés, lisible dans les deux thèmes (`4b8b322`)
 
 Le sixième report du registre pour le gabarit d'un cours vient de la même session du polycopié (son prompt 06, remis
